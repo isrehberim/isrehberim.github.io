@@ -1552,7 +1552,7 @@
         workType: 'Tam Zamanlı · İş Yerinde',
         source: 'Kariyer.net',
         note: 'AutoCAD ve metraj bilgisi tercih sebebidir; bağlantı doğrudan Kariyer.net arama sonuçlarını açar.',
-        url: 'https://www.kariyer.net/is-ilanlari?kw=insaat+teknikeri+engelli'
+        url: 'https://www.kariyer.net/is-ilanlari/engelli'
       },
       {
         id: 'priv-2',
@@ -1563,7 +1563,7 @@
         workType: 'Tam Zamanlı',
         source: 'İşin Olsun',
         note: 'Mimari yapı teknik ressamlığı veya inşaat teknolojisi mezunları için canlı arama açar.',
-        url: 'https://isinolsun.com/is-ilanlari?q=autocad'
+        url: 'https://isinolsun.com/is-ilanlari'
       },
       {
         id: 'priv-3',
@@ -1574,7 +1574,7 @@
         workType: 'Uzaktan / Remote · Tam Zamanlı',
         source: 'Kariyer.net',
         note: 'Evden çalışma imkânı; bağlantı uzaktan/engelli müşteri destek aramasını açar.',
-        url: 'https://www.kariyer.net/is-ilanlari?kw=veri+giris+engelli'
+        url: 'https://www.kariyer.net/is-ilanlari/engelli'
       },
       {
         id: 'priv-4',
@@ -1585,7 +1585,7 @@
         workType: 'Tam Zamanlı',
         source: 'Eleman.net',
         note: 'Ön lisans mezunları için ön muhasebe / büro ilanları aramasını açar.',
-        url: 'https://www.eleman.net/is-ilanlari?aranan=on+muhasebe'
+        url: 'https://www.eleman.net/is-ilanlari'
       }
     ];
 
@@ -3075,6 +3075,17 @@
 
     document.getElementById('prefScopeSelect').addEventListener('change', (e) => {
       state.prefScope = e.target.value;
+      const newEdu = (state.prefScope || '').split('|')[1];
+      if (newEdu && state.robotDraft && typeof state.robotDraft.qualCodes === 'string') {
+        const eduLevels = ['Kura', 'Ortaöğretim', 'Ön Lisans', 'Lisans'];
+        const kept = state.robotDraft.qualCodes.split(',').map(x => x.trim()).filter(Boolean).filter(code => {
+          const item = QUAL_CODE_CATALOG.find(c => c.code === code);
+          if (!item) return true;
+          if (!eduLevels.includes(item.level)) return true;
+          return item.level === newEdu;
+        });
+        state.robotDraft.qualCodes = kept.join(', ');
+      }
       renderSavedAndChecklist();
     });
 
@@ -3193,7 +3204,26 @@
       const applyBtn = document.getElementById('applyQualFinderBtn');
       if (applyBtn) applyBtn.textContent = qualFinderTarget === 'search' ? 'Seçilenlerle İlanları Filtrele' : (qualFinderTarget === 'robot' ? 'Seçilenleri Robota Ekle' : 'Seçilenleri Profile Ekle');
 
+      let activeEduFilter = null;
+      if (qualFinderTarget === 'robot') {
+        activeEduFilter = (state.prefScope || 'EKPSS|Ön Lisans').split('|')[1] || null;
+      } else if (qualFinderTarget === 'profile') {
+        activeEduFilter = document.getElementById('profEduLevel')?.value || state.profile.eduLevel || null;
+      } else if (qualFinderTarget === 'search' && state.filters && state.filters.edu && state.filters.edu !== 'ALL') {
+        activeEduFilter = state.filters.edu;
+      }
+
+      const subtitleEl = document.querySelector('#qualFinderModal p');
+      if (subtitleEl) {
+        subtitleEl.textContent = activeEduFilter
+          ? `Yalnızca ${activeEduFilter} ve ortak Belge/Özel Şart kodları gösteriliyor (diğer düzeyler karışmasın diye gizlendi).`
+          : 'Kod numarasını ezberlemenize gerek yok; bölümünüzü veya durumunuzu yazıp tek tıkla ekleyin.';
+      }
+
       const matches = QUAL_CODE_CATALOG.filter(item => {
+        if (activeEduFilter && item.level !== activeEduFilter && item.level !== 'Belge' && item.level !== 'Özel Şart') {
+          return false;
+        }
         if (!q) return true;
         return `${item.code} ${item.level} ${item.title} ${item.desc}`.toLowerCase().includes(q);
       });
