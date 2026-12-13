@@ -1515,6 +1515,22 @@
 
     const QUAL_CODE_DICT = Object.fromEntries(QUAL_CODE_CATALOG.map(x => [x.code, x.desc]));
 
+    const CUTOFF_ITEMS = [
+      { exam: 'EKPSS', edu: 'Ön Lisans', role: 'insaat', period: '2024/1', label: 'Çevre, Şehircilik ve İklim Değ. Bak. — İnşaat Teknikeri (Örnek)', code: '3249', score: 73.40, quota: 14, rankNote: 'Ön Lisans · EKPSSP2' },
+      { exam: 'EKPSS', edu: 'Ön Lisans', role: 'memur', period: '2024/1', label: 'Aile ve Sosyal Hizmetler Bak. — Memur (Örnek)', code: '3001', score: 78.90, quota: 45, rankNote: 'Ön Lisans · EKPSSP2' },
+      { exam: 'EKPSS', edu: 'Ön Lisans', role: 'bilgisayar', period: '2024/1', label: 'Millî Eğitim Bakanlığı — Veri Hazırlama (VHKİ) (Örnek)', code: '3001 + 6225', score: 76.15, quota: 32, rankNote: 'Ön Lisans · EKPSSP2' },
+      { exam: 'EKPSS', edu: 'Ortaöğretim', role: 'hizmetli', period: '2024/1', label: 'Millî Eğitim Bakanlığı — Hizmetli (Örnek)', code: '2001', score: 74.20, quota: 180, rankNote: 'Ortaöğretim · EKPSSP1' },
+      { exam: 'EKPSS', edu: 'Ortaöğretim', role: 'memur', period: '2024/1', label: 'İçişleri Bakanlığı — Memur (Örnek)', code: '2001', score: 81.50, quota: 28, rankNote: 'Ortaöğretim · EKPSSP1' },
+      { exam: 'EKPSS', edu: 'Lisans', role: 'memur', period: '2024/1', label: 'Hazine ve Maliye Bakanlığı — Memur (Örnek)', code: '4001', score: 80.10, quota: 24, rankNote: 'Lisans · EKPSSP3' },
+      { exam: 'EKPSS', edu: 'Lisans', role: 'bilgisayar', period: '2024/1', label: 'Gençlik ve Spor Bakanlığı — Bilgisayar İşletmeni (Örnek)', code: '4001 + 6225', score: 77.60, quota: 18, rankNote: 'Lisans · EKPSSP3' },
+      { exam: 'KPSS', edu: 'Ön Lisans', role: 'insaat', period: '2024/2', label: 'Karayolları Genel Müd. — İnşaat Teknikeri (Örnek)', code: '3249', score: 83.75, quota: 12, rankNote: 'Ön Lisans · KPSS P93' },
+      { exam: 'KPSS', edu: 'Ön Lisans', role: 'memur', period: '2024/2', label: 'Üniversite İdari Kadro — Memur (Örnek)', code: '3001', score: 85.40, quota: 20, rankNote: 'Ön Lisans · KPSS P93' },
+      { exam: 'KPSS', edu: 'Ön Lisans', role: 'bilgisayar', period: '2024/2', label: 'Adalet Bakanlığı / Kurumlar — Bilgisayar İşletmeni (Örnek)', code: '3001 + 6225', score: 84.10, quota: 16, rankNote: 'Ön Lisans · KPSS P93' },
+      { exam: 'KPSS', edu: 'Ortaöğretim', role: 'hizmetli', period: '2024/2', label: 'Devlet Hastaneleri / Kurumlar — Hizmetli (Örnek)', code: '2001', score: 79.80, quota: 35, rankNote: 'Ortaöğretim · KPSS P94' },
+      { exam: 'KPSS', edu: 'Lisans', role: 'memur', period: '2025/1', label: 'Merkezi Kurumlar — Düz Memur (Örnek)', code: '4001', score: 87.25, quota: 40, rankNote: 'Lisans · KPSS P3' },
+      { exam: 'KPSS', edu: 'Lisans', role: 'insaat', period: '2025/1', label: 'DSİ / Çevre Şehircilik — İnşaat Mühendisi (Örnek)', code: '4669', score: 86.50, quota: 22, rankNote: 'Lisans · KPSS P3' }
+    ];
+
     const PRIVATE_JOBS = [
       {
         id: 'priv-0',
@@ -2097,7 +2113,7 @@
       let closestRow = null;
       let closestAbs = Infinity;
       rows.forEach(r => {
-        const refScore = r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore;
+        const refScore = Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
         const diff = refScore - r.score;
         if (diff >= 0) passCount++;
         if (Math.abs(diff) < closestAbs) {
@@ -2107,10 +2123,10 @@
       });
 
       const activeScoreText = cf.exam === 'EKPSS'
-        ? `${state.profile.ekpssType}: ${state.profile.ekpssScore.toFixed(2)}`
+        ? `${state.profile.ekpssType}: ${(Number(state.profile.ekpssScore) || 0).toFixed(2)}`
         : cf.exam === 'KPSS'
-          ? `KPSS ${state.profile.kpssType}: ${state.profile.kpssScore.toFixed(2)}`
-          : `${state.profile.ekpssType}: ${state.profile.ekpssScore.toFixed(2)} | KPSS ${state.profile.kpssType}: ${state.profile.kpssScore.toFixed(2)}`;
+          ? `KPSS ${state.profile.kpssType}: ${(Number(state.profile.kpssScore) || 0).toFixed(2)}`
+          : `${state.profile.ekpssType}: ${(Number(state.profile.ekpssScore) || 0).toFixed(2)} | KPSS ${state.profile.kpssType}: ${(Number(state.profile.kpssScore) || 0).toFixed(2)}`;
 
       const closestText = closestRow
         ? (closestRow.diff >= 0
@@ -2138,7 +2154,7 @@
         tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Bu filtre kombinasyonu için kayıtlı taban puan bulunamadı.</td></tr>`;
       } else {
         tbody.innerHTML = rows.map(r => {
-          const refScore = r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore;
+          const refScore = Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
           const diff = refScore - r.score;
           const diffStr = diff >= 0
             ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Puanın Yetiyor (+${diff.toFixed(2)})</span>`
@@ -2181,7 +2197,7 @@
 
       const isMobile = window.innerWidth < 640;
       rows.forEach(r => {
-        const refScore = r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore;
+        const refScore = Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
         const clean = r.label.replace(' (Örnek)', '');
         if (isMobile && clean.includes('—')) {
           const parts = clean.split('—').map(x => x.trim());
@@ -3606,7 +3622,7 @@
       // Canlı veri dosyası varsa otomatik yükle (özel kullanıcı yüklemesi yoksa)
       if (location.protocol !== 'file:' && !Array.isArray(state.customJobs)) {
         fetch('./data/osym_kadrolar.json', { cache: 'no-cache' })
-          .then((res) => (res.ok ? res.json() : null))
+          .then((res) => (res.ok ? res.json() : fetch('./osym_kadrolar.json', { cache: 'no-cache' }).then((r2) => (r2.ok ? r2.json() : null))))
           .then((data) => {
             if (Array.isArray(data) && data.length > 0) {
               state.customJobs = data;
