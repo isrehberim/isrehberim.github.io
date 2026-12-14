@@ -575,28 +575,36 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- 4'lü Tek Dokunuş İlan Kategorisi -->
+        <div id="privCategoryPills" class="flex flex-wrap gap-2" role="group" aria-label="Özel sektör ilan kategorileri">
+          <button type="button" data-priv-cat="ALL_TR" aria-pressed="true" class="priv-cat-pill focus-ring px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-sky-700 text-white border-sky-700">
+            Türkiye (Yerinde / Normal)
+          </button>
+          <button type="button" data-priv-cat="Engelli" aria-pressed="false" class="priv-cat-pill focus-ring px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+            Engelli Kadroları
+          </button>
+          <button type="button" data-priv-cat="REMOTE_TR" aria-pressed="false" class="priv-cat-pill focus-ring px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+            Evden / Uzaktan (TR)
+          </button>
+          <button type="button" data-priv-cat="Uzaktan (Global)" aria-pressed="false" class="priv-cat-pill focus-ring px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+            Küresel Remote (EN)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="privSearchInput" class="block text-xs font-semibold mb-1">Pozisyon veya Şirket Ara</label>
-            <input id="privSearchInput" type="text" placeholder="Örn: Tekniker, AutoCAD, Büro, Uzaktan..." class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <label for="privSearchInput" class="block text-xs font-semibold mb-1">Pozisyon, Şirket veya Şehir Ara</label>
+            <input id="privSearchInput" type="text" placeholder="Örn: Tekniker, Büro, Çağrı Merkezi, Bursa..." class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label for="privCitySelect" class="block text-xs font-semibold mb-1">Şehir</label>
+            <label for="privCitySelect" class="block text-xs font-semibold mb-1">Şehir Filtresi</label>
             <select id="privCitySelect" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="ALL">Tüm Türkiye</option>
+              <option value="ALL">Tüm Şehirler</option>
               <option value="Diyarbakır">Diyarbakır</option>
               <option value="İstanbul">İstanbul</option>
               <option value="Ankara">Ankara</option>
               <option value="İzmir">İzmir</option>
               <option value="Uzaktan">Uzaktan / Remote</option>
-            </select>
-          </div>
-          <div>
-            <label for="privTypeSelect" class="block text-xs font-semibold mb-1">İlan Türü</label>
-            <select id="privTypeSelect" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="ALL">Tümü (Engelli + Genel)</option>
-              <option value="Engelli">Yalnızca Engelli Kadrosu</option>
-              <option value="Genel">Genel Özel Sektör</option>
             </select>
           </div>
         </div>
@@ -1736,7 +1744,7 @@
       privateFilters: {
         search: '',
         city: 'ALL',
-        type: 'ALL'
+        type: 'ALL_TR'
       }
     };
 
@@ -2349,16 +2357,48 @@
     function renderPrivateJobs() {
       const pf = state.privateFilters;
       const q = pf.search.trim().toLowerCase();
+      const isItemRemote = (item) => {
+        const wt = (item.workType || '').toLowerCase();
+        const ct = (item.city || '').toLowerCase();
+        const tt = (item.title || '').toLowerCase();
+        return ct === 'uzaktan' || wt.includes('uzaktan') || wt.includes('remote') || wt.includes('home office') || tt.includes('uzaktan') || tt.includes('home office');
+      };
+      const matchPrivCategory = (item, cat) => {
+        const isGlobal = item.category === 'Uzaktan (Global)';
+        if (cat === 'Uzaktan (Global)') return isGlobal;
+        if (cat === 'REMOTE_TR') return !isGlobal && isItemRemote(item);
+        if (cat === 'Engelli') return !isGlobal && item.category === 'Engelli';
+        return !isGlobal && !isItemRemote(item);
+      };
+
+      document.querySelectorAll('.priv-cat-pill').forEach(btn => {
+        const cat = btn.dataset.privCat;
+        const active = pf.type === cat;
+        const count = PRIVATE_JOBS.filter(it => matchPrivCategory(it, cat)).length;
+        const baseLabels = {
+          'ALL_TR': 'Türkiye (Yerinde / Normal)',
+          'Engelli': 'Engelli Kadroları',
+          'REMOTE_TR': 'Evden / Uzaktan (TR)',
+          'Uzaktan (Global)': 'Küresel Remote (EN)'
+        };
+        btn.textContent = `${baseLabels[cat] || cat} (${count})`;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = `priv-cat-pill focus-ring px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+          active
+            ? 'bg-sky-700 text-white border-sky-700 shadow-xs'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+        }`;
+      });
+
       const items = PRIVATE_JOBS.filter(item => {
         if (pf.city !== 'ALL') {
           if (pf.city === 'Uzaktan') {
-            const wt = (item.workType || '').toLowerCase();
-            if (item.city !== 'Uzaktan' && !wt.includes('uzaktan') && !wt.includes('remote')) return false;
+            if (!isItemRemote(item)) return false;
           } else if (item.city !== pf.city) {
             return false;
           }
         }
-        if (pf.type !== 'ALL' && item.category !== pf.type) return false;
+        if (!matchPrivCategory(item, pf.type)) return false;
         if (q) {
           const hay = `${item.title} ${item.company} ${item.city} ${item.note}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -2996,13 +3036,20 @@
       });
     });
 
-    ['privSearchInput', 'privCitySelect', 'privTypeSelect'].forEach(id => {
+    ['privSearchInput', 'privCitySelect'].forEach(id => {
       const el = document.getElementById(id);
+      if (!el) return;
       const evt = id === 'privSearchInput' ? 'input' : 'change';
       el.addEventListener(evt, () => {
         state.privateFilters.search = document.getElementById('privSearchInput').value;
         state.privateFilters.city = document.getElementById('privCitySelect').value;
-        state.privateFilters.type = document.getElementById('privTypeSelect').value;
+        renderPrivateJobs();
+      });
+    });
+
+    document.querySelectorAll('.priv-cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.privateFilters.type = btn.dataset.privCat || 'ALL_TR';
         renderPrivateJobs();
       });
     });
@@ -3818,6 +3865,7 @@
       if (EMPLOYER_CONFIG.googleFormUrl && empGoogleBox && empGoogleLink) {
         empGoogleLink.href = EMPLOYER_CONFIG.googleFormUrl;
         empGoogleBox.classList.remove('hidden');
+        if (empForm) empForm.classList.add('hidden');
       }
 
       if (openEmpBtn && empModal) {
