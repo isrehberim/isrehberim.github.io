@@ -1,0 +1,40 @@
+name: İşRehberim Günlük Canlı İlan Güncellemesi
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kurulumu
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Canlı verileri ve ilanları çek
+        env:
+          JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
+          CAREERJET_AFFID: ${{ secrets.CAREERJET_AFFID }}
+        run: python3 scripts/canli_veri_cek.py
+
+      - name: Değişiklik varsa kaydet
+        run: |
+          git config user.name "IsRehberim Bot"
+          git config user.email "bot@isrehberim.github.io"
+          git add data/kaynak_durumu.json data/ozel_ilanlar.json
+          if git diff --staged --quiet; then
+            echo "Yeni değişiklik yok."
+          else
+            git commit -m "Canlı ilanlar ve kaynak durumu güncellendi"
+            git push
+          fi
+          
