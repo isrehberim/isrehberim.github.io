@@ -567,7 +567,12 @@
             <h2 class="text-lg font-bold">Özel Sektör İş İlanları ve Platformlar</h2>
             <p class="hc-muted text-xs sm:text-sm text-slate-600">Kamu atamalarını karıştırmadan özel sektördeki engelli ve genel iş fırsatlarına hızlı erişim.</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-bold self-start">Tüm İş Arayanlar</span>
+          <div class="flex flex-wrap items-center gap-2 self-start">
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-bold">Tüm İş Arayanlar</span>
+            <button type="button" id="openEmployerModalBtn" class="focus-ring px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm">
+              + İşveren İlanı Ver (Ücretsiz)
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -623,6 +628,96 @@
 
       <div id="privateJobsList" class="space-y-3"></div>
     </section>
+
+    <!-- İŞVEREN GÜVENLİ İLAN VERME MODALI -->
+    <div id="employerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="employerModalTitle">
+      <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 id="employerModalTitle" class="text-lg font-bold text-slate-900">Ücretsiz İşveren İlanı Gönder</h3>
+            <p class="text-xs text-slate-600 mt-0.5">İlanlar doğrudan yayınlanmaz; güvenlik kontrolü ve onay sonrası listelenir.</p>
+          </div>
+          <button type="button" id="closeEmployerModalBtn" class="focus-ring px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100" aria-label="Pencereyi kapat">Kapat</button>
+        </div>
+
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-950 space-y-1">
+          <p class="font-bold">Güvenlik ve Yayın Kuralları:</p>
+          <ul class="list-disc pl-4 space-y-0.5">
+            <li>Yalnızca gerçek şirket/kurum ilanları kabul edilir (kurumsal e-posta ve web sitesi/VKN teyidi yapılır).</li>
+            <li>Kayıt ücreti, kapora, eğitim ücreti veya IBAN talep eden ilanlar kesinlikle reddedilir.</li>
+            <li>Başvurular doğrudan işverenin kendi resmi başvuru sayfasına veya kurumsal e-postasına yönlendirilir.</li>
+          </ul>
+        </div>
+
+        <div id="employerGoogleFormBox" class="hidden">
+          <a id="employerGoogleFormLink" href="#" target="_blank" rel="noopener noreferrer" class="focus-ring w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">
+            Güvenli İlan Formunu Aç ↗
+          </a>
+        </div>
+
+        <form id="employerManualForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="empCompany" class="block text-xs font-semibold mb-1">Şirket / Kurum Adı *</label>
+              <input id="empCompany" type="text" required placeholder="Örn: ABC Teknoloji A.Ş." class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="empTitle" class="block text-xs font-semibold mb-1">Pozisyon Adı *</label>
+              <input id="empTitle" type="text" required placeholder="Örn: Büro Personeli (Engelli)" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="empCity" class="block text-xs font-semibold mb-1">Şehir *</label>
+              <input id="empCity" type="text" required placeholder="İstanbul / Uzaktan" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="empCategory" class="block text-xs font-semibold mb-1">İlan Türü *</label>
+              <select id="empCategory" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="Engelli">Engelli Kadrosu</option>
+                <option value="Genel">Genel Özel Sektör</option>
+              </select>
+            </div>
+            <div>
+              <label for="empWorkType" class="block text-xs font-semibold mb-1">Çalışma Şekli *</label>
+              <select id="empWorkType" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="Tam Zamanlı">Tam Zamanlı</option>
+                <option value="Yarı Zamanlı">Yarı Zamanlı</option>
+                <option value="Hibrit">Hibrit</option>
+                <option value="Uzaktan">Uzaktan / Remote</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="empEmail" class="block text-xs font-semibold mb-1">Kurumsal E-posta (Teyit İçin) *</label>
+              <input id="empEmail" type="email" required placeholder="ik@sirketiniz.com.tr" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="empVkn" class="block text-xs font-semibold mb-1">Web Sitesi veya Vergi No (Teyit İçin) *</label>
+              <input id="empVkn" type="text" required placeholder="https://sirketiniz.com.tr" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label for="empApplyUrl" class="block text-xs font-semibold mb-1">Resmi Başvuru Linki (https://...) *</label>
+            <input id="empApplyUrl" type="url" required placeholder="https://sirketiniz.com.tr/kariyer" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="empNote" class="block text-xs font-semibold mb-1">Kısa İş Tanımı ve Şartlar *</label>
+            <textarea id="empNote" rows="2" required placeholder="Aranan nitelikler, son başvuru tarihi vb." class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+          </div>
+          <p id="empFormFeedback" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></p>
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button type="button" id="copyEmployerTextBtn" class="focus-ring px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+              İlan Metnini Kopyala
+            </button>
+            <button type="submit" class="focus-ring px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+              Onaya Gönder (E-posta)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- SEKME 5: 30 TERCİH SIRALAMA SİMÜLATÖRÜ (ANA SEKME) -->
     <section id="tab-simulator" class="hidden space-y-4">
@@ -1531,7 +1626,14 @@
       { exam: 'KPSS', edu: 'Lisans', role: 'insaat', period: '2025/1', label: 'DSİ / Çevre Şehircilik — İnşaat Mühendisi (Örnek)', code: '4669', score: 86.50, quota: 22, rankNote: 'Lisans · KPSS P3' }
     ];
 
-    const PRIVATE_JOBS = [
+    // İŞVEREN İLAN AYARLARI (İsteğe bağlı: Google Form ve Google E-Tablo CSV linkini buraya yapıştırabilirsiniz)
+    const EMPLOYER_CONFIG = {
+      adminEmail: 'salcanyusuf21@gmail.com',
+      googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdQ2kKxYF2KT6ctUuD-G1DUNWqrPvtd_b4vN7c0cuegYZbT0Q/viewform',
+      approvedSheetCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQq7D0pfziQNLy4ey8z_YQD-6BzgBNS7YuJx-yNCeTvo5bmBZxI1NGD5cNS--XJx7wt_LJd_ODJAZIC/pub?output=csv'
+    };
+
+    let PRIVATE_JOBS = [
       {
         id: 'priv-0',
         title: 'Büro Memuru / İdari Destek (İŞKUR Açık İş İlanları)',
@@ -2248,7 +2350,14 @@
       const pf = state.privateFilters;
       const q = pf.search.trim().toLowerCase();
       const items = PRIVATE_JOBS.filter(item => {
-        if (pf.city !== 'ALL' && item.city !== pf.city) return false;
+        if (pf.city !== 'ALL') {
+          if (pf.city === 'Uzaktan') {
+            const wt = (item.workType || '').toLowerCase();
+            if (item.city !== 'Uzaktan' && !wt.includes('uzaktan') && !wt.includes('remote')) return false;
+          } else if (item.city !== pf.city) {
+            return false;
+          }
+        }
         if (pf.type !== 'ALL' && item.category !== pf.type) return false;
         if (q) {
           const hay = `${item.title} ${item.company} ${item.city} ${item.note}`.toLowerCase();
@@ -2273,12 +2382,15 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${item.category === 'Engelli' ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-800'}">${item.category} İlanı</span>
                 <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 text-xs font-semibold">${item.workType}</span>
+                ${item.isEmployerVerified ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white text-xs font-bold">✓ Doğrulanmış İşveren</span>` : ''}
+                ${item.isLive && !item.isEmployerVerified ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-bold">Canlı İlan</span>` : ''}
                 <span class="text-xs text-slate-500 font-medium">${item.source}</span>
               </div>
               <h3 class="text-base sm:text-lg font-bold">${item.title}</h3>
               <p class="hc-muted text-sm text-slate-700 font-medium">${item.company} · <span class="font-semibold">${item.city}</span></p>
               <p class="hc-muted text-xs text-slate-600 pt-1">${item.note}</p>
               ${needReportTip ? `<div class="mt-1.5 rounded-lg bg-amber-50 border border-amber-300 px-2.5 py-1.5 text-xs text-amber-950 font-semibold" role="alert">⚠️ <strong>İlandan Teyit Et:</strong> Engelli kadrosu için İŞKUR engelli kaydı ve geçerli sağlık kurulu raporu gerekir.</div>` : ''}
+              ${item.isEmployerVerified ? `<p class="text-[11px] text-slate-500 pt-1">🛡️ Başvurular işverenin kendi resmi sayfasına yönlendirilir. İş başvurularında hiçbir kurum veya kişiye ön ödeme yapmayın.</p>` : ''}
             </div>
             <div class="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 shrink-0">
               <button type="button" data-speak-priv="${item.id}" class="speak-priv-btn focus-ring px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs font-bold hover:bg-slate-100 transition" aria-label="${item.title} ilanını sesli dinle">
@@ -2288,7 +2400,7 @@
                 ${isSaved ? 'Kaydedildi' : '+ Kaydet'}
               </button>
               <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
-                Platformda Gör ↗
+                ${item.isLive ? 'İlana Başvur ↗' : 'Platformda Gör ↗'}
               </a>
             </div>
           </div>
@@ -3649,17 +3761,211 @@
         });
       }
 
-      // Canlı veri dosyası varsa otomatik yükle (özel kullanıcı yüklemesi yoksa)
-      if (location.protocol !== 'file:' && !Array.isArray(state.customJobs)) {
-        fetch('./data/osym_kadrolar.json', { cache: 'no-cache' })
-          .then((res) => (res.ok ? res.json() : fetch('./osym_kadrolar.json', { cache: 'no-cache' }).then((r2) => (r2.ok ? r2.json() : null))))
-          .then((data) => {
-            if (Array.isArray(data) && data.length > 0) {
-              state.customJobs = data;
-              renderAll();
-            }
-          })
-          .catch(() => {});
+      // İşveren Güvenli İlan Modalı & Doğrulama Yardımcıları
+      const BLOCKED_DOMAINS = ['t.me', 'telegram.me', 'wa.me', 'bit.ly', 'tinyurl.com', 'cutt.ly', 'shorturl.at'];
+      const SCAM_KEYWORDS = ['kapora', 'kayıt ücreti', 'kayit ucreti', 'evrak ücreti', 'ön ödeme', 'on odeme', 'iban', 'komisyon ücreti'];
+
+      function isSafeEmployerListing(item) {
+        if (!item || !item.url || !item.title || !item.company) return false;
+        const urlStr = String(item.url).trim();
+        if (!urlStr.startsWith('https://')) return false;
+        try {
+          const host = new URL(urlStr).hostname.toLowerCase();
+          if (BLOCKED_DOMAINS.some(d => host === d || host.endsWith('.' + d))) return false;
+        } catch {
+          return false;
+        }
+        const hay = `${item.title} ${item.company} ${item.note || ''}`.toLowerCase();
+        if (SCAM_KEYWORDS.some(k => hay.includes(k))) return false;
+        return true;
+      }
+
+      function parseCsvRows(text) {
+        const rows = [];
+        let row = [], cur = '', inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i], next = text[i + 1];
+          if (ch === '"') {
+            if (inQuotes && next === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            row.push(cur.trim()); cur = '';
+          } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(cur.trim());
+            if (row.some(c => c !== '')) rows.push(row);
+            row = []; cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur.length > 0 || row.length > 0) {
+          row.push(cur.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+        }
+        return rows;
+      }
+
+      const empModal = document.getElementById('employerModal');
+      const openEmpBtn = document.getElementById('openEmployerModalBtn');
+      const closeEmpBtn = document.getElementById('closeEmployerModalBtn');
+      const empForm = document.getElementById('employerManualForm');
+      const empFeedback = document.getElementById('empFormFeedback');
+      const empGoogleBox = document.getElementById('employerGoogleFormBox');
+      const empGoogleLink = document.getElementById('employerGoogleFormLink');
+      const copyEmpBtn = document.getElementById('copyEmployerTextBtn');
+
+      if (EMPLOYER_CONFIG.googleFormUrl && empGoogleBox && empGoogleLink) {
+        empGoogleLink.href = EMPLOYER_CONFIG.googleFormUrl;
+        empGoogleBox.classList.remove('hidden');
+      }
+
+      if (openEmpBtn && empModal) {
+        openEmpBtn.addEventListener('click', () => empModal.classList.remove('hidden'));
+      }
+      if (closeEmpBtn && empModal) {
+        closeEmpBtn.addEventListener('click', () => empModal.classList.add('hidden'));
+      }
+      if (empModal) {
+        empModal.addEventListener('click', (e) => {
+          if (e.target === empModal) empModal.classList.add('hidden');
+        });
+      }
+
+      function buildEmployerPayload() {
+        const company = document.getElementById('empCompany').value.trim();
+        const title = document.getElementById('empTitle').value.trim();
+        const city = document.getElementById('empCity').value.trim();
+        const category = document.getElementById('empCategory').value;
+        const workType = document.getElementById('empWorkType').value;
+        const email = document.getElementById('empEmail').value.trim();
+        const vkn = document.getElementById('empVkn').value.trim();
+        const applyUrl = document.getElementById('empApplyUrl').value.trim();
+        const note = document.getElementById('empNote').value.trim();
+        return { company, title, city, category, workType, email, vkn, applyUrl, note };
+      }
+
+      function showEmpFeedback(msg, isError) {
+        if (!empFeedback) return;
+        empFeedback.textContent = msg;
+        empFeedback.className = `text-xs font-semibold rounded-xl px-3 py-2 ${isError ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200'}`;
+        empFeedback.classList.remove('hidden');
+      }
+
+      if (copyEmpBtn) {
+        copyEmpBtn.addEventListener('click', () => {
+          const d = buildEmployerPayload();
+          const txt = `İşRehberim İlan Onay Talebi\nŞirket: ${d.company}\nPozisyon: ${d.title}\nŞehir: ${d.city}\nTür: ${d.category} / ${d.workType}\nKurumsal E-posta: ${d.email}\nWeb/VKN: ${d.vkn}\nBaşvuru Linki: ${d.applyUrl}\nNot: ${d.note}`;
+          navigator.clipboard?.writeText(txt).then(
+            () => showEmpFeedback('İlan bilgileri panoya kopyalandı.', false),
+            () => showEmpFeedback('Kopyalama desteklenmiyor, e-posta ile gönderebilirsiniz.', true)
+          );
+        });
+      }
+
+      if (empForm) {
+        empForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const d = buildEmployerPayload();
+          if (!isSafeEmployerListing({ title: d.title, company: d.company, url: d.applyUrl, note: d.note })) {
+            showEmpFeedback('Başvuru linki https:// ile başlamalı, kısaltılmış link veya ücret/kapora ifadesi içermemelidir.', true);
+            return;
+          }
+          const subject = encodeURIComponent(`[İşRehberim İlan Onayı] ${d.company} - ${d.title}`);
+          const body = encodeURIComponent(
+            `Merhaba,\n\nİşRehberim uygulamasında yayınlanması için ilan onay talebim aşağıdadır:\n\n` +
+            `Şirket / Kurum: ${d.company}\nPozisyon: ${d.title}\nŞehir: ${d.city}\n` +
+            `Kategori: ${d.category}\nÇalışma Şekli: ${d.workType}\n` +
+            `Kurumsal E-posta: ${d.email}\nWeb Sitesi / VKN: ${d.vkn}\n` +
+            `Resmi Başvuru Linki: ${d.applyUrl}\nİş Tanımı: ${d.note}`
+          );
+          showEmpFeedback('E-posta uygulamanız açılıyor; gönderdikten sonra ilanınız kontrol edilip onaylanacaktır.', false);
+          window.location.href = `mailto:${EMPLOYER_CONFIG.adminEmail}?subject=${subject}&body=${body}`;
+        });
+      }
+
+      // Canlı veri dosyaları varsa otomatik yükle (özel kullanıcı yüklemesi yoksa)
+      if (location.protocol !== 'file:') {
+        if (!Array.isArray(state.customJobs)) {
+          fetch('./data/osym_kadrolar.json', { cache: 'no-cache' })
+            .then((res) => (res.ok ? res.json() : fetch('./osym_kadrolar.json', { cache: 'no-cache' }).then((r2) => (r2.ok ? r2.json() : null))))
+            .then((data) => {
+              if (Array.isArray(data) && data.length > 0) {
+                state.customJobs = data;
+                renderAll();
+              }
+            })
+            .catch(() => {});
+        }
+
+        const basePrivSamples = PRIVATE_JOBS.slice();
+        const mergePrivateSources = (liveItems, sheetItems) => {
+          const combined = [];
+          const seen = new Set();
+          [...sheetItems, ...liveItems, ...basePrivSamples].forEach((item) => {
+            if (!item || !item.title || !item.url) return;
+            const key = `${String(item.company || '').toLowerCase()}|${String(item.title || '').toLowerCase()}|${String(item.city || '').toLowerCase()}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            combined.push(item);
+          });
+          PRIVATE_JOBS = combined;
+          renderPrivateJobs();
+          renderSavedAndChecklist();
+        };
+
+        const liveFetch = fetch('./data/ozel_ilanlar.json', { cache: 'no-cache' })
+          .then((res) => (res.ok ? res.json() : []))
+          .then((arr) => (Array.isArray(arr) ? arr.filter(isSafeEmployerListing) : []))
+          .catch(() => []);
+
+        const sheetFetch = EMPLOYER_CONFIG.approvedSheetCsvUrl
+          ? fetch(EMPLOYER_CONFIG.approvedSheetCsvUrl, { cache: 'no-cache' })
+              .then((res) => (res.ok ? res.text() : ''))
+              .then((csv) => {
+                if (!csv) return [];
+                const rows = parseCsvRows(csv);
+                if (rows.length < 2) return [];
+                const hdr = rows[0].map(h => h.toLowerCase());
+                const idx = (keys) => hdr.findIndex(h => keys.some(k => h.includes(k)));
+                const iStatus = idx(['durum', 'status', 'onay']);
+                const iCompany = idx(['şirket', 'sirket', 'firma', 'kurum', 'company']);
+                const iTitle = idx(['pozisyon', 'başlık', 'baslik', 'ilan', 'title']);
+                const iCity = idx(['şehir', 'sehir', 'il', 'city']);
+                const iCat = idx(['tür', 'tur', 'kategori', 'category']);
+                const iWork = idx(['çalışma', 'calisma', 'work']);
+                const iUrl = idx(['link', 'url', 'başvuru', 'basvuru']);
+                const iNote = idx(['tanım', 'tanim', 'not', 'açıklama', 'aciklama']);
+                const iDeadline = idx(['son başvuru', 'son basvuru', 'deadline']);
+                return rows.slice(1).map((r, n) => {
+                  const status = iStatus >= 0 ? (r[iStatus] || '').trim().toLowerCase() : '';
+                  if (status !== 'onaylandı' && status !== 'onaylandi') return null;
+                  const rawNote = (iNote >= 0 && r[iNote]) ? r[iNote] : 'İşveren tarafından doğrudan iletilmiş onaylı ilan.';
+                  const deadlineTxt = (iDeadline >= 0 && r[iDeadline]) ? ` · Son Başvuru: ${r[iDeadline]}` : '';
+                  const item = {
+                    id: `EMP-SHEET-${n + 1}`,
+                    title: iTitle >= 0 ? r[iTitle] : '',
+                    company: iCompany >= 0 ? r[iCompany] : '',
+                    city: (iCity >= 0 && r[iCity]) ? r[iCity] : 'Türkiye',
+                    category: (iCat >= 0 && (r[iCat] || '').toLowerCase().includes('engelli')) ? 'Engelli' : 'Genel',
+                    workType: (iWork >= 0 && r[iWork]) ? r[iWork] : 'Tam Zamanlı',
+                    source: 'Doğrulanmış İşveren',
+                    url: iUrl >= 0 ? r[iUrl] : '',
+                    note: `${rawNote}${deadlineTxt}`,
+                    isLive: true,
+                    isEmployerVerified: true
+                  };
+                  return isSafeEmployerListing(item) ? item : null;
+                }).filter(Boolean);
+              })
+              .catch(() => [])
+          : Promise.resolve([]);
+
+        Promise.all([liveFetch, sheetFetch]).then(([liveItems, sheetItems]) => {
+          if (liveItems.length > 0 || sheetItems.length > 0) {
+            mergePrivateSources(liveItems, sheetItems);
+          }
+        });
       }
     });
   </script>
