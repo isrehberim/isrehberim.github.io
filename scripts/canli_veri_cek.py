@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""
+İşRehberim Canlı Veri ve Özel Sektör İlan Toplayıcı
+- Kamu kaynaklarını (ÖSYM, Kariyer Kapısı, Resmî Gazete, Engelsiz İŞKUR) kontrol eder -> data/kaynak_durumu.json
+- Özel sektör / uzaktan iş ilanlarını çeker, güvenlik filtresinden geçirir ve tekilleştirir -> data/ozel_ilanlar.json
+  Kaynaklar:
+    1) Jooble Türkiye API (JOOBLE_API_KEY tanımlıysa)
+    2) Careerjet Türkiye API (CAREERJET_AFFID tanımlıysa)
+    3) Remotive Public API (anahtarsız)
+    4) Remote OK Public API (anahtarsız)
+"""
+
+import json
+import os
+import re
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(ROOT_DIR, "data")
+os.makedirs(DATA_DIR, exist_ok=True)
+
+USER_AGENT = "IsRehberimBot/1.0 (+https://isrehberim.github.io/)"
+BLOCKED_DOMAINS = ("t.me", "telegram.me", "wa.me", "bit.ly", "tinyurl.com", "cutt.ly", "shorturl.at")
+SCAM_KEYWORDS = ("kapora", "kayıt ücreti", "kayit ucreti", "evrak ücreti", "ön ödeme", "on odeme", "iban", "komisyon ücreti")
+
+
+def http_get_json(url, timeout=15):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+def http_post_json(url, payload, timeout=15):
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers={"User-Agent": USER_AGENT, "Content-Type": "application/json", "Accept": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+def check_public_sources():
+    sources = [
+        {"id": "osym", "name": "ÖSYM Duyurular", "url": "https://www.osym.gov.tr/TR,8797/duyurular.html"},
+        {"id": "kariyer_kapisi", "name": "Kariyer Kapısı", "url": "https://isealimkariyerkapisi.cbiko.gov.tr/"},
+        {"id": "resmi_gazete", "name": "Resmî Gazete", "url": "https://www.resmigazete.gov.tr/"},
+        {"id": "engelsiz_iskur", "name": "Engelsiz İŞKUR", "url": "https://engelsiz.iskur.gov.tr/"},
+    ]
+    results = []
+    for src in sources:
+        status = "unreachable"
+        http_code = 0
+        try:
+            req = urllib.request.Request(src["url"], headers={"User-Agent": USER_AGENT}, method="HEAD")
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                http_code = resp.status
+                status = "ok" if 200 <= resp.status < 400 else "warn"
+        except Exception:
+            try:
+                req = urllib.request.Request(src["url"], headers={"User-Agent": USER_AGENT})
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    http_code = resp.status
+                    status = "ok" if 200 <= resp.status < 400 else "warn"
+            except Exception:
+                status = "unreachable"
+        results.append({
+            "id": src["id"],
+            "name": src["name"],
+            "url": src["url"],
+            "status": status,
+            "http_code": http_code,
+        })
+    return {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "sources": results,
+    }
+
+
+def is_safe_item(item):
+    url = (item.get("url") or "").strip()
+    if not url.startswith("https://"):
+        return False
+    host = urllib.parse.urlparse(url).hostname or ""
+    host = host.lower()
+    if any(host == d or host.endswith("." + d) for d in BLOCKED_DOMAINS):
+        return False
+    hay = f"{item.get('title', '')} {item.get('company', '')} {item.get('note', '')}".lower()
+    if any(k in hay for k in SCAM_KEYWORDS):
+        return False
+    return True
+
+
+def normalize_city(raw_city):
+    if not raw_city:
+        return "Türkiye"
+    low = raw_city.lower()
+    for c in ("İstanbul", "Ankara", "İzmir", "Diyarbakır", "Bursa", "Antalya", "Adana", "Konya", "Gaziantep"):
+        if c.lower() in low:
+            return c
+    if "remote" in low or "uzaktan" in low or "anywhere" in low or "worldwide" in low:
+        return "Uzaktan"
+    return raw_city.strip()[:40]
+
+
+def strip_html(text):
+    clean = re.sub(r"<[^>]+>", " ", text or "")
+    clean = re.sub(r"\s+", " ", clean).strip()
+    return clean[:180] + ("..." if len(clean) > 180 else "")
+
+
+def fetch_jooble(api_key):
+    if not api_key:
+        return []
+    items = []
+    for idx, query in enumerate(["engelli personel", "büro memuru tekniker"]):
+        try:
+            data = http_post_json(
+                f"https://tr.jooble.org/api/{api_key}",
+                {"keywords": query, "location": "Türkiye", "page": 1},
+            )
+            for job in data.get("jobs", [])[:12]:
+                title = (job.get("title") or "").strip()
+                url = (job.get("link") or "").strip()
+                if not title or not url:
+                    continue
+                is_disabled = "engelli" in title.lower() or "engelli" in (job.get("snippet") or "").lower()
+                items.append({
+                    "id": f"JOOBLE-{idx}-{len(items)+1}",
+                    "title": title,
+                    "company": (job.get("company") or "Jooble İşvereni").strip(),
+                    "city": normalize_city(job.get("location") or "Türkiye"),
+                    "category": "Engelli" if is_disabled else "Genel",
+                    "workType": "Tam Zamanlı",
+                    "source": "Jooble Türkiye",
+                    "url": url,
+                    "note": strip_html(job.get("snippet") or "Jooble Türkiye üzerinden canlı ilan."),
+                    "isLive": True,
+                })
+        except Exception as e:
+            print(f"[Jooble] hata ({query}): {e}")
+    return items
+
+
+def fetch_careerjet(affid):
+    if not affid:
+        return []
+    items = []
+    try:
+        params = urllib.parse.urlencode({
+            "locale_code": "tr_TR",
+            "keywords": "engelli OR tekniker OR büro",
+            "location": "Türkiye",
+            "affid": affid,
+            "user_ip": "127.0.0.1",
+            "user_agent": USER_AGENT,
+            "pagesize": 15,
+        })
+        data = http_get_json(f"https://public.api.careerjet.net/search?{params}")
+        for job in data.get("jobs", [])[:15]:
+            title = (job.get("title") or "").strip()
+            url = (job.get("url") or "").strip()
+            if not title or not url:
+                continue
+            is_disabled = "engelli" in title.lower() or "engelli" in (job.get("description") or "").lower()
+            items.append({
+                "id": f"CAREERJET-{len(items)+1}",
+                "title": title,
+                "company": (job.get("company") or "Careerjet İşvereni").strip(),
+                "city": normalize_city(job.get("locations") or "Türkiye"),
+                "category": "Engelli" if is_disabled else "Genel",
+                "workType": "Tam Zamanlı",
+                "source": "Careerjet Türkiye",
+                "url": url,
+                "note": strip_html(job.get("description") or "Careerjet Türkiye üzerinden canlı ilan."),
+                "isLive": True,
+            })
+    except Exception as e:
+        print(f"[Careerjet] hata: {e}")
+    return items
+
+
+def fetch_remotive():
+    items = []
+    try:
+        data = http_get_json("https://remotive.com/api/remote-jobs?limit=12")
+        for job in data.get("jobs", [])[:10]:
+            title = (job.get("title") or "").strip()
+            url = (job.get("url") or "").strip()
+            if not title or not url:
+                continue
+            items.append({
+                "id": f"REMOTIVE-{job.get('id', len(items)+1)}",
+                "title": title,
+                "company": (job.get("company_name") or "Remotive").strip(),
+                "city": "Uzaktan",
+                "category": "Genel",
+                "workType": "Uzaktan / Remote",
+                "source": "Remotive",
+                "url": url,
+                "note": f"Uzaktan çalışma fırsatı ({job.get('category', 'Genel')}).",
+                "isLive": True,
+            })
+    except Exception as e:
+        print(f"[Remotive] hata: {e}")
+    return items
+
+
+def fetch_remoteok():
+    items = []
+    try:
+        data = http_get_json("https://remoteok.com/api")
+        for job in (data[1:] if isinstance(data, list) else [])[:10]:
+            title = (job.get("position") or "").strip()
+            url = (job.get("url") or "").strip()
+            if not title or not url:
+                continue
+            items.append({
+                "id": f"REMOTEOK-{job.get('id', len(items)+1)}",
+                "title": title,
+                "company": (job.get("company") or "Remote OK").strip(),
+                "city": "Uzaktan",
+                "category": "Genel",
+                "workType": "Uzaktan / Remote",
+                "source": "Remote OK",
+                "url": url,
+                "note": "Remote OK üzerinden küresel uzaktan çalışma ilanı.",
+                "isLive": True,
+            })
+    except Exception as e:
+        print(f"[Remote OK] hata: {e}")
+    return items
+
+
+def deduplicate(items):
+    seen = set()
+    unique = []
+    for item in items:
+        if not is_safe_item(item):
+            continue
+        key = (
+            re.sub(r"\s+", " ", item.get("company", "").lower()).strip(),
+            re.sub(r"\s+", " ", item.get("title", "").lower()).strip(),
+            item.get("city", "").lower().strip(),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(item)
+    return unique
+
+
+def main():
+    status_data = check_public_sources()
+    with open(os.path.join(DATA_DIR, "kaynak_durumu.json"), "w", encoding="utf-8") as f:
+        json.dump(status_data, f, ensure_ascii=False, indent=2)
+
+    jooble_key = os.environ.get("JOOBLE_API_KEY", "").strip()
+    careerjet_affid = os.environ.get("CAREERJET_AFFID", "").strip()
+
+    all_jobs = []
+    all_jobs.extend(fetch_jooble(jooble_key))
+    all_jobs.extend(fetch_careerjet(careerjet_affid))
+    all_jobs.extend(fetch_remotive())
+    all_jobs.extend(fetch_remoteok())
+
+    clean_jobs = deduplicate(all_jobs)
+    with open(os.path.join(DATA_DIR, "ozel_ilanlar.json"), "w", encoding="utf-8") as f:
+        json.dump(clean_jobs, f, ensure_ascii=False, indent=2)
+
+    print(f"Tamamlandı: {len(status_data['sources'])} kamu kaynağı, {len(clean_jobs)} tekil canlı ilan yazıldı.")
+
+
+if __name__ == "__main__":
+    main()
