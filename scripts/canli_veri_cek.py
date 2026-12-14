@@ -117,7 +117,7 @@ def fetch_jooble(api_key):
     if not api_key:
         return []
     items = []
-    for idx, query in enumerate(["engelli personel", "büro memuru tekniker"]):
+    for idx, query in enumerate(["engelli personel", "büro memuru tekniker", "uzaktan home office"]):
         try:
             data = http_post_json(
                 f"https://tr.jooble.org/api/{api_key}",
@@ -129,13 +129,14 @@ def fetch_jooble(api_key):
                 if not title or not url:
                     continue
                 is_disabled = "engelli" in title.lower() or "engelli" in (job.get("snippet") or "").lower()
+                is_remote = "uzaktan" in title.lower() or "home office" in title.lower() or "remote" in (job.get("snippet") or "").lower()
                 items.append({
                     "id": f"JOOBLE-{idx}-{len(items)+1}",
                     "title": title,
                     "company": (job.get("company") or "Jooble İşvereni").strip(),
                     "city": normalize_city(job.get("location") or "Türkiye"),
                     "category": "Engelli" if is_disabled else "Genel",
-                    "workType": "Tam Zamanlı",
+                    "workType": "Uzaktan" if is_remote else "Tam Zamanlı",
                     "source": "Jooble Türkiye",
                     "url": url,
                     "note": strip_html(job.get("snippet") or "Jooble Türkiye üzerinden canlı ilan."),
@@ -198,7 +199,7 @@ def fetch_remotive():
                 "title": title,
                 "company": (job.get("company_name") or "Remotive").strip(),
                 "city": "Uzaktan",
-                "category": "Genel",
+                "category": "Uzaktan (Global)",
                 "workType": "Uzaktan / Remote",
                 "source": "Remotive",
                 "url": url,
@@ -224,7 +225,7 @@ def fetch_remoteok():
                 "title": title,
                 "company": (job.get("company") or "Remote OK").strip(),
                 "city": "Uzaktan",
-                "category": "Genel",
+                "category": "Uzaktan (Global)",
                 "workType": "Uzaktan / Remote",
                 "source": "Remote OK",
                 "url": url,
