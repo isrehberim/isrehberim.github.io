@@ -117,33 +117,53 @@ def fetch_jooble(api_key):
     if not api_key:
         return []
     items = []
-    for idx, query in enumerate(["engelli personel", "büro memuru tekniker", "uzaktan home office"]):
-        try:
-            data = http_post_json(
-                f"https://tr.jooble.org/api/{api_key}",
-                {"keywords": query, "location": "Türkiye", "page": 1},
-            )
-            for job in data.get("jobs", [])[:12]:
-                title = (job.get("title") or "").strip()
-                url = (job.get("link") or "").strip()
-                if not title or not url:
-                    continue
-                is_disabled = "engelli" in title.lower() or "engelli" in (job.get("snippet") or "").lower()
-                is_remote = "uzaktan" in title.lower() or "home office" in title.lower() or "remote" in (job.get("snippet") or "").lower()
-                items.append({
-                    "id": f"JOOBLE-{idx}-{len(items)+1}",
-                    "title": title,
-                    "company": (job.get("company") or "Jooble İşvereni").strip(),
-                    "city": normalize_city(job.get("location") or "Türkiye"),
-                    "category": "Engelli" if is_disabled else "Genel",
-                    "workType": "Uzaktan" if is_remote else "Tam Zamanlı",
-                    "source": "Jooble Türkiye",
-                    "url": url,
-                    "note": strip_html(job.get("snippet") or "Jooble Türkiye üzerinden canlı ilan."),
-                    "isLive": True,
-                })
-        except Exception as e:
-            print(f"[Jooble] hata ({query}): {e}")
+    # Günlük 100 istek sınırını aşmadan (~14 istek ile) 200+ taze Türkiye ilanı çeker
+    queries = [
+        ("", "Türkiye", 6),                          # Tüm Türkiye genel en yeni ilanlar (6 sayfa)
+        ("engelli", "Türkiye", 4),                   # Engelli kadroları (4 sayfa)
+        ("uzaktan", "Türkiye", 2),                   # Türkçe uzaktan işler (2 sayfa)
+        ("satış OR mağaza OR kasiyer", "Türkiye", 1),
+        ("büro OR sekreter OR muhasebe", "Türkiye", 1),
+        ("şoför OR kurye OR depo", "Türkiye", 1),
+        ("güvenlik OR temizlik OR garson", "Türkiye", 1),
+        ("tekniker OR mühendis OR usta", "Türkiye", 1),
+        ("hemşire OR sağlık OR hasta", "Türkiye", 1),
+        ("", "İstanbul", 1),
+        ("", "Ankara", 1),
+        ("", "İzmir", 1),
+    ]
+    for idx, (query, loc, max_pages) in enumerate(queries):
+        for page in range(1, max_pages + 1):
+            try:
+                data = http_post_json(
+                    f"https://tr.jooble.org/api/{api_key}",
+                    {"keywords": query, "location": loc, "page": page},
+                )
+                jobs = data.get("jobs", [])
+                if not jobs:
+                    break
+                for job in jobs:
+                    title = (job.get("title") or "").strip()
+                    url = (job.get("link") or "").strip()
+                    if not title or not url:
+                        continue
+                    is_disabled = "engelli" in title.lower() or "engelli" in (job.get("snippet") or "").lower()
+                    is_remote = "uzaktan" in title.lower() or "home office" in title.lower() or "remote" in (job.get("snippet") or "").lower()
+                    items.append({
+                        "id": f"JOOBLE-{idx}-{len(items)+1}",
+                        "title": title,
+                        "company": (job.get("company") or "Jooble İşvereni").strip(),
+                        "city": normalize_city(job.get("location") or "Türkiye"),
+                        "category": "Engelli" if is_disabled else "Genel",
+                        "workType": "Uzaktan" if is_remote else "Tam Zamanlı",
+                        "source": "Jooble Türkiye",
+                        "url": url,
+                        "note": strip_html(job.get("snippet") or "Jooble Türkiye üzerinden canlı ilan."),
+                        "isLive": True,
+                    })
+            except Exception as e:
+                print(f"[Jooble] hata ({query}/{loc} s.{page}): {e}")
+                break
     return items
 
 
