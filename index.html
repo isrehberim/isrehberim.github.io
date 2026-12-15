@@ -193,21 +193,57 @@
 
     <!-- SEKME 1: İLANLAR & KADROLAR -->
     <section id="tab-jobs" class="space-y-5">
+      <!-- Canlı Kamu Duyuruları & Kılavuz Bildirimi -->
+      <div id="livePublicAnnouncementsBox" class="hc-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Güncel Kamu Duyuruları & Kılavuz Takibi</h2>
+            <p class="hc-muted text-xs text-slate-600">ÖSYM ve Resmî Gazete her gün taranır; yeni kılavuz veya personel alımı duyurusu olduğunda burada bildirilir.</p>
+          </div>
+          <span id="livePublicStatusBadge" class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 text-xs font-bold">Kontrol Ediliyor...</span>
+        </div>
+
+        <div id="liveGuideAlert" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
+          Duyurular yükleniyor...
+        </div>
+
+        <!-- Resmi Kamu Portalları -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <a href="https://isealimkariyerkapisi.cbiko.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 transition block">
+            <p class="text-xs font-bold text-indigo-800">Kariyer Kapısı ↗</p>
+            <p class="text-[11px] text-slate-600">Bakanlık & Kurum Alımları</p>
+          </a>
+          <a href="https://www.osym.gov.tr/TR,8797/duyurular.html" target="_blank" rel="noopener noreferrer" class="focus-ring p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 transition block">
+            <p class="text-xs font-bold text-indigo-800">ÖSYM Duyurular ↗</p>
+            <p class="text-[11px] text-slate-600">EKPSS / KPSS Kılavuzları</p>
+          </a>
+          <a href="https://www.resmigazete.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 transition block">
+            <p class="text-xs font-bold text-indigo-800">Resmî Gazete ↗</p>
+            <p class="text-[11px] text-slate-600">Günlük Memur & İşçi İlanı</p>
+          </a>
+          <a href="https://engelsiz.iskur.gov.tr/kurumsal/is-ilanlarina-basvuru/" target="_blank" rel="noopener noreferrer" class="focus-ring p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/70 transition block">
+            <p class="text-xs font-bold text-emerald-800">Engelsiz İŞKUR ↗</p>
+            <p class="text-[11px] text-slate-600">Kamu İşçi & Engelli Alımı</p>
+          </a>
+        </div>
+
+        <div id="livePublicAnnouncementsList" class="space-y-2"></div>
+      </div>
+
+      <!-- ÖSYM Referans Kılavuz Arşivi Aç/Kapa -->
+      <div class="hc-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <p class="text-sm font-bold text-slate-900">ÖSYM Referans Kılavuz & Taban Puan Arşivi (555 Kadro)</p>
+          <p class="text-xs text-slate-600">Geçmiş merkezi yerleştirme kadrolarını ve taban puanlarını inceleyin; tercih denemesi için <strong>Robot</strong> sekmesini kullanın.</p>
+        </div>
+        <button type="button" id="toggleArchiveJobsBtn" aria-expanded="false" class="focus-ring shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold border border-slate-300 transition">
+          Arşivi Göster ▾
+        </button>
+      </div>
+
+      <div id="osymArchiveWrap" class="hidden space-y-5">
       <!-- Özet İstatistik Kartları -->
       <div id="jobStatsRow" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-
-      <!-- Yaklaşan Atama Takvimi Şeridi -->
-      <div class="hc-card bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 font-extrabold">Atama Takvimi</span>
-          <span class="font-semibold text-slate-800">2026/1 EKPSS Tercih: <span class="text-rose-700">Son 5 gün</span></span>
-          <span class="text-slate-300 hidden sm:inline">|</span>
-          <span class="font-semibold text-slate-800">EKPSS Kura: <span class="text-teal-700">Son 6 gün</span></span>
-          <span class="text-slate-300 hidden sm:inline">|</span>
-          <span class="font-semibold text-slate-800">Engelsiz İŞKUR: <span class="text-sky-700">Günlük Güncel</span></span>
-        </div>
-        <a href="https://www.osym.gov.tr/SinavGrubu/Menu/353" target="_blank" rel="noopener noreferrer" class="focus-ring shrink-0 font-bold text-indigo-600 hover:underline">ÖSYM Takvimi ↗</a>
-      </div>
 
       <!-- Filtre Paneli -->
       <div class="hc-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
@@ -291,7 +327,7 @@
           <div class="flex flex-wrap items-center gap-2.5">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-bold">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              2026-1 Kılavuz Yayında
+              Referans Kılavuz Arşivi
             </span>
             <button id="jumpToSimulatorBtn" type="button" class="focus-ring px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">
               Tercih Robotunu Aç →
@@ -309,6 +345,7 @@
         <button id="jobsLoadMoreBtn" type="button" class="focus-ring px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 hover:bg-slate-50 shadow-sm transition">
           Daha Fazla İlan Göster
         </button>
+      </div>
       </div>
     </section>
 
@@ -2598,36 +2635,37 @@
       if (savedInScope.length === 0) {
         savedContainer.innerHTML = `<div class="hc-card bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-600"><strong>${scopeExam} · ${scopeEdu}</strong> merkezi atama grubunda henüz eklenmiş tercihiniz yok. Yukarıdaki <strong>Tercih Robotunu Çalıştır (Otomatik Kur)</strong> butonunu veya aşağıdaki kılavuz listesini kullanabilirsiniz.</div>`;
       } else {
-        const pubHtml = savedInScope.map((job, idx) => {
-          const elig = computeEligibility(job, robotProf);
-          const riskBadge = getRiskBadge(job, robotProf);
-          const isFirst = idx === 0;
-          const isLast = idx === savedInScope.length - 1;
-          return `
-            <article class="hc-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-                <div class="space-y-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">${idx + 1}. Tercih</span>
-                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-xs font-bold">${job.exam} · ${job.scoreType}</span>
-                    ${riskBadge}
+        const pubHtml = `<div class="hc-card bg-white rounded-2xl border border-slate-200 divide-y divide-slate-200 overflow-hidden shadow-sm">` +
+          savedInScope.map((job, idx) => {
+            const elig = computeEligibility(job, robotProf);
+            const riskBadge = getRiskBadge(job, robotProf);
+            const isFirst = idx === 0;
+            const isLast = idx === savedInScope.length - 1;
+            const cutoffTxt = (job.lastCutoff !== null && job.lastCutoff !== undefined) ? job.lastCutoff.toFixed(2) : 'Yok';
+            return `
+              <div class="px-3 py-2.5 hover:bg-slate-50/80 transition">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-900 truncate max-w-[240px] sm:max-w-none">${job.title}</span>
+                        <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">${job.city}</span>
+                        ${riskBadge}
+                      </div>
+                      <p class="hc-muted text-[11px] text-slate-600 truncate mt-0.5">${job.institution} · Taban: <strong>${cutoffTxt}</strong> · Kod: ${job.qualCodes.join(', ')}</p>
+                      ${elig.status === 'check' ? `<p class="text-[11px] text-amber-800 font-semibold mt-0.5">⚠️ ${elig.reason}</p>` : ''}
+                    </div>
                   </div>
-                  <h3 class="text-sm sm:text-base font-bold">${job.title}</h3>
-                  <p class="hc-muted text-xs text-slate-600">${job.institution} · <span class="font-semibold">${job.city}</span> · Nitelik: ${job.qualCodes.join(', ')} · <strong>${job.lastCutoff !== null && job.lastCutoff !== undefined ? (job.isEstimatedCutoff ? 'Örnek Taban (Test): ' : 'Önceki Taban: ') + job.lastCutoff.toFixed(2) : 'Taban Verisi Yok'}</strong></p>
-                  ${elig.status === 'check' ? `
-                  <div class="mt-1.5 rounded-lg bg-amber-50 border border-amber-300 px-2.5 py-1.5 text-xs text-amber-950 font-semibold" role="alert">
-                    ⚠️ <strong>İlandan Teyit Et:</strong> ${elig.reason}
-                  </div>` : `<p class="hc-muted text-xs text-slate-500">Uygunluk: <strong>${elig.label}</strong> (${elig.reason})</p>`}
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" data-move-id="${job.id}" data-move-dir="up" ${isFirst ? 'disabled' : ''} aria-label="${idx + 1}. sıradaki ${job.title} ilanını yukarı taşı" class="move-pref-btn focus-ring px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold ${isFirst ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'}">↑ Yukarı</button>
-                  <button type="button" data-move-id="${job.id}" data-move-dir="down" ${isLast ? 'disabled' : ''} aria-label="${idx + 1}. sıradaki ${job.title} ilanını aşağı taşı" class="move-pref-btn focus-ring px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold ${isLast ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'}">↓ Aşağı</button>
-                  <button type="button" data-save-id="${job.id}" class="save-job-btn focus-ring px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100">Çıkar</button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-move-id="${job.id}" data-move-dir="up" ${isFirst ? 'disabled' : ''} title="Yukarı taşı" aria-label="${idx + 1}. sıradaki ${job.title} ilanını yukarı taşı" class="move-pref-btn focus-ring w-7 h-7 rounded-lg border border-slate-300 text-xs font-bold flex items-center justify-center ${isFirst ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-100'}">↑</button>
+                    <button type="button" data-move-id="${job.id}" data-move-dir="down" ${isLast ? 'disabled' : ''} title="Aşağı taşı" aria-label="${idx + 1}. sıradaki ${job.title} ilanını aşağı taşı" class="move-pref-btn focus-ring w-7 h-7 rounded-lg border border-slate-300 text-xs font-bold flex items-center justify-center ${isLast ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-100'}">↓</button>
+                    <button type="button" data-save-id="${job.id}" title="Listeden çıkar" aria-label="${job.title} ilanını çıkar" class="save-job-btn focus-ring w-7 h-7 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold flex items-center justify-center hover:bg-rose-100">×</button>
+                  </div>
                 </div>
               </div>
-            </article>
-          `;
-        }).join('');
+            `;
+          }).join('') + `</div>`;
         savedContainer.innerHTML = pubHtml;
       }
 
@@ -4003,6 +4041,51 @@
           if (liveItems.length > 0 || sheetItems.length > 0) {
             mergePrivateSources(liveItems, sheetItems);
           }
+        });
+
+        fetch('./data/kamu_duyurulari.json', { cache: 'no-cache' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((pubData) => {
+            const badge = document.getElementById('livePublicStatusBadge');
+            const alertBox = document.getElementById('liveGuideAlert');
+            const listEl = document.getElementById('livePublicAnnouncementsList');
+            if (!pubData || !badge || !alertBox || !listEl) {
+              if (badge) badge.textContent = 'Resmî Linkler Hazır';
+              if (alertBox) alertBox.textContent = 'Güncel merkezi alımlar ve bakanlık ilanları için yukarıdaki resmi portalları kullanabilirsiniz.';
+              return;
+            }
+            const items = Array.isArray(pubData.announcements) ? pubData.announcements : [];
+            badge.textContent = items.length > 0 ? `${items.length} Güncel Duyuru` : 'Güncel Tarandı';
+            if (pubData.has_active_guide && pubData.guide_title) {
+              alertBox.className = 'rounded-xl bg-emerald-50 border border-emerald-300 p-3 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2';
+              alertBox.innerHTML = `<span>📢 <strong>Yeni Kılavuz / Tercih Duyurusu:</strong> ${pubData.guide_title}</span>` +
+                (pubData.guide_url ? `<a href="${pubData.guide_url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">Duyuruyu Aç ↗</a>` : '');
+            } else {
+              alertBox.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700';
+              alertBox.textContent = 'Şu an yeni bir ÖSYM merkezi tercih kılavuzu tespit edilmedi. Aşağıdaki güncel Resmî Gazete / ÖSYM duyurularını inceleyebilir, geçmiş taban puanlarla deneme yapmak için Robot ve Kıyasla sekmelerini kullanabilirsiniz.';
+            }
+            if (items.length > 0) {
+              listEl.innerHTML = items.slice(0, 12).map(a => `
+                <a href="${a.url}" target="_blank" rel="noopener noreferrer" class="focus-ring flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white transition">
+                  <div class="min-w-0">
+                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-bold">${a.source}</span>
+                    <p class="text-xs font-bold text-slate-900 mt-1">${a.title}</p>
+                  </div>
+                  <span class="shrink-0 text-xs font-bold text-indigo-700">Aç ↗</span>
+                </a>
+              `).join('');
+            }
+          })
+          .catch(() => {});
+      }
+
+      const toggleArchBtn = document.getElementById('toggleArchiveJobsBtn');
+      const archWrap = document.getElementById('osymArchiveWrap');
+      if (toggleArchBtn && archWrap) {
+        toggleArchBtn.addEventListener('click', () => {
+          const isHidden = archWrap.classList.toggle('hidden');
+          toggleArchBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+          toggleArchBtn.textContent = isHidden ? 'Arşivi Göster ▾' : 'Arşivi Gizle ▴';
         });
       }
     });
