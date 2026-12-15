@@ -609,27 +609,15 @@
           </div>
         </div>
 
-        <!-- Hızlı Platform Geçişleri -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+        <!-- Resmi İŞKUR Hızlı Geçişleri -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <a href="https://esube.iskur.gov.tr/Istihdam/AcikIsIlanAra.aspx" target="_blank" rel="noopener noreferrer" class="focus-ring p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 bg-slate-50/70 transition block">
             <p class="text-xs font-bold text-emerald-800">İŞKUR (Genel e-Şube)</p>
-            <p class="text-xs text-slate-600 mt-0.5">Tüm açık iş ilanları araması ↗</p>
+            <p class="text-xs text-slate-600 mt-0.5">Resmi tüm açık iş ilanları araması ↗</p>
           </a>
           <a href="https://engelsiz.iskur.gov.tr/kurumsal/is-ilanlarina-basvuru/" target="_blank" rel="noopener noreferrer" class="focus-ring p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 bg-slate-50/70 transition block">
             <p class="text-xs font-bold text-sky-800">Engelsiz İŞKUR</p>
-            <p class="text-xs text-slate-600 mt-0.5">Engelli özel & kamu ilanları ↗</p>
-          </a>
-          <a href="https://www.kariyer.net/is-ilanlari" target="_blank" rel="noopener noreferrer" class="focus-ring p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 transition block">
-            <p class="text-xs font-bold text-indigo-800">Kariyer.net</p>
-            <p class="text-xs text-slate-600 mt-0.5">Genel & engelli kurumsal ilanlar ↗</p>
-          </a>
-          <a href="https://isinolsun.com/is-ilanlari" target="_blank" rel="noopener noreferrer" class="focus-ring p-3.5 rounded-xl border border-slate-200 hover:border-teal-400 bg-slate-50/70 transition block">
-            <p class="text-xs font-bold text-teal-800">İşin Olsun</p>
-            <p class="text-xs text-slate-600 mt-0.5">Hızlı yerel & engelli ilanlar ↗</p>
-          </a>
-          <a href="https://www.eleman.net/is-ilanlari" target="_blank" rel="noopener noreferrer" class="focus-ring p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 bg-slate-50/70 transition block">
-            <p class="text-xs font-bold text-amber-800">Eleman.net</p>
-            <p class="text-xs text-slate-600 mt-0.5">Teknik & ofis ilanları ↗</p>
+            <p class="text-xs text-slate-600 mt-0.5">Resmi engelli özel & kamu ilanları ↗</p>
           </a>
         </div>
       </div>
@@ -3950,7 +3938,9 @@
         const mergePrivateSources = (liveItems, sheetItems) => {
           const combined = [];
           const seen = new Set();
-          [...sheetItems, ...liveItems, ...basePrivSamples].forEach((item) => {
+          const hasTurkishLive = sheetItems.length > 0 || liveItems.some(it => it.category !== 'Uzaktan (Global)');
+          const pool = hasTurkishLive ? [...sheetItems, ...liveItems] : [...sheetItems, ...liveItems, ...basePrivSamples];
+          pool.forEach((item) => {
             if (!item || !item.title || !item.url) return;
             const key = `${String(item.company || '').toLowerCase()}|${String(item.title || '').toLowerCase()}|${String(item.city || '').toLowerCase()}`;
             if (seen.has(key)) return;
