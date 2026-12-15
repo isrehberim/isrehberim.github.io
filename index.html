@@ -230,14 +230,21 @@
         <div id="livePublicAnnouncementsList" class="space-y-2"></div>
       </div>
 
-      <!-- ÖSYM Referans Kılavuz Arşivi Aç/Kapa -->
-      <div class="hc-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <p class="text-sm font-bold text-slate-900">ÖSYM Referans Kılavuz & Taban Puan Arşivi (555 Kadro)</p>
-          <p class="text-xs text-slate-600">Geçmiş merkezi yerleştirme kadrolarını ve taban puanlarını inceleyin; tercih denemesi için <strong>Robot</strong> sekmesini kullanın.</p>
-        </div>
-        <button type="button" id="toggleArchiveJobsBtn" aria-expanded="false" class="focus-ring shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold border border-slate-300 transition">
-          Arşivi Göster ▾
+      <!-- Tercih Robotu & Puan Kıyasla Hızlı Geçiş -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" id="kamuGoRobotBtn" class="hc-card focus-ring text-left bg-white hover:border-indigo-400 rounded-2xl border border-slate-200 p-4 shadow-sm transition flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-indigo-900">🎯 Akıllı Tercih Robotu</p>
+            <p class="text-xs text-slate-600 mt-0.5">Geçmiş ÖSYM taban puanlarıyla 1–30 tercih provası oluşturun</p>
+          </div>
+          <span class="text-xs font-extrabold text-indigo-700 shrink-0">Aç →</span>
+        </button>
+        <button type="button" id="kamuGoCutoffsBtn" class="hc-card focus-ring text-left bg-white hover:border-indigo-400 rounded-2xl border border-slate-200 p-4 shadow-sm transition flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-indigo-900">📊 Taban Puan Kıyasla</p>
+            <p class="text-xs text-slate-600 mt-0.5">EKPSS / KPSS puanınızı geçmiş atama tabanlarıyla ölçün</p>
+          </div>
+          <span class="text-xs font-extrabold text-indigo-700 shrink-0">Aç →</span>
         </button>
       </div>
 
@@ -4079,15 +4086,10 @@
           .catch(() => {});
       }
 
-      const toggleArchBtn = document.getElementById('toggleArchiveJobsBtn');
-      const archWrap = document.getElementById('osymArchiveWrap');
-      if (toggleArchBtn && archWrap) {
-        toggleArchBtn.addEventListener('click', () => {
-          const isHidden = archWrap.classList.toggle('hidden');
-          toggleArchBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
-          toggleArchBtn.textContent = isHidden ? 'Arşivi Göster ▾' : 'Arşivi Gizle ▴';
-        });
-      }
+      const kamuGoRobotBtn = document.getElementById('kamuGoRobotBtn');
+      const kamuGoCutoffsBtn = document.getElementById('kamuGoCutoffsBtn');
+      if (kamuGoRobotBtn) kamuGoRobotBtn.addEventListener('click', () => switchTab('simulator'));
+      if (kamuGoCutoffsBtn) kamuGoCutoffsBtn.addEventListener('click', () => switchTab('cutoffs'));
     });
   </script>
 </body>
