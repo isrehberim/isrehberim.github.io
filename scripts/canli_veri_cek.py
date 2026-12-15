@@ -282,8 +282,84 @@ def deduplicate(items):
     return unique
 
 
+
+def http_get_text(url, timeout=15):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; IsRehberim/1.0)"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def fetch_public_announcements():
+    announcements = []
+    seen_titles = set()
+    guide_found = False
+    guide_title = ""
+    guide_url = ""
+
+    # 1) ÖSYM Duyurular
+    try:
+        html_osym = http_get_text("https://www.osym.gov.tr/TR,8797/duyurular.html")
+        for href, raw_text in re.findall(r"""<a[^>]+href=["']([^"']+)["'][^>]*>(.*?)</a>""", html_osym, re.I | re.S):
+            title = re.sub(r"<[^>]+>", " ", raw_text)
+            title = re.sub(r"\s+", " ", title).strip()
+            if len(title) < 18 or len(title) > 200:
+                continue
+            low = title.lower()
+            if not any(k in low for k in ("ekpss", "kpss", "tercih", "yerleştirme", "kılavuz", "atama", "kura")):
+                continue
+            full_url = urllib.parse.urljoin("https://www.osym.gov.tr/", href)
+            if not full_url.startswith("https://"):
+                continue
+            if title in seen_titles:
+                continue
+            seen_titles.add(title)
+            if not guide_found and any(k in low for k in ("kılavuz", "tercih", "yerleştirme")):
+                guide_found = True
+                guide_title = title
+                guide_url = full_url
+            announcements.append({"source": "ÖSYM", "title": title, "url": full_url})
+            if len([a for a in announcements if a["source"] == "ÖSYM"]) >= 8:
+                break
+    except Exception as e:
+        print(f"[ÖSYM Duyuru] hata: {e}")
+
+    # 2) Resmî Gazete
+    try:
+        html_rg = http_get_text("https://www.resmigazete.gov.tr/")
+        for href, raw_text in re.findall(r"""<a[^>]+href=["']([^"']+)["'][^>]*>(.*?)</a>""", html_rg, re.I | re.S):
+            title = re.sub(r"<[^>]+>", " ", raw_text)
+            title = re.sub(r"\s+", " ", title).strip()
+            if len(title) < 18 or len(title) > 200:
+                continue
+            low = title.lower()
+            if not any(k in low for k in ("personel", "memur", "alım", "üniversite", "belediye", "bakanlık", "ilan", "kadro")):
+                continue
+            full_url = urllib.parse.urljoin("https://www.resmigazete.gov.tr/", href)
+            if not full_url.startswith("https://"):
+                continue
+            if title in seen_titles:
+                continue
+            seen_titles.add(title)
+            announcements.append({"source": "Resmî Gazete", "title": title, "url": full_url})
+            if len([a for a in announcements if a["source"] == "Resmî Gazete"]) >= 8:
+                break
+    except Exception as e:
+        print(f"[Resmî Gazete Duyuru] hata: {e}")
+
+    return {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "has_active_guide": guide_found,
+        "guide_title": guide_title,
+        "guide_url": guide_url,
+        "announcements": announcements,
+    }
+
+
 def main():
     status_data = check_public_sources()
+    pub_ann = fetch_public_announcements()
+    with open(os.path.join(DATA_DIR, "kamu_duyurulari.json"), "w", encoding="utf-8") as f:
+        json.dump(pub_ann, f, ensure_ascii=False, indent=2)
     with open(os.path.join(DATA_DIR, "kaynak_durumu.json"), "w", encoding="utf-8") as f:
         json.dump(status_data, f, ensure_ascii=False, indent=2)
 
