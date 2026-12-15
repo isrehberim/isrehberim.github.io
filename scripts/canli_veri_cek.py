@@ -117,6 +117,13 @@ def fetch_jooble(api_key):
     if not api_key:
         return []
     items = []
+    endpoint_base = "https://tr.jooble.org/api"
+    try:
+        http_post_json(f"{endpoint_base}/{api_key}", {"keywords": "", "location": "Türkiye", "page": 1})
+    except Exception as e:
+        if "403" in str(e):
+            endpoint_base = "https://jooble.org/api"
+            print("[Jooble] tr.jooble.org 403 verdi, jooble.org/api deneniyor...")
     # Günlük 100 istek sınırını aşmadan (~14 istek ile) 200+ taze Türkiye ilanı çeker
     queries = [
         ("", "Türkiye", 6),                          # Tüm Türkiye genel en yeni ilanlar (6 sayfa)
@@ -136,7 +143,7 @@ def fetch_jooble(api_key):
         for page in range(1, max_pages + 1):
             try:
                 data = http_post_json(
-                    f"https://tr.jooble.org/api/{api_key}",
+                    f"{endpoint_base}/{api_key}",
                     {"keywords": query, "location": loc, "page": page},
                 )
                 jobs = data.get("jobs", [])
