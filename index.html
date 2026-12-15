@@ -568,9 +568,14 @@
               <select id="cutoffRoleSelect" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm bg-white">
                 <option value="ALL">Tüm Kadrolar</option>
                 <option value="memur">Genel Memur / Büro (3001/4001)</option>
-                <option value="insaat">İnşaat Teknikeri / Teknisyeni</option>
-                <option value="bilgisayar">Bilgisayar İşletmeni (6225)</option>
+                <option value="muhendis">Mühendis</option>
+                <option value="tekniker">Tekniker / Teknisyen</option>
+                <option value="saglik">Sağlık / Hemşire / Ebe</option>
+                <option value="avukat">Avukat / Hukuk</option>
+                <option value="insaat">İnşaat Teknikeri / Mühendisi</option>
+                <option value="bilgisayar">Bilgisayar İşletmeni / VHKİ</option>
                 <option value="hizmetli">Hizmetli</option>
+                <option value="diger">Diğer Kadrolar</option>
               </select>
             </div>
           </div>
@@ -1212,19 +1217,8 @@
       <div class="space-y-3">
         <label for="jsonFileInput" class="block text-xs font-semibold">JSON Dosyası Seçin</label>
         <input id="jsonFileInput" type="file" accept=".json,application/json" class="hc-input focus-ring block w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50" />
-        <label class="inline-flex items-center gap-2 text-xs cursor-pointer">
-          <input id="replaceSampleJobsCheck" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
-          <span>Örnek ilanları temizle, yalnızca yüklenen gerçek kadroları göster</span>
-        </label>
-        <label class="inline-flex items-start gap-2 text-xs cursor-pointer">
-          <input id="simTestCutoffsCheck" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-indigo-600" />
-          <span>Taban puanı boş olan kadrolara <strong>test için örnek taban puanı</strong> ata <span class="hc-muted text-slate-500">(Gerçek ÖSYM verisi değildir; robot dengesini test etmek içindir)</span></span>
-        </label>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-        <button id="restoreSampleJobsBtn" type="button" class="focus-ring px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200 transition">
-          Örnek İlanlara Geri Dön
-        </button>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
         <button id="closeImportModalDoneBtn" type="button" class="focus-ring px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">
           Tamam
         </button>
@@ -1275,18 +1269,18 @@
   <script>
     const REFERENCE_PROFILE = {
       eduLevel: 'Ön Lisans',
-      department: 'İnşaat Teknolojisi',
-      highSchool: 'İnşaat Teknolojisi / Mimari Yapı Teknik Ressamlığı',
+      department: '',
+      highSchool: '',
       ekpssType: 'EKPSSP2',
-      ekpssScore: 75.86,
-      ekpssBranchRank: 37,
-      ekpssGeneralRank: 2529,
+      ekpssScore: 0,
+      ekpssBranchRank: 0,
+      ekpssGeneralRank: 0,
       kpssType: 'P93',
-      kpssScore: 65.25,
-      kpssBranchRank: 6709,
-      kpssGeneralRank: 719009,
+      kpssScore: 0,
+      kpssBranchRank: 0,
+      kpssGeneralRank: 0,
       cities: 'Tümü',
-      qualCodes: '3001, 3249, 2061',
+      qualCodes: '',
       hasDriverLicense: false,
       hasComputerCert: false,
       hasWorkPermitVerified: false,
@@ -1298,373 +1292,60 @@
       genderPref: 'ALL'
     };
 
-    const SAMPLE_JOBS = [
-      {
-        id: 'ekpss-2026-101',
-        exam: 'EKPSS',
-        sourceLabel: 'ÖSYM 2026-EKPSS Tercih Kılavuzu',
-        title: 'İnşaat Teknikeri (Teknik Hizmetler)',
-        institution: 'Çevre, Şehircilik ve İklim Değişikliği Bakanlığı',
-        city: 'Diyarbakır',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'EKPSSP2',
-        qualCodes: ['3249'],
-        specialConditions: ['Engelli Sağlık Kurulu Raporu (%40 ve üzeri)', 'ÖSYM Kodu: 202610101 · 2 Kadro'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        lastCutoff: 73.85,
-        deadlineDays: 5,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://www.osym.gov.tr/2026ekpsskura-ile-engelli-kamu-personeli-yerlestirme-tercih-kilavuzu-ve-tablolar'
-      },
-      {
-        id: 'ekpss-2026-106',
-        exam: 'EKPSS',
-        sourceLabel: 'ÖSYM 2026-EKPSS Tercih Kılavuzu',
-        title: 'İnşaat Teknikeri (Teknik Hizmetler)',
-        institution: 'Devlet Su İşleri Genel Müdürlüğü',
-        city: 'Şanlıurfa',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'EKPSSP2',
-        qualCodes: ['3249'],
-        specialConditions: ['İnşaat Teknolojisi ön lisans mezunu olmak', 'ÖSYM Kodu: 202610106 · 1 Kadro'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        lastCutoff: 74.90,
-        deadlineDays: 5,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://www.osym.gov.tr/2026ekpsskura-ile-engelli-kamu-personeli-yerlestirme-tercih-kilavuzu-ve-tablolar'
-      },
-      {
-        id: 'ekpss-2026-107',
-        exam: 'EKPSS',
-        sourceLabel: 'ÖSYM 2026-EKPSS Tercih Kılavuzu',
-        title: 'Tekniker — Yapı Denetim ve Proje (Teknik Hizmetler)',
-        institution: 'Vakıflar Genel Müdürlüğü',
-        city: 'İstanbul',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'EKPSSP2',
-        qualCodes: ['3249'],
-        specialConditions: ['Ofis içi proje ve metraj kontrol görevi', 'ÖSYM Kodu: 202610107 · 2 Kadro'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        lastCutoff: 76.40,
-        deadlineDays: 5,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://www.osym.gov.tr/2026ekpsskura-ile-engelli-kamu-personeli-yerlestirme-tercih-kilavuzu-ve-tablolar'
-      },
-      {
-        id: 'ekpss-2026-108',
-        exam: 'EKPSS',
-        sourceLabel: 'ÖSYM 2026-EKPSS Tercih Kılavuzu',
-        title: 'Memur (Genel İdare Hizmetleri)',
-        institution: 'Diyarbakır Büyükşehir Belediyesi',
-        city: 'Diyarbakır',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'EKPSSP2',
-        qualCodes: ['3001'],
-        specialConditions: ['Herhangi bir ön lisans programından mezun olmak', 'ÖSYM Kodu: 202610108 · 3 Kadro'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        lastCutoff: 81.20,
-        deadlineDays: 5,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://ais.osym.gov.tr/'
-      },
-      {
-        id: 'ekpss-2026-102',
-        exam: 'EKPSS',
-        sourceLabel: 'ÖSYM 2026-EKPSS Tercih Kılavuzu',
-        title: 'Bilgisayar İşletmeni (Genel İdare Hizmetleri)',
-        institution: 'Artvin Çoruh Üniversitesi',
-        city: 'Artvin',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'EKPSSP2',
-        qualCodes: ['3001', '6225'],
-        specialConditions: ['Millî Eğitim Bakanlığı Onaylı Bilgisayar İşletmenliği Sertifikası (6225) veya okulda bilgisayar dersi gördüğünü belgeleme'],
-        requiresDriverLicense: false,
-        requiresComputerCert: true,
-        requiresManualDocCheck: true,
-        lastCutoff: 86.95,
-        deadlineDays: 5,
-        isUpdated: false,
-        isNew: false,
-        officialUrl: 'https://www.osym.gov.tr/2026ekpsskura-ile-engelli-kamu-personeli-yerlestirme-tercih-kilavuzu-ve-tablolar'
-      },
-      {
-        id: 'ekpss-2026-103',
-        exam: 'EKPSS',
-        sourceLabel: 'ÖSYM 2026-EKPSS Tercih Kılavuzu',
-        title: 'Memur (Genel İdare Hizmetleri)',
-        institution: 'Hakkari Üniversitesi',
-        city: 'Hakkari',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'EKPSSP2',
-        qualCodes: ['3001'],
-        specialConditions: ['Herhangi bir ön lisans programından mezun olmak'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        lastCutoff: 86.31,
-        deadlineDays: 6,
-        isUpdated: false,
-        isNew: false,
-        officialUrl: 'https://ais.osym.gov.tr/'
-      },
-      {
-        id: 'ekpss-2026-104',
-        exam: 'EKPSS',
-        sourceLabel: 'ÖSYM 2026-EKPSS Tercih Kılavuzu',
-        title: 'Tekniker — Araçlı Saha Kontrol (Teknik Hizmetler)',
-        institution: 'Devlet Su İşleri Genel Müdürlüğü',
-        city: 'Ankara',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'EKPSSP2',
-        qualCodes: ['3249', '6514'],
-        specialConditions: ['En az B sınıfı sürücü belgesine sahip olmak (6514)'],
-        requiresDriverLicense: true,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        requiresFieldTravel: true,
-        lastCutoff: 73.50,
-        deadlineDays: 4,
-        isUpdated: true,
-        updateNote: 'Süre Uzatımı',
-        isNew: false,
-        officialUrl: 'https://www.osym.gov.tr/SinavGrubu/Menu/353'
-      },
-      {
-        id: 'ekpss-2026-109',
-        exam: 'EKPSS',
-        sourceLabel: 'ÖSYM 2026-EKPSS Tercih Kılavuzu',
-        title: 'Teknisyen — İnşaat / Harita (Teknik Hizmetler)',
-        institution: 'Tapu ve Kadastro Genel Müdürlüğü',
-        city: 'Gaziantep',
-        eduLevel: 'Ortaöğretim',
-        scoreType: 'EKPSSP1',
-        qualCodes: ['2061'],
-        specialConditions: ['Ortaöğretim İnşaat Teknolojisi veya Harita alanı mezunu olmak'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        lastCutoff: 78.40,
-        deadlineDays: 6,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://www.osym.gov.tr/SinavGrubu/Menu/353'
-      },
-      {
-        id: 'ekpss-2026-105',
-        exam: 'EKPSS',
-        sourceLabel: 'ÖSYM 2026-EKPSS Tercih Kılavuzu',
-        title: 'Memur (Lisans / Genel İdare Hizmetleri)',
-        institution: 'Tarım ve Orman Bakanlığı',
-        city: 'İzmir',
-        eduLevel: 'Lisans',
-        scoreType: 'EKPSSP3',
-        qualCodes: ['4001'],
-        specialConditions: ['Herhangi bir lisans programından mezun olmak'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        lastCutoff: 77.42,
-        deadlineDays: 7,
-        isUpdated: false,
-        isNew: false,
-        officialUrl: 'https://www.osym.gov.tr/SinavGrubu/Menu/353'
-      },
-      {
-        id: 'iskur-2026-201',
-        exam: 'ISKUR',
-        sourceLabel: 'Engelsiz İŞKUR Kamu İşçi Alımı',
-        title: 'Mimari Yapı Teknik Ressamı / İnşaat Teknisyeni',
-        institution: 'Diyarbakır Büyükşehir Belediyesi Bağlı Kuruluşu',
-        city: 'Diyarbakır',
-        eduLevel: 'Ortaöğretim',
-        scoreType: 'EKPSSP1 / Kura',
-        qualCodes: ['2061'],
-        specialConditions: ['İş Yeri Açma Belgesi / Mesleki Yeterlilik veya Ustalık Belgesi ayrımını ilandan teyit ediniz'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: true,
-        lastCutoff: null,
-        deadlineDays: 3,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://engelsiz.iskur.gov.tr/'
-      },
-      {
-        id: 'sozlesmeli-2026-401',
-        exam: 'SINAVSIZ',
-        isScoreExempt: true,
-        sourceLabel: 'Belediye / Kurum Sözleşmeli Alımı',
-        title: 'Sözleşmeli Teknik Destek Personeli (İnşaat)',
-        institution: 'Diyarbakır Su ve Kanalizasyon İdaresi',
-        city: 'Diyarbakır',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'KPSS Şartsız · Sözleşmeli',
-        qualCodes: ['3249'],
-        specialConditions: ['KPSS puan şartı aranmaz; mesleki belge ve uygulama/sözlü değerlendirme ile sözleşmeli istihdam'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        lastCutoff: null,
-        deadlineDays: 3,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://www.turkiye.gov.tr/turkiye-is-kurumu-iskur'
-      },
-      {
-        id: 'kura-2026-402',
-        exam: 'SINAVSIZ',
-        isScoreExempt: true,
-        sourceLabel: 'ÖSYM EKPSS Kura Yerleştirmesi',
-        title: 'EKPSS Kura — Yardımcı Hizmetler / Hizmetli',
-        institution: 'Millî Eğitim Bakanlığı (Taşra)',
-        city: 'Diyarbakır',
-        eduLevel: 'Kura',
-        scoreType: 'Sınavsız · Noter Kurası',
-        qualCodes: ['1001'],
-        specialConditions: ['Sınav puanı aranmaz; ilköğretim/ortaokul düzeyi kura başvurusu gerektirir'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: true,
-        lastCutoff: null,
-        deadlineDays: 6,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://www.osym.gov.tr/2026ekpsskura-ile-engelli-kamu-personeli-yerlestirme-tercih-kilavuzu-ve-tablolar'
-      },
-      {
-        id: 'kpss-2026-301',
-        exam: 'KPSS',
-        sourceLabel: 'ÖSYM KPSS Merkezi Yerleştirme',
-        title: 'İnşaat Teknikeri (Sözleşmeli / Teknik Hizmetler)',
-        institution: 'Karayolları Genel Müdürlüğü',
-        city: 'Şanlıurfa',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'P93',
-        qualCodes: ['3249'],
-        specialConditions: ['İnşaat Teknolojisi ön lisans mezunu olmak'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        lastCutoff: 84.40,
-        deadlineDays: 8,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://ais.osym.gov.tr/'
-      },
-      {
-        id: 'kpss-2026-302',
-        exam: 'KPSS',
-        sourceLabel: 'Kurum İlanı / Kariyer Kapısı',
-        title: 'Büro Personeli (Sözleşmeli)',
-        institution: 'Dicle Üniversitesi',
-        city: 'Diyarbakır',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'P93',
-        qualCodes: ['3001'],
-        specialConditions: ['KPSS P93 en az 60 puan şartı; gerektiğinde vardiyalı/nöbetli çalışma'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        requiresShiftWork: true,
-        lastCutoff: 79.10,
-        deadlineDays: 2,
-        isUpdated: true,
-        updateNote: 'Düzeltme İlanı',
-        isNew: false,
-        officialUrl: 'https://www.turkiye.gov.tr/turkiye-is-kurumu-iskur'
-      },
-      {
-        id: 'kpss-2026-303',
-        exam: 'KPSS',
-        sourceLabel: 'ÖSYM KPSS Merkezi Yerleştirme',
-        title: 'İnşaat Teknikeri (Teknik Hizmetler)',
-        institution: 'Devlet Demiryolları Taşımacılık Genel Müdürlüğü',
-        city: 'Ankara',
-        eduLevel: 'Ön Lisans',
-        scoreType: 'P93',
-        qualCodes: ['3249'],
-        specialConditions: ['İnşaat Teknolojisi ön lisans mezunu olmak', 'Erkek adaylar için askerlikle ilişiği bulunmamak (yapmış/muaf/tecilli)'],
-        requiresDriverLicense: false,
-        requiresComputerCert: false,
-        requiresManualDocCheck: false,
-        requiresMilitaryCheck: true,
-        lastCutoff: 83.15,
-        deadlineDays: 8,
-        isUpdated: false,
-        isNew: true,
-        officialUrl: 'https://ais.osym.gov.tr/'
-      }
-    ];
+    const SAMPLE_JOBS = [];
 
-    const QUAL_CODE_CATALOG = [
+    let QUAL_CODE_CATALOG = [
       { code: '1001', level: 'Kura', title: 'İlkokul / Ortaokul / İlköğretim (Kura)', desc: 'İlkokul, ortaokul veya ilköğretim mezunu olmak (sınavsız kura düzeyi).' },
       { code: '2001', level: 'Ortaöğretim', title: 'Herhangi Bir Lise Mezunu', desc: 'Ortaöğretim (Lise ve dengi) kurumlarından mezun olmak.' },
-      { code: '2061', level: 'Ortaöğretim', title: 'Lise — İnşaat Teknolojisi / Harita', desc: 'Ortaöğretim kurumlarının İnşaat Teknolojisi veya Harita-Tapu-Kadastro alanından mezun olmak.' },
-      { code: '3001', level: 'Ön Lisans', title: 'Herhangi Bir Ön Lisans Mezunu', desc: 'Herhangi bir ön lisans programından mezun olmak (en yaygın genel kod).' },
-      { code: '3249', level: 'Ön Lisans', title: 'Ön Lisans — İnşaat Teknolojisi', desc: 'İnşaat Teknolojisi (veya İnşaat) ön lisans programından mezun olmak.' },
-      { code: '3173', level: 'Ön Lisans', title: 'Ön Lisans — Büro Yönetimi / Sekreterlik', desc: 'Büro Yönetimi ve Yönetici Asistanlığı vb. ön lisans programlarından mezun olmak.' },
-      { code: '3179', level: 'Ön Lisans', title: 'Ön Lisans — Muhasebe ve Vergi', desc: 'Muhasebe, Bilgisayarlı Muhasebe vb. ön lisans programlarından mezun olmak.' },
-      { code: '3290', level: 'Ön Lisans', title: 'Ön Lisans — Elektrik / Elektronik', desc: 'Elektrik veya Elektrik Teknolojisi ön lisans programından mezun olmak.' },
-      { code: '4001', level: 'Lisans', title: 'Herhangi Bir Lisans Mezunu', desc: 'Herhangi bir lisans programından mezun olmak (genel memurluk kadroları).' },
-      { code: '4419', level: 'Lisans', title: 'Lisans — Hukuk', desc: 'Hukuk lisans programından mezun olmak (Avukat ve hukuk kadroları).' },
-      { code: '4421', level: 'Lisans', title: 'Lisans — İktisat / Ekonomi', desc: 'Ekonomi, İktisat, İş İdaresi ve İktisat, İşletme-Ekonomi lisans programlarından mezun olmak.' },
-      { code: '4426', level: 'Lisans', title: 'Lisans — İşletme-Ekonomi / Ekonomi-Finans', desc: 'İşletme-Ekonomi, İşletme-İktisat, Ekonomi ve Finans lisans programlarından mezun olmak.' },
-      { code: '4427', level: 'Lisans', title: 'Lisans — Ekonometri', desc: 'Ekonometri veya Finansal Ekonometri lisans programından mezun olmak.' },
-      { code: '4429', level: 'Lisans', title: 'Lisans — Çalışma Ekonomisi', desc: 'Çalışma Ekonomisi ve Endüstri İlişkileri lisans programından mezun olmak.' },
-      { code: '4431', level: 'Lisans', title: 'Lisans — İşletme / Yönetim Bilimleri', desc: 'İşletme, İşletmecilik, İş İdaresi, Yönetim Bilimleri, Pazarlama lisans programlarından mezun olmak.' },
-      { code: '4453', level: 'Lisans', title: 'Lisans — Muhasebe ve Finansal Yönetim', desc: 'Muhasebe, Muhasebe Bilgi Sistemleri, Muhasebe ve Finansal Yönetim lisans programlarından mezun olmak.' },
-      { code: '4459', level: 'Lisans', title: 'Lisans — Maliye / Muhasebe-Maliye', desc: 'Maliye, Muhasebe ve Maliye veya Maliye-Muhasebe lisans programından mezun olmak.' },
-      { code: '4463', level: 'Lisans', title: 'Lisans — Sigortacılık / Risk Yönetimi', desc: 'Sigortacılık, Sigortacılık ve Aktüerya veya Sosyal Güvenlik lisans programlarından mezun olmak.' },
-      { code: '4484', level: 'Lisans', title: 'Lisans — Uluslararası Ticaret ve Lojistik', desc: 'Uluslararası Ticaret ve Lojistik veya Lojistik Yönetimi lisans programlarından mezun olmak.' },
-      { code: '4485', level: 'Lisans', title: 'Lisans — Lojistik / Ulaştırma', desc: 'Lojistik Yönetimi, Lojistik ve Taşımacılık veya Ulaştırma lisans programlarından mezun olmak.' },
-      { code: '4503', level: 'Lisans', title: 'Lisans — Kamu Yönetimi / Siyaset Bilimi', desc: 'Kamu Yönetimi, Siyaset Bilimi ve Kamu Yönetimi lisans programlarından mezun olmak.' },
-      { code: '4507', level: 'Lisans', title: 'Lisans — Uluslararası İlişkiler', desc: 'Uluslararası İlişkiler, Siyaset Bilimi ve Uluslararası İlişkiler lisans programlarından mezun olmak.' },
-      { code: '4524', level: 'Lisans', title: 'Lisans — İstatistik ve Bilgisayar Bilimleri', desc: 'İstatistik ve Bilgisayar Bilimleri lisans programından mezun olmak.' },
-      { code: '4525', level: 'Lisans', title: 'Lisans — İstatistik / Matematik-İstatistik', desc: 'İstatistik veya Matematik ve İstatistik lisans programından mezun olmak.' },
-      { code: '4531', level: 'Lisans', title: 'Lisans — Bilgisayar / Bilişim Mühendisliği', desc: 'Bilgisayar Mühendisliği, Bilgisayar Bilimleri Mühendisliği veya Bilişim Sistemleri Mühendisliği mezunu olmak.' },
-      { code: '4611', level: 'Lisans', title: 'Lisans — Elektrik / Elektronik Mühendisliği', desc: 'Elektrik Mühendisliği, Elektrik ve Elektronik Mühendisliği lisans programlarından mezun olmak.' },
-      { code: '4639', level: 'Lisans', title: 'Lisans — Makine Mühendisliği', desc: 'Makine Mühendisliği, Makina Mühendisliği veya Makine ve İmalat Mühendisliği mezunu olmak.' },
-      { code: '4669', level: 'Lisans', title: 'Lisans — İnşaat Mühendisliği', desc: 'İnşaat Mühendisliği lisans programından mezun olmak.' },
-      { code: '4677', level: 'Lisans', title: 'Lisans — Çevre Mühendisliği', desc: 'Çevre Mühendisliği lisans programından mezun olmak.' },
-      { code: '4703', level: 'Lisans', title: 'Lisans — Endüstri Mühendisliği', desc: 'Endüstri Mühendisliği veya Endüstri Sistemleri Mühendisliği lisans programından mezun olmak.' },
-      { code: '6225', level: 'Belge', title: 'Millî Eğitim Bakanlığı Bilgisayar İşletmeni Sertifikası', desc: 'Millî Eğitim Bakanlığı onaylı Bilgisayar İşletmeni sertifikasına sahip olmak veya okulda bilgisayar dersi aldığını belgelemek.' },
-      { code: '6514', level: 'Belge', title: 'B Sınıfı Sürücü Belgesi (Ehliyet)', desc: 'En az B sınıfı sürücü belgesine sahip olmak.' },
-      { code: '1101', level: 'Özel Şart', title: 'Erkek Aday Olmak', desc: 'Bu kadro için erkek aday olma şartı aranmaktadır.' },
-      { code: '1103', level: 'Özel Şart', title: 'Kadın Aday Olmak', desc: 'Bu kadro için kadın aday olma şartı aranmaktadır.' },
-      { code: '7257', level: 'Özel Şart', title: 'Seyahat / Arazi Görevi Yapabilmek', desc: 'Seyahat engeli bulunmamak, şantiye veya arazi şartlarında çalışabilmek.' },
-      { code: '7300', level: 'Özel Şart', title: 'Vardiyalı / Nöbetli Çalışabilmek', desc: 'Kurumun belirlediği vardiya ve nöbet düzeninde çalışabilmek.' },
-      { code: '7361', level: 'Özel Şart', title: 'Avukatlık Ruhsatına Sahip Olmak', desc: 'Başvuru son günü itibarıyla avukatlık ruhsatnamesine sahip olmak.' }
+      { code: '3001', level: 'Ön Lisans', title: 'Herhangi Bir Ön Lisans Mezunu', desc: 'Herhangi bir ön lisans programından mezun olmak.' },
+      { code: '4001', level: 'Lisans', title: 'Herhangi Bir Lisans Mezunu', desc: 'Herhangi bir lisans programından mezun olmak.' },
+      { code: '6225', level: 'Belge', title: 'MEB Bilgisayar İşletmeni Sertifikası', desc: 'Millî Eğitim Bakanlığı onaylı Bilgisayar İşletmeni sertifikasına sahip olmak.' }
     ];
 
-    const QUAL_CODE_DICT = Object.fromEntries(QUAL_CODE_CATALOG.map(x => [x.code, x.desc]));
+    let QUAL_CODE_DICT = Object.fromEntries(QUAL_CODE_CATALOG.map(x => [x.code, x.desc]));
+    (async function loadFullQualCatalog() {
+      try {
+        const res = await fetch('./data/nitelik_kodlari.json', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          QUAL_CODE_CATALOG = data;
+          QUAL_CODE_DICT = Object.fromEntries(data.map(x => [x.code, x.desc]));
+          if (typeof renderQualFinderList === 'function') renderQualFinderList();
+        }
+      } catch (_) {}
+    })();
 
-    const CUTOFF_ITEMS = [
-      { exam: 'EKPSS', edu: 'Ön Lisans', role: 'insaat', period: '2024/1', label: 'Çevre, Şehircilik ve İklim Değ. Bak. — İnşaat Teknikeri (Örnek)', code: '3249', score: 73.40, quota: 14, rankNote: 'Ön Lisans · EKPSSP2' },
-      { exam: 'EKPSS', edu: 'Ön Lisans', role: 'memur', period: '2024/1', label: 'Aile ve Sosyal Hizmetler Bak. — Memur (Örnek)', code: '3001', score: 78.90, quota: 45, rankNote: 'Ön Lisans · EKPSSP2' },
-      { exam: 'EKPSS', edu: 'Ön Lisans', role: 'bilgisayar', period: '2024/1', label: 'Millî Eğitim Bakanlığı — Veri Hazırlama (VHKİ) (Örnek)', code: '3001 + 6225', score: 76.15, quota: 32, rankNote: 'Ön Lisans · EKPSSP2' },
-      { exam: 'EKPSS', edu: 'Ortaöğretim', role: 'hizmetli', period: '2024/1', label: 'Millî Eğitim Bakanlığı — Hizmetli (Örnek)', code: '2001', score: 74.20, quota: 180, rankNote: 'Ortaöğretim · EKPSSP1' },
-      { exam: 'EKPSS', edu: 'Ortaöğretim', role: 'memur', period: '2024/1', label: 'İçişleri Bakanlığı — Memur (Örnek)', code: '2001', score: 81.50, quota: 28, rankNote: 'Ortaöğretim · EKPSSP1' },
-      { exam: 'EKPSS', edu: 'Lisans', role: 'memur', period: '2024/1', label: 'Hazine ve Maliye Bakanlığı — Memur (Örnek)', code: '4001', score: 80.10, quota: 24, rankNote: 'Lisans · EKPSSP3' },
-      { exam: 'EKPSS', edu: 'Lisans', role: 'bilgisayar', period: '2024/1', label: 'Gençlik ve Spor Bakanlığı — Bilgisayar İşletmeni (Örnek)', code: '4001 + 6225', score: 77.60, quota: 18, rankNote: 'Lisans · EKPSSP3' },
-      { exam: 'KPSS', edu: 'Ön Lisans', role: 'insaat', period: '2024/2', label: 'Karayolları Genel Müd. — İnşaat Teknikeri (Örnek)', code: '3249', score: 83.75, quota: 12, rankNote: 'Ön Lisans · KPSS P93' },
-      { exam: 'KPSS', edu: 'Ön Lisans', role: 'memur', period: '2024/2', label: 'Üniversite İdari Kadro — Memur (Örnek)', code: '3001', score: 85.40, quota: 20, rankNote: 'Ön Lisans · KPSS P93' },
-      { exam: 'KPSS', edu: 'Ön Lisans', role: 'bilgisayar', period: '2024/2', label: 'Adalet Bakanlığı / Kurumlar — Bilgisayar İşletmeni (Örnek)', code: '3001 + 6225', score: 84.10, quota: 16, rankNote: 'Ön Lisans · KPSS P93' },
-      { exam: 'KPSS', edu: 'Ortaöğretim', role: 'hizmetli', period: '2024/2', label: 'Devlet Hastaneleri / Kurumlar — Hizmetli (Örnek)', code: '2001', score: 79.80, quota: 35, rankNote: 'Ortaöğretim · KPSS P94' },
-      { exam: 'KPSS', edu: 'Lisans', role: 'memur', period: '2025/1', label: 'Merkezi Kurumlar — Düz Memur (Örnek)', code: '4001', score: 87.25, quota: 40, rankNote: 'Lisans · KPSS P3' },
-      { exam: 'KPSS', edu: 'Lisans', role: 'insaat', period: '2025/1', label: 'DSİ / Çevre Şehircilik — İnşaat Mühendisi (Örnek)', code: '4669', score: 86.50, quota: 22, rankNote: 'Lisans · KPSS P3' }
-    ];
+    const CUTOFF_ITEMS = [];
+    function getRealCutoffItems() {
+      const source = (typeof JOBS_DATA !== 'undefined' && Array.isArray(JOBS_DATA)) ? JOBS_DATA : [];
+      return source.filter(j => typeof j.lastCutoff === 'number' && !isNaN(j.lastCutoff)).map(j => {
+        const t = (j.title || '').toLowerCase();
+        const codes = Array.isArray(j.qualCodes) ? j.qualCodes : [];
+        let role = 'diger';
+        if (t.includes('inşaat') || t.includes('insaat') || codes.includes('3249') || codes.includes('4669')) role = 'insaat';
+        else if (t.includes('mühendis') || t.includes('muhendis')) role = 'muhendis';
+        else if (t.includes('avukat') || codes.includes('4419') || codes.includes('7361')) role = 'avukat';
+        else if (t.includes('hemşire') || t.includes('ebe') || t.includes('sağlık') || t.includes('saglik') || t.includes('tıbbi') || t.includes('fizyoterapist') || t.includes('diyetisyen') || t.includes('psikolog')) role = 'saglik';
+        else if (t.includes('tekniker') || t.includes('teknisyen')) role = 'tekniker';
+        else if (t.includes('bilgisayar') || t.includes('veri hazırlama') || codes.includes('6225')) role = 'bilgisayar';
+        else if (t.includes('hizmetli')) role = 'hizmetli';
+        else if (t.includes('memur') || t.includes('büro') || codes.includes('3001') || codes.includes('4001') || codes.includes('2001')) role = 'memur';
+        const qCond = (j.specialConditions || []).find(c => c.startsWith('Kontenjan:'));
+        const qMatch = qCond ? qCond.match(/(\d+)/) : null;
+        return {
+          exam: j.exam,
+          edu: j.eduLevel,
+          role,
+          period: j.exam === 'EKPSS' ? '2026-EKPSS' : 'KPSS-2026/1',
+          label: `${j.institution} — ${j.title} (${j.city})`,
+          code: codes.join(' + ') || 'Genel',
+          score: j.lastCutoff,
+          quota: qMatch ? Number(qMatch[1]) : 1,
+          rankNote: `${j.eduLevel} · ${j.scoreType || ''}`
+        };
+      });
+    }
 
     // İŞVEREN İLAN AYARLARI (İsteğe bağlı: Google Form ve Google E-Tablo CSV linkini buraya yapıştırabilirsiniz)
     const EMPLOYER_CONFIG = {
@@ -1673,63 +1354,7 @@
       approvedSheetCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQq7D0pfziQNLy4ey8z_YQD-6BzgBNS7YuJx-yNCeTvo5bmBZxI1NGD5cNS--XJx7wt_LJd_ODJAZIC/pub?output=csv'
     };
 
-    let PRIVATE_JOBS = [
-      {
-        id: 'priv-0',
-        title: 'Büro Memuru / İdari Destek (İŞKUR Açık İş İlanları)',
-        company: 'İŞKUR Genel e-Şube · Canlı Arama',
-        city: 'Diyarbakır',
-        category: 'Genel',
-        workType: 'Tam Zamanlı · Özel & Kamu İşçisi',
-        source: 'İŞKUR (Genel)',
-        note: 'Tüm normal (genel) İŞKUR açık iş ilanlarını meslek ve il seçerek doğrudan e-Şube üzerinden arayın.',
-        url: 'https://esube.iskur.gov.tr/Istihdam/AcikIsIlanAra.aspx'
-      },
-      {
-        id: 'priv-1',
-        title: 'İnşaat Teknikeri / Saha Kontrol (Engelli Kadrosu)',
-        company: 'Örnek Şablon · Kariyer.net Canlı Arama',
-        city: 'Diyarbakır',
-        category: 'Engelli',
-        workType: 'Tam Zamanlı · İş Yerinde',
-        source: 'Kariyer.net',
-        note: 'AutoCAD ve metraj bilgisi tercih sebebidir; bağlantı doğrudan Kariyer.net arama sonuçlarını açar.',
-        url: 'https://www.kariyer.net/is-ilanlari/engelli'
-      },
-      {
-        id: 'priv-2',
-        title: 'AutoCAD Operatörü / Teknik Çizim Elemanı',
-        company: 'Örnek Şablon · İşin Olsun Canlı Arama',
-        city: 'İstanbul',
-        category: 'Genel',
-        workType: 'Tam Zamanlı',
-        source: 'İşin Olsun',
-        note: 'Mimari yapı teknik ressamlığı veya inşaat teknolojisi mezunları için canlı arama açar.',
-        url: 'https://isinolsun.com/is-ilanlari'
-      },
-      {
-        id: 'priv-3',
-        title: 'Müşteri Destek ve Veri Giriş Uzmanı (Engelli)',
-        company: 'Örnek Şablon · Kariyer.net Canlı Arama',
-        city: 'Uzaktan',
-        category: 'Engelli',
-        workType: 'Uzaktan / Remote · Tam Zamanlı',
-        source: 'Kariyer.net',
-        note: 'Evden çalışma imkânı; bağlantı uzaktan/engelli müşteri destek aramasını açar.',
-        url: 'https://www.kariyer.net/is-ilanlari/engelli'
-      },
-      {
-        id: 'priv-4',
-        title: 'Büro / Ön Muhasebe Destek Personeli',
-        company: 'Örnek Şablon · Eleman.net Canlı Arama',
-        city: 'Ankara',
-        category: 'Genel',
-        workType: 'Tam Zamanlı',
-        source: 'Eleman.net',
-        note: 'Ön lisans mezunları için ön muhasebe / büro ilanları aramasını açar.',
-        url: 'https://www.eleman.net/is-ilanlari'
-      }
-    ];
+    let PRIVATE_JOBS = [];
 
     const CHECKLIST_TEMPLATES = [
       { id: 'c1', text: 'Nitelik kodunun (3001, 3249, 2061 vb.) mezuniyetimle birebir uyduğunu doğruladım.' },
@@ -1798,15 +1423,23 @@
             state.reduceMotion = Boolean(parsed.reduceMotion);
             state.a11yPreset = parsed.a11yPreset || 'standard';
             state.hasOnboarded = Boolean(parsed.hasOnboarded);
+            const validTabs = ['jobs', 'private', 'cutoffs', 'simulator', 'profile', 'saved'];
+            const hashTab = (window.location.hash || '').replace('#', '').trim();
+            if (validTabs.includes(hashTab)) state.activeTab = hashTab;
+            else if (validTabs.includes(parsed.activeTab)) state.activeTab = parsed.activeTab;
           }
         }
       } catch (e) {}
+      const validTabs = ['jobs', 'private', 'cutoffs', 'simulator', 'profile', 'saved'];
+      const hashTab = (window.location.hash || '').replace('#', '').trim();
+      if (validTabs.includes(hashTab)) state.activeTab = hashTab;
     }
 
     function saveState() {
       try {
         localStorage.setItem('ekpss_kpss_app_v1', JSON.stringify({
           mode: state.mode,
+          activeTab: state.activeTab,
           profile: state.profile,
           savedIds: state.savedIds,
           checkedChecklistIds: state.checkedChecklistIds,
@@ -2008,6 +1641,7 @@
         const sec = document.getElementById('tab-' + t);
         if (sec) sec.classList.toggle('hidden', t !== state.activeTab);
       });
+      try { if (state.activeTab && window.location.hash !== '#' + state.activeTab) history.replaceState(null, '', '#' + state.activeTab); } catch (_) {}
     }
 
     function getFilteredJobs() {
@@ -2244,7 +1878,7 @@
 
     function renderCutoffs() {
       const cf = state.cutoffFilters;
-      const rows = CUTOFF_ITEMS.filter(r => {
+      const rows = getRealCutoffItems().filter(r => {
         if (cf.exam !== 'ALL' && r.exam !== cf.exam) return false;
         if (cf.edu !== 'ALL' && r.edu !== cf.edu) return false;
         if (cf.role !== 'ALL' && r.role !== cf.role) return false;
@@ -2295,7 +1929,8 @@
       if (rows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Bu filtre kombinasyonu için kayıtlı taban puan bulunamadı.</td></tr>`;
       } else {
-        tbody.innerHTML = rows.map(r => {
+        const displayRows = rows.slice(0, 60);
+        tbody.innerHTML = displayRows.map(r => {
           const refScore = Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
           const diff = refScore - r.score;
           const diffStr = diff >= 0
@@ -2707,25 +2342,26 @@
       });
     }
 
-    const SAMPLE_NOTIFICATIONS = [
-      { id: 'n1', tag: 'Yeni Kılavuz', color: 'bg-emerald-100 text-emerald-900', text: '2026/1 EKPSS Yerleştirme Tercih Kılavuzu yayımlandı — son 5 gün.', tab: 'jobs' },
-      { id: 'n2', tag: 'Süre Uzatımı', color: 'bg-purple-100 text-purple-900', text: 'Devlet Su İşleri Genel Müdürlüğü Ankara Araçlı Saha Kontrol ilanı süresi uzatıldı.', tab: 'jobs' },
-      { id: 'n3', tag: 'Düzeltme İlanı', color: 'bg-amber-100 text-amber-900', text: 'Dicle Üniversitesi Büro Personeli ilanında vardiya/nöbet açıklaması güncellendi.', tab: 'jobs' }
-    ];
+    const SAMPLE_NOTIFICATIONS = [];
 
     function renderNotifications() {
       const badge = document.getElementById('notifUnreadBadge');
       if (badge) badge.classList.toggle('hidden', state.notifRead);
       const list = document.getElementById('notifItemsList');
       if (list) {
-        list.innerHTML = SAMPLE_NOTIFICATIONS.map(n => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
-            <div class="space-y-1">
-              <span class="px-2 py-0.5 rounded font-bold text-[11px] ${n.color}">${n.tag}</span>
-              <p class="text-slate-700 font-medium">${n.text}</p>
-            </div>
-          </div>
-        `).join('');
+        const liveNotifs = Array.isArray(window._livePublicAnnouncements) ? window._livePublicAnnouncements : [];
+        if (liveNotifs.length === 0) {
+          list.innerHTML = '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600">Canlı ÖSYM ve Resmî Gazete duyuruları Kamu sekmesinden yüklenir.</div>';
+        } else {
+          list.innerHTML = liveNotifs.slice(0, 8).map(n => `
+            <a href="${escapeHtml(n.url || 'https://www.osym.gov.tr/TR,8797/duyurular.html')}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition">
+              <div class="space-y-1">
+                <span class="px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-100 text-emerald-900">${escapeHtml(n.source || 'Resmî Duyuru')}</span>
+                <p class="text-slate-700 font-medium text-xs">${escapeHtml(n.title || '')}</p>
+              </div>
+            </a>
+          `).join('');
+        }
       }
       document.getElementById('notifPrefNewGuide').checked = state.notifPrefs.newGuide;
       document.getElementById('notifPrefDeadline').checked = state.notifPrefs.deadline;
@@ -2802,13 +2438,7 @@
       renderJobsSection();
     });
 
-    document.getElementById('restoreSampleJobsBtn').addEventListener('click', () => {
-      state.customJobs = null;
-      state.jobsLimit = 25;
-      document.getElementById('importModal').classList.add('hidden');
-      renderAll();
-      showToast('Örnek ilan listesine geri dönüldü.');
-    });
+    
 
     function applyTestCutoffsToPool(items) {
       return items.map((j, idx) => {
@@ -2841,9 +2471,9 @@
             showToast('Geçerli bir kadro listesi (JSON dizisi) bulunamadı.');
             return;
           }
-          const addTestCutoffs = document.getElementById('simTestCutoffsCheck')?.checked;
+          const addTestCutoffs = false;
           if (addTestCutoffs) parsed = applyTestCutoffsToPool(parsed);
-          const replace = document.getElementById('replaceSampleJobsCheck').checked;
+          const replace = true;
           state.customJobs = replace ? parsed : [...parsed, ...SAMPLE_JOBS];
           state.jobsLimit = 25;
           if (parsed[0].exam === 'KPSS' && state.mode === 'ekpss') {
@@ -3593,25 +3223,36 @@
 
     const INTRO_SLIDES = [
       {
-        icon: '🎯',
-        badge: 'Tek Ekranda Tüm İlanlar',
-        title: 'Sana Uygun Kadroyu Anında Gör',
-        desc: 'EKPSS, KPSS, Kura, İŞKUR ve Özel Sektör ilanlarını tek yerde toplar. Puanına ve nitelik kodlarına uyanları otomatik ayırır.',
-        pills: ['Doğrudan Uygun', 'Belge Kontrolü', 'Son Gün Uyarısı']
+        icon: '🏛️',
+        gradient: 'from-emerald-500 to-teal-600',
+        badge: '1 / 4 · Kamu & Canlı Duyurular',
+        title: 'ÖSYM ve Resmî Gazete Cebinde',
+        desc: 'Yeni tercih kılavuzu çıktığı an canlı duyurularda gör. Kariyer Kapısı, ÖSYM ve Engelsiz İŞKUR tek dokunuşla elinin altında.',
+        pills: ['Canlı ÖSYM Duyuruları', 'Resmî Gazete', 'Engelsiz İŞKUR']
+      },
+      {
+        icon: '💼',
+        gradient: 'from-sky-500 to-indigo-600',
+        badge: '2 / 4 · Özel Sektör & Güvenli İlan',
+        title: 'Türkiye, Engelli & Uzaktan Tek Filtrede',
+        desc: 'Günlük canlı iş ilanlarını ve doğrulamadan geçmiş işveren ilanlarını incele; tek dokunuşla şehir veya çalışma şekline göre süz.',
+        pills: ['Engelli Kadroları', 'Evden / Uzaktan', 'Onaylı İşverenler']
       },
       {
         icon: '🤖',
-        badge: 'Akıllı Tercih Robotu',
-        title: '30 Tercihini Saniyeler İçinde Kur',
-        desc: 'Puanına göre Güçlü, Dengeli ve Sürpriz dağılımla akıllı liste hazırlar. İstersen sıralamayı değiştirip tek tuşla PDF çıktı alırsın.',
-        pills: ['1–30 Akıllı Sıralama', 'Önceki Taban Kıyaslama', 'Yazdır / PDF Kaydet']
+        gradient: 'from-indigo-600 to-violet-600',
+        badge: '3 / 4 · Robot, Kıyasla & 1.190 Kod',
+        title: '2.084 Gerçek Kadro ile 30 Tercih',
+        desc: '2026-EKPSS ve KPSS-2026/1 tüm düzeylerden gerçek kadro ve taban puanlarla 30 tercihini kur; 1.190 nitelik kodunu anında ara.',
+        pills: ['EKPSS & KPSS Tüm Düzeyler', '30 Tercih Robotu', '1.190 Nitelik Kodu']
       },
       {
         icon: '♿',
-        badge: 'Senin Gözüne ve Hızına Göre',
-        title: 'Büyük Yazı, Koyu Zemin ve Sesli Okuma',
-        desc: 'Az görenler için yüksek kontrastlı sarı-siyah mod, ekran okuyucu desteği ve son gün bildirimleriyle her adımda yanında.',
-        pills: ['Büyük Yazı & Koyu Zemin', '🔊 Sesli Okuma', '🔔 Kılavuz Bildirimleri']
+        gradient: 'from-amber-500 to-orange-600',
+        badge: '4 / 4 · Sana Özel Erişim',
+        title: 'Gözüne ve Hızına Göre Uyarlanır',
+        desc: 'Az görenler için büyük yazı ve yüksek kontrastlı sarı-siyah tema, sesli okuma ve yenileyince kaldığın sekmede devam etme konforu.',
+        pills: ['Büyük Yazı & Koyu Zemin', '🔊 Sesli Okuma', '📱 Tek El Modu']
       }
     ];
     let currentIntroSlide = 0;
@@ -3627,20 +3268,53 @@
 
       counter.textContent = `Tanıtım ${currentIntroSlide + 1} / ${INTRO_SLIDES.length}`;
       body.innerHTML = `
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-3xl" aria-hidden="true">${s.icon}</div>
-        <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">${s.badge}</span>
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${s.title}</h3>
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br ${s.gradient || 'from-indigo-500 to-violet-600'} text-white shadow-md flex items-center justify-center text-3xl select-none" aria-hidden="true">${s.icon}</div>
+        <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">${s.badge}</span>
+        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${s.title}</h3>
         <p class="hc-muted text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">${s.desc}</p>
         <div class="flex flex-wrap justify-center gap-1.5 pt-1">
           ${s.pills.map(p => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">${p}</span>`).join('')}
         </div>
+        <p class="text-[11px] text-slate-400 pt-1 select-none">← Parmağınla sağa veya sola kaydır →</p>
       `;
       dots.innerHTML = INTRO_SLIDES.map((_, idx) =>
-        `<span class="h-2 rounded-full transition-all ${idx === currentIntroSlide ? 'w-6 bg-indigo-600' : 'w-2 bg-slate-300'}"></span>`
+        `<button type="button" data-intro-dot="${idx}" aria-label="Tanıtım ${idx + 1}" class="h-2.5 rounded-full transition-all ${idx === currentIntroSlide ? 'w-7 bg-indigo-600' : 'w-2.5 bg-slate-300 hover:bg-slate-400'}"></button>`
       ).join('');
+      dots.querySelectorAll('[data-intro-dot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentIntroSlide = Number(btn.dataset.introDot);
+          renderIntroSlide();
+        });
+      });
       prevBtn.classList.toggle('hidden', currentIntroSlide === 0);
-      nextBtn.textContent = currentIntroSlide === INTRO_SLIDES.length - 1 ? 'Kuruluma Geç →' : 'Sonraki →';
+      nextBtn.textContent = currentIntroSlide === INTRO_SLIDES.length - 1 ? 'Başlayalım →' : 'Sonraki →';
     }
+
+    (function bindIntroSwipe() {
+      const el = document.getElementById('introSlideBody');
+      if (!el) return;
+      let startX = 0, startY = 0;
+      el.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0 && currentIntroSlide < INTRO_SLIDES.length - 1) {
+            currentIntroSlide++;
+            renderIntroSlide();
+          } else if (dx > 0 && currentIntroSlide > 0) {
+            currentIntroSlide--;
+            renderIntroSlide();
+          }
+        }
+      }, { passive: true });
+    })();
 
     const ONBOARD_HEADERS = {
       intro: {
@@ -3983,8 +3657,7 @@
         const mergePrivateSources = (liveItems, sheetItems) => {
           const combined = [];
           const seen = new Set();
-          const hasTurkishLive = sheetItems.length > 0 || liveItems.some(it => it.category !== 'Uzaktan (Global)');
-          const pool = hasTurkishLive ? [...sheetItems, ...liveItems] : [...sheetItems, ...liveItems, ...basePrivSamples];
+          const pool = [...sheetItems, ...liveItems];
           pool.forEach((item) => {
             if (!item || !item.title || !item.url) return;
             const key = `${String(item.company || '').toLowerCase()}|${String(item.title || '').toLowerCase()}|${String(item.city || '').toLowerCase()}`;
