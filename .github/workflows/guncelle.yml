@@ -30,7 +30,7 @@ jobs:
         run: |
           git config user.name "IsRehberim Bot"
           git config user.email "bot@isrehberim.github.io"
-          git add data/kaynak_durumu.json data/ozel_ilanlar.json
+          git add data/kaynak_durumu.json data/ozel_ilanlar.json data/kamu_duyurulari.json
           if git diff --staged --quiet; then
             echo "Yeni değişiklik yok."
           else
