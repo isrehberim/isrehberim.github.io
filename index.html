@@ -35,13 +35,13 @@
     .comfortable-tap button, .comfortable-tap select, .comfortable-tap input[type="text"], .comfortable-tap input[type="number"] { min-height: 46px; }
     .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     .high-contrast #onboardIntro { background: #111827 !important; background-image: none !important; border-color: #38bdf8 !important; }
-    .high-contrast .bg-emerald-100, .high-contrast .bg-indigo-100, .high-contrast .bg-amber-100, .high-contrast .bg-purple-100 { background-color: #1e293b !important; border: 1px solid #475569 !important; }
+    .high-contrast .bg-emerald-100, .high-contrast .bg-indigo-100, .high-contrast .bg-amber-100, .high-contrast .bg-purple-100, .high-contrast .bg-sky-100, .high-contrast .bg-teal-100, .high-contrast .bg-rose-100, .high-contrast .bg-amber-50, .high-contrast .bg-emerald-50, .high-contrast .bg-sky-50 { background-color: #1e293b !important; border: 1px solid #475569 !important; }
     .high-contrast .text-indigo-600, .high-contrast .text-indigo-700, .high-contrast .text-indigo-800 { color: #a5b4fc !important; }
     .high-contrast .text-amber-900, .high-contrast .text-purple-900, .high-contrast .text-sky-800, .high-contrast .text-emerald-800, .high-contrast .text-amber-800 { color: #fde047 !important; }
     .focus-ring:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
     .high-contrast .focus-ring:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
     @media print {
-      header, nav, footer, #mobileBottomNav, #toastBanner, .move-pref-btn, .save-job-btn, #runRobotBtn, #copyPrefsBtn, #printPrefsBtn, #simSuggestionsBox { display: none !important; }
+      [role="region"][aria-label="Resmî Kurum Değildir Uyarısı"], header, nav, footer, #mobileBottomNav, #toastBanner, .move-pref-btn, .save-job-btn, #runRobotBtn, #copyPrefsBtn, #printPrefsBtn, #simSuggestionsBox, #tab-simulator > div:first-child { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       main { padding: 0 !important; max-width: 100% !important; }
       .hc-card { border-color: #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; }
@@ -93,7 +93,7 @@
           </button>
           <button id="openNotifBtn" type="button" class="focus-ring relative p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 transition" aria-label="Duyurular ve Bildirim Ayarları">
           <svg aria-hidden="true" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-          <span id="notifUnreadBadge" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">3</span>
+          <span id="notifUnreadBadge" class="hidden absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
         </button>
         </div>
       </div>
@@ -364,8 +364,8 @@
             <h2 class="text-lg font-bold">Aday Profili ve Sınav Puanları</h2>
             <p class="hc-muted text-xs sm:text-sm text-slate-600">EKPSS ve KPSS puanlarınız ayrı tutulur; verileriniz yalnızca tarayıcınızda saklanır.</p>
           </div>
-          <button id="loadRefProfileBtn" type="button" class="focus-ring px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-semibold hover:bg-indigo-100 transition">
-            Referans Test Profilini Geri Yükle
+          <button id="loadRefProfileBtn" type="button" class="focus-ring px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-200 transition">
+            Profili Sıfırla
           </button>
         </div>
 
@@ -469,7 +469,7 @@
                   <button id="openQualFinderBtn" type="button" class="focus-ring px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100">Kodunu Bilmiyorum / Ara</button>
                 </div>
               </div>
-              <input id="profQualCodes" type="text" placeholder="Örn: 3001, 3249, 2061" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input id="profQualCodes" type="text" placeholder="Örn: 3001, 4001, 6225" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             </div>
           </div>
 
@@ -602,6 +602,10 @@
             <tbody id="cutoffTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+        <div id="cutoffTableMoreWrap" class="hidden flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+          <span id="cutoffTableCountInfo" class="hc-muted text-slate-600 font-medium"></span>
+          <button id="cutoffTableMoreBtn" type="button" class="focus-ring px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Daha Fazla Göster</button>
+        </div>
         <p class="hc-muted text-xs text-slate-500">
           Not: Taban puanlar önceki merkezi yerleştirmelere ait bilgilendirme verileridir; yeni dönem kontenjanlarına ve tercih yoğunluğuna göre değişebilir.
         </p>
@@ -683,8 +687,8 @@
     </section>
 
     <!-- İŞVEREN GÜVENLİ İLAN VERME MODALI -->
-    <div id="employerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="employerModalTitle">
-      <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+    <div id="employerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="employerModalTitle">
+      <div class="hc-card bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto my-auto space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div>
             <h3 id="employerModalTitle" class="text-lg font-bold text-slate-900">Ücretsiz İşveren İlanı Gönder</h3>
@@ -790,7 +794,7 @@
               <option value="EKPSS|Ön Lisans">EKPSS — Ön Lisans (EKPSSP2)</option>
               <option value="EKPSS|Ortaöğretim">EKPSS — Ortaöğretim (EKPSSP1)</option>
               <option value="EKPSS|Lisans">EKPSS — Lisans (EKPSSP3)</option>
-              <option value="SINAVSIZ|Kura">EKPSS — Kura (Sınavsız)</option>
+              <option value="EKPSS|Kura">EKPSS — Kura (Sınavsız)</option>
               <option value="KPSS|Ön Lisans">KPSS — Ön Lisans (P93)</option>
               <option value="KPSS|Ortaöğretim">KPSS — Ortaöğretim (P94)</option>
               <option value="KPSS|Lisans">KPSS — Lisans (P3)</option>
@@ -817,18 +821,18 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div id="simScoreWrap">
               <label for="simScoreInput" class="block text-xs font-semibold mb-1">Aktif Puanın</label>
-              <input id="simScoreInput" type="number" step="0.01" min="0" max="100" placeholder="Örn: 75.86" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+              <input id="simScoreInput" type="number" step="0.01" min="0" max="100" placeholder="Örn: 78.50" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label for="simQualInput" class="text-xs font-semibold">Nitelik / Bölüm Kodları</label>
                 <button id="openSimQualFinderBtn" type="button" class="focus-ring text-[11px] font-bold text-indigo-600 hover:underline">Kod Seç</button>
               </div>
-              <input id="simQualInput" type="text" placeholder="Örn: 4001, 4431, 6225" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+              <input id="simQualInput" type="text" placeholder="Örn: 3001, 4001" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
             </div>
             <div>
               <label for="simCitiesInput" class="block text-xs font-semibold mb-1">Öncelikli Şehirler</label>
-              <input id="simCitiesInput" type="text" placeholder="Örn: Diyarbakır, Ankara" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+              <input id="simCitiesInput" type="text" placeholder="Örn: Ankara, İzmir, Tümü" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
             </div>
           </div>
           <div id="robotProfileAlert" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2" role="alert"></div>
@@ -926,7 +930,7 @@
   </main>
 
   <!-- Alt Bilgi ve Resmî Kaynak Bağlantıları -->
-  <footer class="hc-nav bg-white border-t border-slate-200 mt-10 py-5 px-4 text-xs text-slate-600">
+  <footer class="hc-nav bg-white border-t border-slate-200 mt-10 py-5 pb-24 md:pb-5 px-4 text-xs text-slate-600">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div class="space-y-1">
         <p class="font-semibold text-slate-800">Resmî Başvuru ve Kılavuz Kaynakları</p>
@@ -1059,11 +1063,11 @@
           </div>
           <div id="obEkpssWrap">
             <label for="obEkpssScore" class="block text-xs font-semibold mb-1">EKPSS Puanı (Varsa)</label>
-            <input id="obEkpssScore" type="number" step="0.01" min="0" max="100" placeholder="Örn: 75.86" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input id="obEkpssScore" type="number" step="0.01" min="0" max="100" placeholder="Örn: 78.50" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div id="obKpssWrap">
             <label for="obKpssScore" class="block text-xs font-semibold mb-1">KPSS Puanı (Varsa)</label>
-            <input id="obKpssScore" type="number" step="0.01" min="0" max="100" placeholder="Örn: 65.25" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input id="obKpssScore" type="number" step="0.01" min="0" max="100" placeholder="Örn: 72.40" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
         </div>
         <div class="flex flex-col sm:flex-row gap-2 pt-1">
@@ -1080,7 +1084,7 @@
 
   <!-- Nitelik Kodu Bulucu Penceresi -->
   <div id="qualFinderModal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="qualFinderTitle">
-    <div class="hc-card bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+    <div class="hc-card bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col my-auto">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h3 id="qualFinderTitle" class="text-lg font-extrabold text-indigo-700">Nitelik Kodu Bulucu</h3>
@@ -1116,7 +1120,7 @@
   </div>
 
   <!-- Hukuki Uyarı ve Gizlilik Politikası Penceresi -->
-  <div id="legalModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+  <div id="legalModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
     <div class="hc-card bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -1151,7 +1155,7 @@
   </div>
 
   <!-- Mobil Sabit Alt Menü (Tasarım 3) -->
-  <nav id="mobileBottomNav" class="hc-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-1 py-1.5 grid grid-cols-6 gap-0.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]" aria-label="Mobil Alt Menü">
+  <nav id="mobileBottomNav" style="padding-bottom: max(0.375rem, env(safe-area-inset-bottom));" class="hc-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-1 pt-1.5 grid grid-cols-6 gap-0.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]" aria-label="Mobil Alt Menü">
     <button type="button" data-tab="jobs" class="mob-tab-btn focus-ring flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition">
       <svg aria-hidden="true" class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg>
       <span>Kamu</span>
@@ -1272,9 +1276,22 @@
   </div>
 
   <!-- Bildirim (Toast) -->
-  <div id="toastBanner" role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-20 md:bottom-4 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-xs sm:text-sm font-medium shadow-lg"></div>
+  <div id="toastBanner" role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-20 md:bottom-4 left-4 right-4 sm:left-auto z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-xs sm:text-sm font-medium shadow-lg"></div>
 
   <script>
+    function trLower(s) {
+      return String(s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     const REFERENCE_PROFILE = {
       eduLevel: 'Ön Lisans',
       department: '',
@@ -1328,11 +1345,11 @@
     function getRealCutoffItems() {
       const source = (typeof getAllJobs === 'function') ? getAllJobs() : (Array.isArray(state.customJobs) ? state.customJobs : []);
       return source.filter(j => typeof j.lastCutoff === 'number' && !isNaN(j.lastCutoff)).map(j => {
-        const t = (j.title || '').toLowerCase();
+        const t = trLower(j.title || '');
         const codes = Array.isArray(j.qualCodes) ? j.qualCodes : [];
         let role = 'diger';
-        if (t.includes('inşaat') || t.includes('insaat') || codes.includes('3249') || codes.includes('4669')) role = 'insaat';
-        else if (t.includes('mühendis') || t.includes('muhendis')) role = 'muhendis';
+        if (t.includes('mühendis') || t.includes('muhendis')) role = (t.includes('inşaat') || t.includes('insaat')) ? 'insaat_muhendis' : 'muhendis';
+        else if (t.includes('inşaat') || t.includes('insaat') || codes.includes('3249') || codes.includes('4669')) role = 'insaat';
         else if (t.includes('avukat') || codes.includes('4419') || codes.includes('7361')) role = 'avukat';
         else if (t.includes('hemşire') || t.includes('ebe') || t.includes('sağlık') || t.includes('saglik') || t.includes('tıbbi') || t.includes('fizyoterapist') || t.includes('diyetisyen') || t.includes('psikolog')) role = 'saglik';
         else if (t.includes('tekniker') || t.includes('teknisyen')) role = 'tekniker';
@@ -1365,7 +1382,7 @@
     let PRIVATE_JOBS = [];
 
     const CHECKLIST_TEMPLATES = [
-      { id: 'c1', text: 'Nitelik kodunun (3001, 3249, 2061 vb.) mezuniyetimle birebir uyduğunu doğruladım.' },
+      { id: 'c1', text: 'Nitelik kodunun (3001, 4001 vb.) mezuniyetimle birebir uyduğunu doğruladım.' },
       { id: 'c2', text: 'Özel şartlardaki ehliyet (6514) ve yaş/rapor koşullarını ilandan kontrol ettim.' },
       { id: 'c3', text: 'Belge / sertifika (MEB 6225 veya İş Yeri Açma Belgesi) adının istenen belgeyle aynı olduğunu teyit ettim.' },
       { id: 'c4', text: 'Sınav puan türünün (EKPSSP2 ile KPSS P93 gibi) doğru sınav türü olduğunu kontrol ettim.' },
@@ -1382,7 +1399,7 @@
       a11yPreset: 'standard',
       hasOnboarded: false,
       profile: { ...REFERENCE_PROFILE },
-      savedIds: ['ekpss-2026-101', 'iskur-2026-201'],
+      savedIds: [],
       checkedChecklistIds: [],
       filters: {
         search: '',
@@ -1404,7 +1421,8 @@
       cutoffFilters: {
         exam: 'ALL',
         edu: 'ALL',
-        role: 'ALL'
+        role: 'ALL',
+        limit: 60
       },
       privateFilters: {
         search: '',
@@ -1425,7 +1443,10 @@
           if (parsed && typeof parsed === 'object') {
             state.mode = parsed.mode || 'both';
             state.profile = { ...REFERENCE_PROFILE, ...(parsed.profile || {}) };
-            state.savedIds = Array.isArray(parsed.savedIds) ? parsed.savedIds : state.savedIds;
+            if (state.profile.department === 'Belirtilmedi') state.profile.department = '';
+            if (state.profile.highSchool === '-') state.profile.highSchool = '';
+            const legacySamples = new Set(['ekpss-2026-101', 'iskur-2026-201']);
+            state.savedIds = Array.isArray(parsed.savedIds) ? parsed.savedIds.filter(id => !legacySamples.has(id)) : [];
             state.checkedChecklistIds = Array.isArray(parsed.checkedChecklistIds) ? parsed.checkedChecklistIds : [];
             state.highContrast = Boolean(parsed.highContrast);
             state.largeText = Boolean(parsed.largeText);
@@ -1433,6 +1454,11 @@
             state.reduceMotion = Boolean(parsed.reduceMotion);
             state.a11yPreset = parsed.a11yPreset || 'standard';
             state.hasOnboarded = Boolean(parsed.hasOnboarded);
+            if (parsed.prefScope) state.prefScope = parsed.prefScope === 'SINAVSIZ|Kura' ? 'EKPSS|Kura' : parsed.prefScope;
+            if (typeof parsed.notifRead === 'boolean') state.notifRead = parsed.notifRead;
+            if (parsed.notifPrefs && typeof parsed.notifPrefs === 'object') {
+              state.notifPrefs = { ...state.notifPrefs, ...parsed.notifPrefs };
+            }
             const validTabs = ['jobs', 'private', 'cutoffs', 'simulator', 'profile', 'saved'];
             const hashTab = (window.location.hash || '').replace('#', '').trim();
             if (validTabs.includes(hashTab)) state.activeTab = hashTab;
@@ -1443,6 +1469,9 @@
       const validTabs = ['jobs', 'private', 'cutoffs', 'simulator', 'profile', 'saved'];
       const hashTab = (window.location.hash || '').replace('#', '').trim();
       if (validTabs.includes(hashTab)) state.activeTab = hashTab;
+      state.cutoffFilters.exam = state.mode === 'ekpss' ? 'EKPSS' : state.mode === 'kpss' ? 'KPSS' : 'ALL';
+      const ceSel = document.getElementById('cutoffExamSelect');
+      if (ceSel) ceSel.value = state.cutoffFilters.exam;
     }
 
     function saveState() {
@@ -1450,6 +1479,7 @@
         localStorage.setItem('ekpss_kpss_app_v1', JSON.stringify({
           mode: state.mode,
           activeTab: state.activeTab,
+          prefScope: state.prefScope,
           profile: state.profile,
           savedIds: state.savedIds,
           checkedChecklistIds: state.checkedChecklistIds,
@@ -1458,7 +1488,9 @@
           comfortableTap: state.comfortableTap,
           reduceMotion: state.reduceMotion,
           a11yPreset: state.a11yPreset,
-          hasOnboarded: state.hasOnboarded
+          hasOnboarded: state.hasOnboarded,
+          notifRead: state.notifRead,
+          notifPrefs: state.notifPrefs
         }));
       } catch (e) {}
     }
@@ -1498,7 +1530,7 @@
         return { status: 'ineligible', label: 'Uygun Değil', reason: 'Yalnızca ilköğretim / ortaokul (Kura) adayları başvurabilir' };
       }
 
-      const deptText = `${profile.department || ''} ${profile.highSchool || ''}`.toLowerCase();
+      const deptText = trLower(`${profile.department || ''} ${profile.highSchool || ''}`);
       const hasComputerDegree = ['4531', '4529', '4527', '4524', '4539', '3247', '3248'].some(c => userCodes.includes(c)) ||
         /bilgisayar|yazılım|bilişim|programc/.test(deptText);
       const meetsComputerCert = Boolean(profile.hasComputerCert) || userCodes.includes('6225') || hasComputerDegree;
@@ -1513,13 +1545,20 @@
         return { status: 'ineligible', label: 'Uygun Değil', reason: 'Bölüm / öğrenim nitelik kodu eşleşmiyor' };
       }
 
+      let userGender = profile.genderPref && profile.genderPref !== 'ALL' ? profile.genderPref : null;
+      if (!userGender) {
+        const has1101 = userCodes.includes('1101');
+        const has1103 = userCodes.includes('1103');
+        if (has1101 && !has1103) userGender = 'Erkek';
+        else if (has1103 && !has1101) userGender = 'Kadın';
+      }
       const effectiveGender = job.genderCondition ||
         ((job.qualCodes || []).includes('1101') ? 'Erkek' : ((job.qualCodes || []).includes('1103') ? 'Kadın' : null));
       if (effectiveGender) {
-        if (!profile.genderPref || profile.genderPref === 'ALL') {
+        if (!userGender) {
           return { status: 'check', label: 'Belge / Şart Kontrolü Gerekli', reason: `Özel koşul: Yalnızca ${effectiveGender} aday şartını ilandan teyit ediniz` };
         }
-        if (profile.genderPref !== effectiveGender) {
+        if (userGender !== effectiveGender) {
           return { status: 'ineligible', label: 'Uygun Değil', reason: `Bu kadro yalnızca ${effectiveGender} adaylara açıktır` };
         }
       }
@@ -1593,13 +1632,26 @@
       const bar = document.getElementById('activeScoreBar');
       const p = state.profile;
       const parts = [];
+      const ekScore = Number(p.ekpssScore) || 0;
+      const kpScore = Number(p.kpssScore) || 0;
       if (state.mode === 'both' || state.mode === 'ekpss') {
-        parts.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-semibold"><span>${p.ekpssType}: ${p.ekpssScore.toFixed(2)}</span><span class="text-emerald-700 font-normal">| Branş: ${p.ekpssBranchRank}. · Genel: ${p.ekpssGeneralRank.toLocaleString('tr-TR')}.</span></span>`);
+        if (p.eduLevel === 'Kura') {
+          parts.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-semibold"><span>EKPSS Kura</span><span class="text-emerald-700 font-normal">| Sınavsız / Puan Aranmaz</span></span>`);
+        } else {
+          const rankTxt = (p.ekpssBranchRank > 0 || p.ekpssGeneralRank > 0)
+            ? `<span class="text-emerald-700 font-normal">| Branş: ${p.ekpssBranchRank > 0 ? p.ekpssBranchRank + '.' : '-'} · Genel: ${p.ekpssGeneralRank > 0 ? Number(p.ekpssGeneralRank).toLocaleString('tr-TR') + '.' : '-'}</span>`
+            : '';
+          parts.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-semibold"><span>${p.ekpssType}: ${ekScore > 0 ? ekScore.toFixed(2) : 'Puan girilmedi'}</span>${rankTxt}</span>`);
+        }
       }
-      if (state.mode === 'both' || state.mode === 'kpss') {
-        parts.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-semibold"><span>KPSS ${p.kpssType}: ${p.kpssScore.toFixed(2)}</span><span class="text-indigo-700 font-normal">| Branş: ${p.kpssBranchRank.toLocaleString('tr-TR')}. · Genel: ${p.kpssGeneralRank.toLocaleString('tr-TR')}.</span></span>`);
+      if ((state.mode === 'both' || state.mode === 'kpss') && p.eduLevel !== 'Kura') {
+        const rankTxt = (p.kpssBranchRank > 0 || p.kpssGeneralRank > 0)
+          ? `<span class="text-indigo-700 font-normal">| Branş: ${p.kpssBranchRank > 0 ? Number(p.kpssBranchRank).toLocaleString('tr-TR') + '.' : '-'} · Genel: ${p.kpssGeneralRank > 0 ? Number(p.kpssGeneralRank).toLocaleString('tr-TR') + '.' : '-'}</span>`
+          : '';
+        parts.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-semibold"><span>KPSS ${p.kpssType}: ${kpScore > 0 ? kpScore.toFixed(2) : 'Puan girilmedi'}</span>${rankTxt}</span>`);
       }
-      bar.innerHTML = `<div class="flex flex-wrap items-center gap-2">${parts.join('')}</div><div class="flex items-center gap-2"><span class="hc-muted text-slate-600 font-medium">${p.eduLevel} · ${p.department}</span></div>`;
+      const deptClean = (p.department && p.department !== 'Belirtilmedi') ? ` · ${escapeHtml(p.department)}` : '';
+      bar.innerHTML = `<div class="flex flex-wrap items-center gap-2">${parts.join('')}</div><div class="flex items-center gap-2"><span class="hc-muted text-slate-600 font-medium">${escapeHtml(p.eduLevel || '')}${deptClean}</span></div>`;
     }
 
     function switchTab(tab) {
@@ -1607,6 +1659,7 @@
       state.activeTab = tab;
       saveState();
       renderTabs();
+      if (tab === 'cutoffs') renderCutoffs();
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
     }
 
@@ -1637,13 +1690,18 @@
         if (subEl) subEl.className = 'tab-sub block text-[11px] truncate ' + (active ? p.sub : 'hc-muted text-slate-500');
       });
 
+      const pubSet = new Set((Array.isArray(state.customJobs) ? state.customJobs : []).map(j => j.id));
+      const privSet = new Set((Array.isArray(PRIVATE_JOBS) ? PRIVATE_JOBS : []).map(p => p.id));
+      const visibleSavedCount = (pubSet.size > 0 || privSet.size > 0)
+        ? state.savedIds.filter(id => pubSet.has(id) || privSet.has(id)).length
+        : state.savedIds.length;
       const badge = document.getElementById('savedBadge');
-      badge.textContent = String(state.savedIds.length);
+      badge.textContent = String(visibleSavedCount);
       badge.className = 'shrink-0 inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full text-xs font-extrabold ' +
         (state.activeTab === 'saved' ? 'bg-slate-950 text-white' : 'bg-amber-100 text-amber-900');
 
       const mobBadge = document.getElementById('mobileSavedBadge');
-      if (mobBadge) mobBadge.textContent = String(state.savedIds.length);
+      if (mobBadge) mobBadge.textContent = String(visibleSavedCount);
 
       document.querySelectorAll('.mob-tab-btn').forEach(btn => {
         const active = btn.dataset.tab === state.activeTab;
@@ -1664,8 +1722,8 @@
 
     function getFilteredJobs() {
       const f = state.filters;
-      const q = f.search.trim().toLowerCase();
-      const prefCities = state.profile.cities.split(',').map(c => c.trim().toLowerCase()).filter(Boolean);
+      const q = trLower(f.search).trim();
+      const prefCities = state.profile.cities.split(',').map(c => trLower(c).trim()).filter(Boolean);
       const allCities = prefCities.length === 0 || prefCities.includes('tümü') || prefCities.includes('tüm türkiye');
 
       const pool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
@@ -1676,10 +1734,10 @@
         if (f.city !== 'all' && job.city !== f.city) return false;
         if (f.edu !== 'all' && job.eduLevel !== f.edu) return false;
         if (f.onlyUpdated && !job.isUpdated) return false;
-        if (f.onlyMyCity && !allCities && !prefCities.includes(job.city.toLowerCase())) return false;
+        if (f.onlyMyCity && !allCities && !prefCities.includes(trLower(job.city))) return false;
 
         if (q) {
-          const hay = `${job.title} ${job.institution} ${job.city} ${job.qualCodes.join(' ')} ${job.scoreType}`.toLowerCase();
+          const hay = trLower(`${job.title} ${job.institution} ${job.city} ${job.qualCodes.join(' ')} ${job.scoreType}`);
           if (q.includes(',')) {
             const tokens = q.split(',').map(t => t.trim()).filter(Boolean);
             if (tokens.length > 0 && !tokens.some(t => hay.includes(t))) return false;
@@ -1741,7 +1799,7 @@
               <p class="hc-muted text-sm text-slate-700 font-medium">${job.institution} · <span class="font-semibold">${job.city}</span></p>
             </div>
             <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">Son ${job.deadlineDays} gün</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">${(job.exam === 'EKPSS' || job.exam === 'KPSS') ? '2026 Kılavuz Kaydı' : `Son ${job.deadlineDays} gün`}</span>
               <button type="button" data-save-id="${job.id}" class="save-job-btn focus-ring px-3 py-1.5 rounded-xl border text-xs font-bold transition ${isSaved ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
                 ${isSaved ? 'Kaydedildi' : '+ Kaydet'}
               </button>
@@ -1832,7 +1890,7 @@
         const e = computeEligibility(j, state.profile);
         if (e.status === 'eligible') eligibleCount++;
         if (e.status === 'check') checkCount++;
-        if (j.deadlineDays <= 4) soonCount++;
+        if (j.exam !== 'EKPSS' && j.exam !== 'KPSS' && typeof j.deadlineDays === 'number' && j.deadlineDays <= 4) soonCount++;
       });
 
       document.getElementById('jobStatsRow').innerHTML = `
@@ -1856,7 +1914,10 @@
       const listEl = document.getElementById('jobsList');
       const loadMoreWrap = document.getElementById('jobsLoadMoreWrap');
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="hc-card bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">Seçili filtrelere uyan ilan bulunamadı. Filtreleri sıfırlayarak tekrar deneyin.</div>`;
+        const msg = state.customJobs === null
+          ? 'ÖSYM kadro verileri yükleniyor, lütfen bekleyin...'
+          : 'Seçili filtrelere uyan ilan bulunamadı. Filtreleri sıfırlayarak tekrar deneyin.';
+        listEl.innerHTML = `<div class="hc-card bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">${msg}</div>`;
         if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
       } else {
         const visible = filtered.slice(0, state.jobsLimit);
@@ -1871,16 +1932,16 @@
     function populateProfileForm() {
       const p = state.profile;
       document.getElementById('profEduLevel').value = p.eduLevel;
-      document.getElementById('profDepartment').value = p.department;
-      document.getElementById('profHighSchool').value = p.highSchool;
+      document.getElementById('profDepartment').value = (p.department && p.department !== 'Belirtilmedi') ? p.department : '';
+      document.getElementById('profHighSchool').value = (p.highSchool && p.highSchool !== '-') ? p.highSchool : '';
       document.getElementById('profEkpssType').value = p.ekpssType;
-      document.getElementById('profEkpssScore').value = p.ekpssScore;
-      document.getElementById('profEkpssBranchRank').value = p.ekpssBranchRank;
-      document.getElementById('profEkpssGeneralRank').value = p.ekpssGeneralRank;
+      document.getElementById('profEkpssScore').value = Number(p.ekpssScore) > 0 ? p.ekpssScore : '';
+      document.getElementById('profEkpssBranchRank').value = Number(p.ekpssBranchRank) > 0 ? p.ekpssBranchRank : '';
+      document.getElementById('profEkpssGeneralRank').value = Number(p.ekpssGeneralRank) > 0 ? p.ekpssGeneralRank : '';
       document.getElementById('profKpssType').value = p.kpssType;
-      document.getElementById('profKpssScore').value = p.kpssScore;
-      document.getElementById('profKpssBranchRank').value = p.kpssBranchRank;
-      document.getElementById('profKpssGeneralRank').value = p.kpssGeneralRank;
+      document.getElementById('profKpssScore').value = Number(p.kpssScore) > 0 ? p.kpssScore : '';
+      document.getElementById('profKpssBranchRank').value = Number(p.kpssBranchRank) > 0 ? p.kpssBranchRank : '';
+      document.getElementById('profKpssGeneralRank').value = Number(p.kpssGeneralRank) > 0 ? p.kpssGeneralRank : '';
       document.getElementById('profCities').value = p.cities;
       document.getElementById('profQualCodes').value = p.qualCodes;
       document.getElementById('profDriverLicense').checked = p.hasDriverLicense;
@@ -1899,7 +1960,11 @@
       const rows = getRealCutoffItems().filter(r => {
         if (cf.exam !== 'ALL' && r.exam !== cf.exam) return false;
         if (cf.edu !== 'ALL' && r.edu !== cf.edu) return false;
-        if (cf.role !== 'ALL' && r.role !== cf.role) return false;
+        if (cf.role !== 'ALL') {
+          if (cf.role === 'muhendis') { if (r.role !== 'muhendis' && r.role !== 'insaat_muhendis') return false; }
+          else if (cf.role === 'insaat') { if (r.role !== 'insaat' && r.role !== 'insaat_muhendis') return false; }
+          else if (r.role !== cf.role) return false;
+        }
         return true;
       });
 
@@ -1944,10 +2009,20 @@
       `;
 
       const tbody = document.getElementById('cutoffTableBody');
+      const moreWrap = document.getElementById('cutoffTableMoreWrap');
+      const moreInfo = document.getElementById('cutoffTableCountInfo');
+      const moreBtn = document.getElementById('cutoffTableMoreBtn');
+      const tableLimit = cf.limit || 60;
       if (rows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Bu filtre kombinasyonu için kayıtlı taban puan bulunamadı.</td></tr>`;
+        if (moreWrap) moreWrap.classList.add('hidden');
       } else {
-        const displayRows = rows.slice(0, 60);
+        const displayRows = rows.slice(0, tableLimit);
+        if (moreWrap) {
+          moreWrap.classList.toggle('hidden', rows.length <= 60);
+          if (moreInfo) moreInfo.textContent = `${rows.length} kadrodan ${displayRows.length} tanesi gösteriliyor.`;
+          if (moreBtn) moreBtn.textContent = displayRows.length < rows.length ? `Daha Fazla Göster (+100)` : 'İlk 60 Kadroya Dön';
+        }
         tbody.innerHTML = displayRows.map(r => {
           const refScore = Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
           const diff = refScore - r.score;
@@ -1979,31 +2054,46 @@
       const values = [];
       const colors = [];
 
-      if (cf.exam === 'ALL' || cf.exam === 'EKPSS') {
+      const ekVal = Number(state.profile.ekpssScore) || 0;
+      const kpVal = Number(state.profile.kpssScore) || 0;
+      if ((cf.exam === 'ALL' || cf.exam === 'EKPSS') && ekVal > 0 && state.profile.eduLevel !== 'Kura') {
         labels.push(`${state.profile.ekpssType} (Sizin)`);
-        values.push(state.profile.ekpssScore);
+        values.push(ekVal);
         colors.push('#059669');
       }
-      if (cf.exam === 'ALL' || cf.exam === 'KPSS') {
+      if ((cf.exam === 'ALL' || cf.exam === 'KPSS') && kpVal > 0 && state.profile.eduLevel !== 'Kura') {
         labels.push(`KPSS ${state.profile.kpssType} (Sizin)`);
-        values.push(state.profile.kpssScore);
+        values.push(kpVal);
         colors.push('#4f46e5');
       }
 
       const isMobile = window.innerWidth < 640;
-      rows.forEach(r => {
+      const chartRows = [...rows].sort((a, b) => {
+        const ra = Number(a.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
+        const rb = Number(b.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
+        if (ra > 0 || rb > 0) return Math.abs(ra - a.score) - Math.abs(rb - b.score);
+        return b.score - a.score;
+      }).slice(0, 15);
+      chartRows.forEach(r => {
         const refScore = Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
         const clean = r.label.replace(' (Örnek)', '');
         if (isMobile && clean.includes('—')) {
           const parts = clean.split('—').map(x => x.trim());
           const inst = parts[0].length > 22 ? parts[0].slice(0, 21) + '…' : parts[0];
-          labels.push([`${r.exam}: ${inst}`, parts[1]]);
+          const rolePart = parts[1].length > 26 ? parts[1].slice(0, 25) + '…' : parts[1];
+          labels.push([`${r.exam}: ${inst}`, rolePart]);
         } else {
-          labels.push(`${r.exam}: ${clean}`);
+          const shortClean = clean.length > 48 ? clean.slice(0, 47) + '…' : clean;
+          labels.push(`${r.exam}: ${shortClean}`);
         }
         values.push(r.score);
         colors.push(refScore >= r.score ? '#10b981' : '#f59e0b');
       });
+
+      const minVal = values.length > 0 ? Math.min(...values) : 55;
+      const xMin = Math.max(0, Math.min(55, Math.floor(minVal - 5)));
+      const tickCol = state.highContrast ? '#f8fafc' : '#334155';
+      const gridCol = state.highContrast ? 'rgba(148, 163, 184, 0.25)' : 'rgba(15, 23, 42, 0.08)';
 
       const wrap = document.getElementById('cutoffChartWrap');
       if (wrap) wrap.style.height = Math.max(280, labels.length * (isMobile ? 42 : 32)) + 'px';
@@ -2027,12 +2117,19 @@
             legend: { display: false }
           },
           scales: {
-            x: { min: 55, max: 100 },
+            x: {
+              min: xMin,
+              max: 100,
+              ticks: { color: tickCol },
+              grid: { color: gridCol }
+            },
             y: {
               ticks: {
+                color: tickCol,
                 font: { size: isMobile ? 10 : 12 },
                 autoSkip: false
-              }
+              },
+              grid: { color: gridCol }
             }
           }
         }
@@ -2068,16 +2165,16 @@
 
     function renderPrivateJobs() {
       const pf = state.privateFilters;
-      const q = (pf.search || '').trim().toLowerCase();
+      const q = trLower(pf.search).trim();
       const isItemRemote = (item) => {
-        const wt = (item.workType || '').toLowerCase();
-        const ct = (item.city || '').toLowerCase();
-        const tt = (item.title || '').toLowerCase();
+        const wt = trLower(item.workType);
+        const ct = trLower(item.city);
+        const tt = trLower(item.title);
         return ct === 'uzaktan' || wt.includes('uzaktan') || wt.includes('remote') || wt.includes('home office') || tt.includes('uzaktan') || tt.includes('home office');
       };
       const isItemEngelli = (item) => {
         if (item.category === 'Engelli') return true;
-        const hay = `${item.title || ''} ${item.workType || ''}`.toLowerCase();
+        const hay = trLower(`${item.title || ''} ${item.workType || ''}`);
         return /\bengelli\b/i.test(hay);
       };
       const matchPrivCategory = (item, cat) => {
@@ -2120,6 +2217,7 @@
 
       document.querySelectorAll('.priv-role-pill').forEach(btn => {
         const active = (pf.quickRole || 'ALL') === btn.dataset.privRole;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         btn.className = `priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition ${
           active
             ? 'bg-slate-800 text-white border-slate-800 shadow-xs'
@@ -2167,7 +2265,7 @@
           if (!kws.some(kw => roleHay.includes(kw))) return false;
         }
         if (q) {
-          const hay = `${item.title} ${item.company} ${item.city} ${item.note}`.toLowerCase();
+          const hay = trLower(`${item.title} ${item.company} ${item.city} ${item.note}`);
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2250,10 +2348,16 @@
     }
 
     function getRiskBadge(job, prof = state.profile) {
+      if (job.isScoreExempt || job.eduLevel === 'Kura') {
+        return '<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 text-[11px] font-bold">Sınavsız / Kura</span>';
+      }
       if (job.lastCutoff === null || job.lastCutoff === undefined) {
         return '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">Taban Verisi Yok</span>';
       }
-      const userScore = job.exam === 'KPSS' ? prof.kpssScore : prof.ekpssScore;
+      const userScore = Number(job.exam === 'KPSS' ? prof.kpssScore : prof.ekpssScore) || 0;
+      if (userScore <= 0) {
+        return `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">Taban: ${job.lastCutoff.toFixed(2)} (Puan Girilmedi)</span>`;
+      }
       const diff = userScore - job.lastCutoff;
       if (diff >= 2) return `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Güçlü Tercih (+${diff.toFixed(2)})</span>`;
       if (diff >= -2) return `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">Dengeli Tercih (${diff >= 0 ? '+' : ''}${diff.toFixed(2)})</span>`;
@@ -2323,13 +2427,14 @@
           const allPrivHtml = savedPrivate.map(item => `
             <article class="hc-card bg-white rounded-2xl border border-sky-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-xs font-bold">Özel Sektör · ${item.category}</span>
-                <h3 class="text-sm sm:text-base font-bold mt-1">${item.title}</h3>
-                <p class="text-xs text-slate-600">${item.company} · ${item.city}</p>
+                <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-xs font-bold">Özel Sektör · ${escapeHtml(item.category)}</span>
+                <h3 class="text-sm sm:text-base font-bold mt-1">${escapeHtml(item.title)}</h3>
+                <p class="text-xs text-slate-600">${escapeHtml(item.company)} · ${escapeHtml(item.city)}</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <button type="button" data-save-id="${item.id}" class="save-job-btn focus-ring px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Kaydedildi</button>
-                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="focus-ring px-3 py-1.5 rounded-xl bg-slate-100 text-slate-900 text-xs font-bold">Aç ↗</a>
+                <button type="button" data-speak-priv="${escapeHtml(item.id)}" class="speak-priv-btn focus-ring px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold">🔊 Dinle</button>
+                <button type="button" data-save-id="${escapeHtml(item.id)}" class="save-job-btn focus-ring px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Kaydedildi</button>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="focus-ring px-3 py-1.5 rounded-xl bg-slate-100 text-slate-900 text-xs font-bold">Aç ↗</a>
               </div>
             </article>
           `).join('');
@@ -2347,7 +2452,8 @@
         const isKura = scopeEdu === 'Kura' || scopeExam === 'SINAVSIZ';
         simScoreWrap.classList.toggle('hidden', isKura);
         if (document.activeElement !== simScoreInput) {
-          const fallbackScore = scopeExam === 'KPSS' ? (state.profile.kpssScore ?? '') : (state.profile.ekpssScore ?? '');
+          const rawScore = scopeExam === 'KPSS' ? Number(state.profile.kpssScore || 0) : Number(state.profile.ekpssScore || 0);
+          const fallbackScore = rawScore > 0 ? rawScore : '';
           simScoreInput.value = draft.score !== undefined ? draft.score : fallbackScore;
         }
       }
@@ -2380,7 +2486,13 @@
       }
 
       const savedContainer = document.getElementById('savedJobsList');
-      const availableInScope = pubPool.filter(j => j.exam === scopeExam && j.eduLevel === scopeEdu && !state.savedIds.includes(j.id));
+      const availableInScope = pubPool
+        .filter(j => j.exam === scopeExam && j.eduLevel === scopeEdu && !state.savedIds.includes(j.id))
+        .map(job => ({ job, elig: computeEligibility(job, robotProf) }))
+        .sort((a, b) => {
+          const rank = (s) => (s === 'eligible' ? 0 : s === 'check' ? 1 : 2);
+          return rank(a.elig.status) - rank(b.elig.status);
+        });
       const sugBox = document.getElementById('simSuggestionsBox');
       if (sugBox) {
         if (availableInScope.length === 0) {
@@ -2389,8 +2501,7 @@
           sugBox.innerHTML = `
             <div class="hc-card bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2.5">
               <p class="text-xs font-extrabold uppercase tracking-wide text-slate-700">${scopeExam} · ${scopeEdu} Kılavuzundaki Diğer Kadrolar (${availableInScope.length})</p>
-              ${availableInScope.slice(0, 10).map(job => {
-                const elig = computeEligibility(job, robotProf);
+              ${availableInScope.slice(0, 10).map(({ job, elig }) => {
                 return `
                   <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div class="space-y-0.5">
@@ -2479,11 +2590,14 @@
     const SAMPLE_NOTIFICATIONS = [];
 
     function renderNotifications() {
+      const liveNotifs = Array.isArray(window._livePublicAnnouncements) ? window._livePublicAnnouncements : [];
       const badge = document.getElementById('notifUnreadBadge');
-      if (badge) badge.classList.toggle('hidden', state.notifRead);
+      if (badge) {
+        badge.textContent = String(liveNotifs.length);
+        badge.classList.toggle('hidden', state.notifRead || liveNotifs.length === 0);
+      }
       const list = document.getElementById('notifItemsList');
       if (list) {
-        const liveNotifs = Array.isArray(window._livePublicAnnouncements) ? window._livePublicAnnouncements : [];
         if (liveNotifs.length === 0) {
           list.innerHTML = '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600">Canlı ÖSYM ve Resmî Gazete duyuruları Kamu sekmesinden yüklenir.</div>';
         } else {
@@ -2524,6 +2638,7 @@
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.mode = btn.dataset.mode;
+        state.jobsLimit = 25;
         state.cutoffFilters.exam = state.mode === 'ekpss' ? 'EKPSS' : state.mode === 'kpss' ? 'KPSS' : 'ALL';
         document.getElementById('cutoffExamSelect').value = state.cutoffFilters.exam;
         saveState();
@@ -2636,6 +2751,7 @@
 
     document.getElementById('markAllNotifsReadBtn').addEventListener('click', () => {
       state.notifRead = true;
+      saveState();
       renderNotifications();
       showToast('Tüm duyurular okundu olarak işaretlendi.');
     });
@@ -2669,6 +2785,15 @@
       state.checkedChecklistIds = [];
       state.highContrast = false;
       state.largeText = false;
+      state.comfortableTap = false;
+      state.reduceMotion = false;
+      state.a11yPreset = 'standard';
+      state.prefScope = 'EKPSS|Ön Lisans';
+      state.robotDraft = null;
+      state.notifRead = false;
+      state.notifPrefs = { newGuide: true, deadline: true, updates: true };
+      const psEl = document.getElementById('prefScopeSelect');
+      if (psEl) psEl.value = state.prefScope;
       populateProfileForm();
       document.getElementById('legalModal').classList.add('hidden');
       renderAll();
@@ -2712,7 +2837,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['onboardingModal', 'qualFinderModal', 'qualCodeModal', 'legalModal', 'a11yModal', 'importModal', 'notifModal'].forEach(id => {
+        ['onboardingModal', 'qualFinderModal', 'qualCodeModal', 'legalModal', 'a11yModal', 'importModal', 'notifModal', 'employerModal'].forEach(id => {
           const m = document.getElementById(id);
           if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
         });
@@ -2723,15 +2848,7 @@
       const el = document.getElementById(id);
       const evt = id === 'searchInput' ? 'input' : 'change';
       el.addEventListener(evt, () => {
-        if (id === 'eduFilter') {
-          const eduVal = document.getElementById('eduFilter').value;
-          const map = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
-          const inp = document.getElementById('searchInput');
-          let tokens = inp.value.split(',').map(x => x.trim()).filter(Boolean)
-            .filter(x => !['1001', '2001', '3001', '4001'].includes(x));
-          if (map[eduVal]) tokens.unshift(map[eduVal]);
-          inp.value = [...new Set(tokens)].join(', ');
-        }
+        state.jobsLimit = 25;
         state.filters.search = document.getElementById('searchInput').value;
         state.filters.source = document.getElementById('sourceFilter').value;
         state.filters.city = document.getElementById('cityFilter').value;
@@ -2753,6 +2870,7 @@
     });
 
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      state.jobsLimit = 25;
       state.filters = { search: '', source: 'all', city: 'all', edu: 'all', eligibility: 'all', sort: 'deadline', onlyMyCity: false, onlyUpdated: false };
       document.getElementById('searchInput').value = '';
       document.getElementById('sourceFilter').value = 'all';
@@ -2787,18 +2905,23 @@
 
     document.getElementById('profileForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const clampScore = (v) => {
+        const n = parseFloat(v);
+        if (isNaN(n)) return 0;
+        return Math.min(100, Math.max(0, n));
+      };
       state.profile = {
         eduLevel: document.getElementById('profEduLevel').value,
-        department: document.getElementById('profDepartment').value.trim() || 'Belirtilmedi',
-        highSchool: document.getElementById('profHighSchool').value.trim() || '-',
+        department: document.getElementById('profDepartment').value.trim(),
+        highSchool: document.getElementById('profHighSchool').value.trim(),
         ekpssType: document.getElementById('profEkpssType').value,
-        ekpssScore: parseFloat(document.getElementById('profEkpssScore').value) || 0,
-        ekpssBranchRank: parseInt(document.getElementById('profEkpssBranchRank').value, 10) || 1,
-        ekpssGeneralRank: parseInt(document.getElementById('profEkpssGeneralRank').value, 10) || 1,
+        ekpssScore: clampScore(document.getElementById('profEkpssScore').value),
+        ekpssBranchRank: Math.max(0, parseInt(document.getElementById('profEkpssBranchRank').value, 10) || 0),
+        ekpssGeneralRank: Math.max(0, parseInt(document.getElementById('profEkpssGeneralRank').value, 10) || 0),
         kpssType: document.getElementById('profKpssType').value,
-        kpssScore: parseFloat(document.getElementById('profKpssScore').value) || 0,
-        kpssBranchRank: parseInt(document.getElementById('profKpssBranchRank').value, 10) || 1,
-        kpssGeneralRank: parseInt(document.getElementById('profKpssGeneralRank').value, 10) || 1,
+        kpssScore: clampScore(document.getElementById('profKpssScore').value),
+        kpssBranchRank: Math.max(0, parseInt(document.getElementById('profKpssBranchRank').value, 10) || 0),
+        kpssGeneralRank: Math.max(0, parseInt(document.getElementById('profKpssGeneralRank').value, 10) || 0),
         cities: document.getElementById('profCities').value.trim() || 'Tümü',
         qualCodes: document.getElementById('profQualCodes').value.trim(),
         hasDriverLicense: document.getElementById('profDriverLicense').checked,
@@ -2811,6 +2934,7 @@
         militaryStatus: document.getElementById('profMilitaryStatus').value,
         genderPref: document.getElementById('profGenderPref').value
       };
+      state.robotDraft = null;
       saveState();
       renderAll();
       showToast('Profil ve puanlar güncellendi; ilan uygunlukları yeniden hesaplandı.');
@@ -2818,10 +2942,11 @@
 
     document.getElementById('loadRefProfileBtn').addEventListener('click', () => {
       state.profile = { ...REFERENCE_PROFILE };
+      state.robotDraft = null;
       populateProfileForm();
       saveState();
       renderAll();
-      showToast('Referans test profili (EKPSSP2: 75,86 | KPSS P93: 65,25) yüklendi.');
+      showToast('Profil bilgileri sıfırlandı.');
     });
 
     ['cutoffExamSelect', 'cutoffEduSelect', 'cutoffRoleSelect'].forEach(id => {
@@ -2829,9 +2954,20 @@
         state.cutoffFilters.exam = document.getElementById('cutoffExamSelect').value;
         state.cutoffFilters.edu = document.getElementById('cutoffEduSelect').value;
         state.cutoffFilters.role = document.getElementById('cutoffRoleSelect').value;
+        state.cutoffFilters.limit = 60;
         renderCutoffs();
       });
     });
+
+    const cutoffMoreBtnEl = document.getElementById('cutoffTableMoreBtn');
+    if (cutoffMoreBtnEl) {
+      cutoffMoreBtnEl.addEventListener('click', () => {
+        const cur = state.cutoffFilters.limit || 60;
+        const total = getRealCutoffItems().length;
+        state.cutoffFilters.limit = cur >= total ? 60 : cur + 100;
+        renderCutoffs();
+      });
+    }
 
     ['privSearchInput', 'privCitySelect'].forEach(id => {
       const el = document.getElementById(id);
@@ -2888,7 +3024,12 @@
       const qualEl = document.getElementById('simQualInput');
       const cityEl = document.getElementById('simCitiesInput');
       const scoreVal = scoreEl && scoreEl.value !== '' ? parseFloat(scoreEl.value) : (scopeExam === 'KPSS' ? state.profile.kpssScore : state.profile.ekpssScore);
-      const qualVal = qualEl ? qualEl.value.trim() : (state.profile.qualCodes || '');
+      let qualVal = qualEl ? qualEl.value.trim() : (state.profile.qualCodes || '');
+      if (!qualVal && !state.robotDraft) {
+        const baseMap = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
+        qualVal = baseMap[scopeEdu] || '';
+        if (qualEl && qualVal) qualEl.value = qualVal;
+      }
       const cityVal = cityEl ? cityEl.value.trim() : (state.profile.cities || '');
       state.robotDraft = {
         score: Number.isNaN(scoreVal) ? '' : scoreVal,
@@ -2911,7 +3052,19 @@
     });
 
     document.getElementById('prefScopeSelect').addEventListener('change', (e) => {
-      const [, scopeEdu] = (e.target.value || '').split('|');
+      state.prefScope = e.target.value || 'EKPSS|Ön Lisans';
+      const [, scopeEdu] = state.prefScope.split('|');
+      if (scopeEdu && state.robotDraft && typeof state.robotDraft.qualCodes === 'string') {
+        const eduLevels = ['Kura', 'Ortaöğretim', 'Ön Lisans', 'Lisans'];
+        const kept = state.robotDraft.qualCodes.split(',').map(x => x.trim()).filter(Boolean).filter(code => {
+          const item = QUAL_CODE_CATALOG.find(c => c.code === code);
+          if (!item) return true;
+          if (!eduLevels.includes(item.level)) return true;
+          return item.level === scopeEdu;
+        });
+        state.robotDraft.qualCodes = kept.join(', ');
+      }
+      saveState();
       const baseMap = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
       const baseCode = baseMap[scopeEdu];
       const qualEl = document.getElementById('simQualInput');
@@ -2925,6 +3078,8 @@
         state.robotDraft = { ...(state.robotDraft || {}), qualCodes: nextCodes };
         showToast(`Robot için ${scopeEdu} genel kodu (${baseCode}) eklendi; profiliniz değişmedi.`);
       }
+      saveState();
+      renderSavedAndChecklist();
     });
 
     document.addEventListener('click', (e) => {
@@ -2935,11 +3090,22 @@
       if (e.target.closest('#syncProfileEduBtn')) {
         const [, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
         if (scopeEdu) {
+          const baseMap = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
+          const ekMap = { 'Kura': 'Kura', 'Ortaöğretim': 'EKPSSP1', 'Ön Lisans': 'EKPSSP2', 'Lisans': 'EKPSSP3' };
+          const kpMap = { 'Ortaöğretim': 'P94', 'Ön Lisans': 'P93', 'Lisans': 'P3' };
           state.profile.eduLevel = scopeEdu;
+          if (ekMap[scopeEdu]) state.profile.ekpssType = ekMap[scopeEdu];
+          if (kpMap[scopeEdu]) state.profile.kpssType = kpMap[scopeEdu];
+          if (baseMap[scopeEdu]) {
+            const cur = (state.profile.qualCodes || '').split(',').map(c => c.trim()).filter(Boolean)
+              .filter(c => !['1001', '2001', '3001', '4001'].includes(c));
+            cur.unshift(baseMap[scopeEdu]);
+            state.profile.qualCodes = [...new Set(cur)].join(', ');
+          }
           populateProfileForm();
           saveState();
           renderAll();
-          showToast(`Profil öğrenim düzeyi ${scopeEdu} olarak güncellendi.`);
+          showToast(`Profil öğrenim düzeyi ve puan türü ${scopeEdu} olarak güncellendi.`);
         }
       }
       if (e.target.closest('#openSimQualFinderBtn')) {
@@ -2952,8 +3118,20 @@
       const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
       const strategy = document.getElementById('robotStrategySelect').value;
       const pubPool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
-      const prefCities = robotProfile.cities.split(',').map(c => c.trim().toLowerCase()).filter(Boolean);
-      const userScore = scopeExam === 'KPSS' ? robotProfile.kpssScore : robotProfile.ekpssScore;
+      const trLow = (s) => String(s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().trim();
+      const prefCities = robotProfile.cities.split(',').map(c => trLow(c)).filter(c => c && c !== 'tümü' && c !== 'türkiye');
+      const userScore = Number(scopeExam === 'KPSS' ? robotProfile.kpssScore : robotProfile.ekpssScore) || 0;
+
+      const GENERAL_CODES = new Set(['999', '1000', '1001', '2001', '3001', '4001', '1101', '1103', '6225', '6514', '7257', '7300']);
+      const userCodes = (robotProfile.qualCodes || '').split(',').map(c => c.trim()).filter(Boolean);
+      const branchCodes = userCodes.filter(c => !GENERAL_CODES.has(c));
+      const hasBranchMatch = (job) => branchCodes.length > 0 && Array.isArray(job.qualCodes) && branchCodes.some(c => job.qualCodes.includes(c));
+      const isPrefCity = (job) => {
+        if (prefCities.length === 0) return false;
+        const jc = trLow(job.city);
+        return prefCities.some(pc => jc === pc || jc.includes(pc));
+      };
+      const getDiff = (job) => (typeof job.lastCutoff === 'number' && !Number.isNaN(job.lastCutoff)) ? (userScore - job.lastCutoff) : null;
 
       let candidates = pubPool.filter(j => {
         if (j.exam !== scopeExam || j.eduLevel !== scopeEdu) return false;
@@ -2968,25 +3146,103 @@
         return;
       }
 
-      candidates.sort((a, b) => {
-        const ca = a.lastCutoff ?? 0;
-        const cb = b.lastCutoff ?? 0;
-        if (strategy === 'city_first') {
-          const aPref = prefCities.includes(a.city.toLowerCase()) ? 1 : 0;
-          const bPref = prefCities.includes(b.city.toLowerCase()) ? 1 : 0;
-          if (aPref !== bPref) return bPref - aPref;
-          return cb - ca;
-        }
-        if (strategy === 'safe') {
-          const aSafe = a.lastCutoff !== null && userScore >= a.lastCutoff ? 1 : 0;
-          const bSafe = b.lastCutoff !== null && userScore >= b.lastCutoff ? 1 : 0;
-          if (aSafe !== bSafe) return bSafe - aSafe;
-          return cb - ca;
-        }
-        return cb - ca;
-      });
+      let chosen = [];
+      if (strategy === 'safe') {
+        const tierOf = (j) => {
+          const d = getDiff(j);
+          if (d === null) return 3;
+          if (d >= 2) return 0;      // Güçlü
+          if (d >= 0) return 1;      // Dengeli üstü
+          if (d >= -2) return 2;     // Dengeli altı
+          return 4;                  // Sürpriz (en yakından en uzağa)
+        };
+        chosen = [...candidates].sort((a, b) => {
+          const ta = tierOf(a), tb = tierOf(b);
+          if (ta !== tb) return ta - tb;
+          const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
+          if (ba !== bb) return bb - ba;
+          const da = getDiff(a), db = getDiff(b);
+          if (ta <= 1 && da !== null && db !== null) return (b.lastCutoff ?? 0) - (a.lastCutoff ?? 0);
+          if (da !== null && db !== null) return db - da; // En yakın puan önce
+          return (b.lastCutoff ?? 0) - (a.lastCutoff ?? 0);
+        }).slice(0, 30);
+      } else if (strategy === 'city_first') {
+        const reachRank = (j) => {
+          const d = getDiff(j);
+          if (d === null) return 2;
+          if (d >= -2) return 0; // Güçlü veya Dengeli
+          return 1;              // Sürpriz (puanına en yakından uzağa)
+        };
+        chosen = [...candidates].sort((a, b) => {
+          const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
+          if (pa !== pb) return pb - pa;
+          const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
+          if (ba !== bb) return bb - ba;
+          const ra = reachRank(a), rb = reachRank(b);
+          if (ra !== rb) return ra - rb;
+          const da = getDiff(a), db = getDiff(b);
+          if (ra === 0 && da !== null && db !== null) return Math.abs(da) - Math.abs(db);
+          if (da !== null && db !== null) return db - da;
+          return 0;
+        }).slice(0, 30);
+      } else {
+        // balanced: Gerçek Dengeli Dağılım (8 Sürpriz/Hedef + 14 Dengeli + 8 Güçlü)
+        const surpris = candidates.filter(j => { const d = getDiff(j); return d !== null && d < -2; })
+          .sort((a, b) => {
+            const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
+            if (ba !== bb) return bb - ba;
+            return getDiff(b) - getDiff(a); // -2.04 önce, -14.56 sonra
+          });
+        const dengeli = candidates.filter(j => { const d = getDiff(j); return d !== null && d >= -2 && d < 2; })
+          .sort((a, b) => {
+            const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
+            if (ba !== bb) return bb - ba;
+            return Math.abs(getDiff(a)) - Math.abs(getDiff(b));
+          });
+        const guclu = candidates.filter(j => { const d = getDiff(j); return d !== null && d >= 2; })
+          .sort((a, b) => {
+            const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
+            if (ba !== bb) return bb - ba;
+            return (b.lastCutoff ?? 0) - (a.lastCutoff ?? 0);
+          });
+        const tabansiz = candidates.filter(j => getDiff(j) === null)
+          .sort((a, b) => (hasBranchMatch(b) ? 1 : 0) - (hasBranchMatch(a) ? 1 : 0));
 
-      const chosenIds = candidates.slice(0, 30).map(j => j.id);
+        const picked = new Set();
+        const addFrom = (arr, maxCount) => {
+          let added = 0;
+          for (const j of arr) {
+            if (picked.size >= 30 || added >= maxCount) break;
+            if (!picked.has(j.id)) { picked.add(j.id); chosen.push(j); added++; }
+          }
+        };
+
+        // 1. Önce kullanıcının özel bölüm koduyla eşleşen Dengeli/Güçlü/Yakın Sürpriz kadroları garantile
+        addFrom(dengeli.filter(hasBranchMatch), 14);
+        addFrom(guclu.filter(hasBranchMatch), 8);
+        addFrom(surpris.filter(hasBranchMatch), 8);
+
+        // 2. Dengeli dağılım kotalarını doldur
+        addFrom(dengeli, 14);
+        addFrom(guclu, 8);
+        addFrom(surpris, 8);
+
+        // 3. Hâlâ 30'a tamamlanmadıysa kalan en yakın adaylarla doldur
+        addFrom(dengeli, 30);
+        addFrom(guclu, 30);
+        addFrom(surpris, 30);
+        addFrom(tabansiz, 30);
+
+        // Seçilen 30 tercihi yüksek tabandan düşüğe sırala (ÖSYM tercih sırası mantığı)
+        chosen.sort((a, b) => {
+          const ca = a.lastCutoff ?? -1;
+          const cb = b.lastCutoff ?? -1;
+          if (cb !== ca) return cb - ca;
+          return (hasBranchMatch(b) ? 1 : 0) - (hasBranchMatch(a) ? 1 : 0);
+        });
+      }
+
+      const chosenIds = chosen.map(j => j.id);
       const pubMap = Object.fromEntries(pubPool.map(j => [j.id, j]));
       const otherIds = state.savedIds.filter(sid => !(pubMap[sid] && pubMap[sid].exam === scopeExam && pubMap[sid].eduLevel === scopeEdu));
       state.savedIds = [...chosenIds, ...otherIds];
@@ -3014,7 +3270,7 @@
         showToast(`${scopeExam} (${scopeEdu}) grubunda kopyalanacak tercih yok.`);
         return;
       }
-      const text = `[${scopeExam} - ${scopeEdu} Tercih Listesi]\n` + savedInScope.map((j, i) => `${i + 1}. Tercih: ${j.institution} — ${j.title} (${j.city}) | Kodlar: ${j.qualCodes.join(', ')}`).join('\n');
+      const text = `[${scopeExam} - ${scopeEdu} Tercih Listesi]\n` + savedInScope.map((j, i) => `${i + 1}. Tercih [${j.id}]: ${j.institution} — ${j.title} (${j.city}) | Kodlar: ${j.qualCodes.join(', ')}`).join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast('Tercih listeniz panoya kopyalandı.')).catch(() => fallbackCopy(text));
       } else {
@@ -3037,21 +3293,7 @@
       });
     });
 
-    document.getElementById('prefScopeSelect').addEventListener('change', (e) => {
-      state.prefScope = e.target.value;
-      const newEdu = (state.prefScope || '').split('|')[1];
-      if (newEdu && state.robotDraft && typeof state.robotDraft.qualCodes === 'string') {
-        const eduLevels = ['Kura', 'Ortaöğretim', 'Ön Lisans', 'Lisans'];
-        const kept = state.robotDraft.qualCodes.split(',').map(x => x.trim()).filter(Boolean).filter(code => {
-          const item = QUAL_CODE_CATALOG.find(c => c.code === code);
-          if (!item) return true;
-          if (!eduLevels.includes(item.level)) return true;
-          return item.level === newEdu;
-        });
-        state.robotDraft.qualCodes = kept.join(', ');
-      }
-      renderSavedAndChecklist();
-    });
+    // prefScopeSelect listener tek yerde birleştirildi
 
     document.getElementById('clearSavedBtn').addEventListener('click', () => {
       state.savedIds = [];
@@ -3118,9 +3360,14 @@
         }
         state.mode = choice;
         state.activeTab = 'jobs';
-        document.getElementById('obEkpssWrap').classList.toggle('hidden', choice === 'kpss');
-        document.getElementById('obKpssWrap').classList.toggle('hidden', choice === 'ekpss');
-        document.getElementById('obEduLevel').value = state.profile.eduLevel || 'Ön Lisans';
+        const obEduSel = document.getElementById('obEduLevel');
+        const kuraOpt = obEduSel.querySelector('option[value="Kura"]');
+        if (kuraOpt) kuraOpt.classList.toggle('hidden', choice === 'kpss');
+        if (choice === 'kpss' && state.profile.eduLevel === 'Kura') state.profile.eduLevel = 'Ön Lisans';
+        obEduSel.value = state.profile.eduLevel || 'Ön Lisans';
+        const isKuraNow = obEduSel.value === 'Kura';
+        document.getElementById('obEkpssWrap').classList.toggle('hidden', choice === 'kpss' || isKuraNow);
+        document.getElementById('obKpssWrap').classList.toggle('hidden', choice === 'ekpss' || isKuraNow);
         setOnboardingStep('step3');
       }
     });
@@ -3161,7 +3408,7 @@
     }
 
     function renderQualFinderList() {
-      const q = (document.getElementById('qualFinderSearch').value || '').trim().toLowerCase();
+      const q = trLower(document.getElementById('qualFinderSearch').value).trim();
       const activeCodes = getTargetCodes();
       const countEl = document.getElementById('qualFinderCountText');
       if (countEl) countEl.textContent = activeCodes.length ? `${activeCodes.length} kod seçili: ${activeCodes.join(', ')}` : 'Henüz kod seçilmedi';
@@ -3173,7 +3420,7 @@
         activeEduFilter = (state.prefScope || 'EKPSS|Ön Lisans').split('|')[1] || null;
       } else if (qualFinderTarget === 'profile') {
         activeEduFilter = document.getElementById('profEduLevel')?.value || state.profile.eduLevel || null;
-      } else if (qualFinderTarget === 'search' && state.filters && state.filters.edu && state.filters.edu !== 'ALL') {
+      } else if (qualFinderTarget === 'search' && state.filters && state.filters.edu && state.filters.edu !== 'all' && state.filters.edu !== 'ALL') {
         activeEduFilter = state.filters.edu;
       }
 
@@ -3189,7 +3436,7 @@
           return false;
         }
         if (!q) return true;
-        return `${item.code} ${item.level} ${item.title} ${item.desc}`.toLowerCase().includes(q);
+        return trLower(`${item.code} ${item.level} ${item.title} ${item.desc}`).includes(q);
       });
 
       const listEl = document.getElementById('qualFinderList');
@@ -3273,6 +3520,25 @@
         } else {
           showToast('Tarayıcınız sesli okumayı desteklemiyor.');
         }
+      } else if (e.target.closest('.speak-priv-btn')) {
+        const pid = e.target.closest('.speak-priv-btn').dataset.speakPriv;
+        const item = PRIVATE_JOBS.find(x => x.id === pid);
+        if (!item) return;
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const text = `${item.company || 'Özel Sektör'}, ${item.title}, ${item.city}. Kategori: ${item.category}.`;
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'tr-TR';
+            u.rate = 0.95;
+            window.speechSynthesis.speak(u);
+            showToast('İlan sesli okunuyor...');
+          } catch (err) {
+            showToast('Sesli okuma başlatılamadı.');
+          }
+        } else {
+          showToast('Tarayıcınız sesli okumayı desteklemiyor.');
+        }
       } else if (e.target.closest('.speak-job-btn')) {
         const jid = e.target.closest('.speak-job-btn').dataset.speakJob;
         const pubPool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
@@ -3342,8 +3608,8 @@
 
     document.getElementById('autoSuggestQualBtn').addEventListener('click', () => {
       const edu = document.getElementById('profEduLevel').value;
-      const dept = (document.getElementById('profDepartment').value || '').toLowerCase();
-      const hs = (document.getElementById('profHighSchool').value || '').toLowerCase();
+      const dept = trLower(document.getElementById('profDepartment').value);
+      const hs = trLower(document.getElementById('profHighSchool').value);
       const suggested = [];
       if (edu === 'Kura') suggested.push('1001');
       if (edu === 'Ortaöğretim') suggested.push('2001');
@@ -3562,6 +3828,12 @@
       setOnboardingStep('step2');
     });
 
+    document.getElementById('obEduLevel').addEventListener('change', (e) => {
+      const isKuraNow = e.target.value === 'Kura';
+      document.getElementById('obEkpssWrap').classList.toggle('hidden', state.mode === 'kpss' || isKuraNow);
+      document.getElementById('obKpssWrap').classList.toggle('hidden', state.mode === 'ekpss' || isKuraNow);
+    });
+
     document.getElementById('obSaveAndStartBtn').addEventListener('click', () => {
       const edu = document.getElementById('obEduLevel').value;
       const ekVal = parseFloat(document.getElementById('obEkpssScore').value);
@@ -3580,6 +3852,14 @@
         cur.unshift(baseCodeMap[edu]);
         state.profile.qualCodes = [...new Set(cur)].join(', ');
       }
+      const robotExam = (edu === 'Kura' || state.mode !== 'kpss') ? 'EKPSS' : 'KPSS';
+      state.prefScope = `${robotExam}|${edu}`;
+      const psEl = document.getElementById('prefScopeSelect');
+      if (psEl) psEl.value = state.prefScope;
+      state.robotDraft = null;
+      state.cutoffFilters.exam = state.mode === 'ekpss' ? 'EKPSS' : state.mode === 'kpss' ? 'KPSS' : 'ALL';
+      const ceEl = document.getElementById('cutoffExamSelect');
+      if (ceEl) ceEl.value = state.cutoffFilters.exam;
       state.hasOnboarded = true;
       document.getElementById('onboardingModal').classList.add('hidden');
       populateProfileForm();
@@ -3671,7 +3951,7 @@
         } catch {
           return false;
         }
-        const hay = `${item.title} ${item.company} ${item.note || ''}`.toLowerCase();
+        const hay = trLower(`${item.title} ${item.company} ${item.note || ''}`);
         if (SCAM_KEYWORDS.some(k => hay.includes(k))) return false;
         return true;
       }
@@ -3802,7 +4082,7 @@
           const pool = [...sheetItems, ...liveItems];
           pool.forEach((item) => {
             if (!item || !item.title || !item.url) return;
-            const key = `${String(item.company || '').toLowerCase()}|${String(item.title || '').toLowerCase()}|${String(item.city || '').toLowerCase()}`;
+            const key = `${trLower(item.company)}|${trLower(item.title)}|${trLower(item.city)}`;
             if (seen.has(key)) return;
             seen.add(key);
             combined.push(item);
@@ -3824,7 +4104,17 @@
                 if (!csv) return [];
                 const rows = parseCsvRows(csv);
                 if (rows.length < 2) return [];
-                const hdr = rows[0].map(h => h.toLowerCase());
+                const hdr = rows[0].map(h => trLower(h));
+                const isDeadlineExpired = (rawDate) => {
+                  const s = String(rawDate || '').trim();
+                  if (!s) return false;
+                  let dt = null;
+                  const mTr = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+                  const mIso = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+                  if (mTr) dt = new Date(Number(mTr[3]), Number(mTr[2]) - 1, Number(mTr[1]), 23, 59, 59);
+                  else if (mIso) dt = new Date(Number(mIso[1]), Number(mIso[2]) - 1, Number(mIso[3]), 23, 59, 59);
+                  return dt && !isNaN(dt.getTime()) && dt.getTime() < Date.now();
+                };
                 const idx = (keys) => hdr.findIndex(h => keys.some(k => h.includes(k)));
                 const iStatus = idx(['durum', 'status', 'onay']);
                 const iCompany = idx(['şirket', 'sirket', 'firma', 'kurum', 'company']);
@@ -3836,16 +4126,18 @@
                 const iNote = idx(['tanım', 'tanim', 'not', 'açıklama', 'aciklama']);
                 const iDeadline = idx(['son başvuru', 'son basvuru', 'deadline']);
                 return rows.slice(1).map((r, n) => {
-                  const status = iStatus >= 0 ? (r[iStatus] || '').trim().toLowerCase() : '';
+                  const status = iStatus >= 0 ? trLower(r[iStatus]).trim() : '';
                   if (status !== 'onaylandı' && status !== 'onaylandi') return null;
+                  const rawDeadline = iDeadline >= 0 ? (r[iDeadline] || '').trim() : '';
+                  if (isDeadlineExpired(rawDeadline)) return null;
                   const rawNote = (iNote >= 0 && r[iNote]) ? r[iNote] : 'İşveren tarafından doğrudan iletilmiş onaylı ilan.';
-                  const deadlineTxt = (iDeadline >= 0 && r[iDeadline]) ? ` · Son Başvuru: ${r[iDeadline]}` : '';
+                  const deadlineTxt = rawDeadline ? ` · Son Başvuru: ${rawDeadline}` : '';
                   const item = {
                     id: `EMP-SHEET-${n + 1}`,
                     title: iTitle >= 0 ? r[iTitle] : '',
                     company: iCompany >= 0 ? r[iCompany] : '',
                     city: (iCity >= 0 && r[iCity]) ? r[iCity] : 'Türkiye',
-                    category: (iCat >= 0 && (r[iCat] || '').toLowerCase().includes('engelli')) ? 'Engelli' : 'Genel',
+                    category: (iCat >= 0 && trLower(r[iCat]).includes('engelli')) ? 'Engelli' : 'Genel',
                     workType: (iWork >= 0 && r[iWork]) ? r[iWork] : 'Tam Zamanlı',
                     source: 'Doğrulanmış İşveren',
                     url: iUrl >= 0 ? r[iUrl] : '',
@@ -3877,21 +4169,23 @@
               return;
             }
             const items = Array.isArray(pubData.announcements) ? pubData.announcements : [];
+            window._livePublicAnnouncements = items;
+            renderNotifications();
             badge.textContent = items.length > 0 ? `${items.length} Güncel Duyuru` : 'Güncel Tarandı';
             if (pubData.has_active_guide && pubData.guide_title) {
               alertBox.className = 'rounded-xl bg-emerald-50 border border-emerald-300 p-3 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2';
-              alertBox.innerHTML = `<span>📢 <strong>Yeni Kılavuz / Tercih Duyurusu:</strong> ${pubData.guide_title}</span>` +
-                (pubData.guide_url ? `<a href="${pubData.guide_url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">Duyuruyu Aç ↗</a>` : '');
+              alertBox.innerHTML = `<span>📢 <strong>Yeni Kılavuz / Tercih Duyurusu:</strong> ${escapeHtml(pubData.guide_title)}</span>` +
+                (pubData.guide_url ? `<a href="${escapeHtml(pubData.guide_url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">Duyuruyu Aç ↗</a>` : '');
             } else {
               alertBox.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700';
               alertBox.textContent = 'Şu an yeni bir ÖSYM merkezi tercih kılavuzu tespit edilmedi. Aşağıdaki güncel Resmî Gazete / ÖSYM duyurularını inceleyebilir, geçmiş taban puanlarla deneme yapmak için Robot ve Kıyasla sekmelerini kullanabilirsiniz.';
             }
             if (items.length > 0) {
               listEl.innerHTML = items.slice(0, 12).map(a => `
-                <a href="${a.url}" target="_blank" rel="noopener noreferrer" class="focus-ring flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white transition">
+                <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="focus-ring flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white transition">
                   <div class="min-w-0">
-                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-bold">${a.source}</span>
-                    <p class="text-xs font-bold text-slate-900 mt-1">${a.title}</p>
+                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-bold">${escapeHtml(a.source)}</span>
+                    <p class="text-xs font-bold text-slate-900 mt-1">${escapeHtml(a.title)}</p>
                   </div>
                   <span class="shrink-0 text-xs font-bold text-indigo-700">Aç ↗</span>
                 </a>

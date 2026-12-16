@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isrehberim-v1.0.15';
+const CACHE_NAME = 'isrehberim-v1.0.17';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,13 +28,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Network-first for live JSON data so updates arrive immediately when online
-  if (url.pathname.includes('/data/')) {
+  const isHtmlNav = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+
+  // Network-first for HTML navigation & live JSON data so updates arrive immediately when online
+  if (isHtmlNav || url.pathname.includes('/data/')) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          }
           return res;
         })
         .catch(() => caches.match(event.request))
@@ -42,7 +46,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for app shell
+  // Stale-while-revalidate for static assets (icons, manifest)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)
