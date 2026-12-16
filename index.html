@@ -3233,15 +3233,13 @@
         addFrom(surpris, 30);
         addFrom(tabansiz, 30);
 
-        // Branş kadrolarını en başa al; aynı grupta Dengeli/Güçlü varsa yüksekten düşüğe, hepsi Sürpriz ise puana en yakından (en düşük tabandan) sırala
-        const allSurpris = chosen.every(j => { const d = getDiff(j); return d !== null && d < -2; });
+        // ÖSYM tercih sırası: Branş kadroları üstte, her grupta yüksek taban üstte (Sürpriz) -> düşük taban altta (Garanti)
         chosen.sort((a, b) => {
           const ba = hasBranchMatch(a) ? 1 : 0;
           const bb = hasBranchMatch(b) ? 1 : 0;
           if (ba !== bb) return bb - ba;
           const ca = a.lastCutoff ?? -1;
           const cb = b.lastCutoff ?? -1;
-          if (allSurpris) return ca - cb;
           if (cb !== ca) return cb - ca;
           return 0;
         });
