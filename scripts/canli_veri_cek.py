@@ -10,6 +10,7 @@
     4) Remote OK Public API (anahtarsız)
 """
 
+import html
 import json
 import os
 import re
@@ -129,9 +130,14 @@ def normalize_city(raw_city):
     return raw_city.strip()[:40]
 
 
+def clean_text(text):
+    clean = html.unescape(text or "")
+    clean = re.sub(r"<[^>]+>", " ", clean)
+    return re.sub(r"\s+", " ", clean).strip()
+
+
 def strip_html(text):
-    clean = re.sub(r"<[^>]+>", " ", text or "")
-    clean = re.sub(r"\s+", " ", clean).strip()
+    clean = clean_text(text)
     return clean[:180] + ("..." if len(clean) > 180 else "")
 
 
@@ -180,7 +186,7 @@ def fetch_jooble(api_key):
                 if not jobs:
                     break
                 for job in jobs:
-                    title = (job.get("title") or "").strip()
+                    title = clean_text(job.get("title") or "")
                     url = (job.get("link") or "").strip()
                     if not title or not url:
                         continue
@@ -189,7 +195,7 @@ def fetch_jooble(api_key):
                     items.append({
                         "id": f"JOOBLE-{idx}-{len(items)+1}",
                         "title": title,
-                        "company": (job.get("company") or "Jooble İşvereni").strip(),
+                        "company": clean_text(job.get("company") or "Jooble İşvereni"),
                         "city": normalize_city(job.get("location") or "Türkiye"),
                         "category": "Engelli" if is_disabled else "Genel",
                         "workType": "Uzaktan" if is_remote else "Tam Zamanlı",
@@ -220,7 +226,7 @@ def fetch_careerjet(affid):
         })
         data = http_get_json(f"https://public.api.careerjet.net/search?{params}")
         for job in data.get("jobs", [])[:15]:
-            title = (job.get("title") or "").strip()
+            title = clean_text(job.get("title") or "")
             url = (job.get("url") or "").strip()
             if not title or not url:
                 continue
@@ -228,7 +234,7 @@ def fetch_careerjet(affid):
             items.append({
                 "id": f"CAREERJET-{len(items)+1}",
                 "title": title,
-                "company": (job.get("company") or "Careerjet İşvereni").strip(),
+                "company": clean_text(job.get("company") or "Careerjet İşvereni"),
                 "city": normalize_city(job.get("locations") or "Türkiye"),
                 "category": "Engelli" if is_disabled else "Genel",
                 "workType": "Tam Zamanlı",
@@ -247,14 +253,14 @@ def fetch_remotive():
     try:
         data = http_get_json("https://remotive.com/api/remote-jobs?limit=12")
         for job in data.get("jobs", [])[:10]:
-            title = (job.get("title") or "").strip()
+            title = clean_text(job.get("title") or "")
             url = (job.get("url") or "").strip()
             if not title or not url:
                 continue
             items.append({
                 "id": f"REMOTIVE-{job.get('id', len(items)+1)}",
                 "title": title,
-                "company": (job.get("company_name") or "Remotive").strip(),
+                "company": clean_text(job.get("company_name") or "Remotive"),
                 "city": "Uzaktan",
                 "category": "Uzaktan (Global)",
                 "workType": "Uzaktan / Remote",
@@ -273,14 +279,14 @@ def fetch_remoteok():
     try:
         data = http_get_json("https://remoteok.com/api")
         for job in (data[1:] if isinstance(data, list) else [])[:10]:
-            title = (job.get("position") or "").strip()
+            title = clean_text(job.get("position") or "")
             url = (job.get("url") or "").strip()
             if not title or not url:
                 continue
             items.append({
                 "id": f"REMOTEOK-{job.get('id', len(items)+1)}",
                 "title": title,
-                "company": (job.get("company") or "Remote OK").strip(),
+                "company": clean_text(job.get("company") or "Remote OK"),
                 "city": "Uzaktan",
                 "category": "Uzaktan (Global)",
                 "workType": "Uzaktan / Remote",
@@ -316,7 +322,24 @@ def deduplicate(items):
 def http_get_text(url, timeout=15):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; IsRehberim/1.0)"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+        raw = resp.read()
+        charset = None
+        try:
+            charset = resp.headers.get_content_charset()
+        except Exception:
+            charset = None
+        if not charset:
+            m = re.search(rb'charset=["\']?([a-zA-Z0-9_-]+)', raw[:2048], re.I)
+            if m:
+                charset = m.group(1).decode("ascii", errors="ignore")
+        for enc in [charset, "utf-8", "windows-1254", "iso-8859-9"]:
+            if not enc:
+                continue
+            try:
+                return raw.decode(enc)
+            except Exception:
+                continue
+        return raw.decode("utf-8", errors="replace")
 
 
 def fetch_public_announcements():
@@ -330,8 +353,7 @@ def fetch_public_announcements():
     try:
         html_osym = http_get_text("https://www.osym.gov.tr/TR,8797/duyurular.html")
         for href, raw_text in re.findall(r"""<a[^>]+href=["']([^"']+)["'][^>]*>(.*?)</a>""", html_osym, re.I | re.S):
-            title = re.sub(r"<[^>]+>", " ", raw_text)
-            title = re.sub(r"\s+", " ", title).strip()
+            title = clean_text(raw_text)
             if len(title) < 18 or len(title) > 200:
                 continue
             low = title.lower()
@@ -357,8 +379,7 @@ def fetch_public_announcements():
     try:
         html_rg = http_get_text("https://www.resmigazete.gov.tr/")
         for href, raw_text in re.findall(r"""<a[^>]+href=["']([^"']+)["'][^>]*>(.*?)</a>""", html_rg, re.I | re.S):
-            title = re.sub(r"<[^>]+>", " ", raw_text)
-            title = re.sub(r"\s+", " ", title).strip()
+            title = clean_text(raw_text)
             if len(title) < 18 or len(title) > 200:
                 continue
             low = tr_lower(title)
