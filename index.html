@@ -646,16 +646,24 @@
             <input id="privSearchInput" type="text" placeholder="Örn: Tekniker, Büro, Çağrı Merkezi, Bursa..." class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label for="privCitySelect" class="block text-xs font-semibold mb-1">Şehir Filtresi</label>
+            <label for="privCitySelect" class="block text-xs font-semibold mb-1">Şehir Filtresi (81 İl)</label>
             <select id="privCitySelect" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
               <option value="ALL">Tüm Şehirler</option>
-              <option value="Diyarbakır">Diyarbakır</option>
-              <option value="İstanbul">İstanbul</option>
-              <option value="Ankara">Ankara</option>
-              <option value="İzmir">İzmir</option>
               <option value="Uzaktan">Uzaktan / Remote</option>
             </select>
           </div>
+        </div>
+
+        <!-- Hızlı Meslek Hapları -->
+        <div id="privQuickRolePills" class="flex flex-wrap gap-1.5" role="group" aria-label="Hızlı meslek filtresi">
+          <button type="button" data-priv-role="ALL" class="priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-slate-800 text-white border-slate-800">Tümü</button>
+          <button type="button" data-priv-role="temizlik" class="priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Temizlik / Hizmet</button>
+          <button type="button" data-priv-role="buro" class="priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Büro / Muhasebe</button>
+          <button type="button" data-priv-role="tekniker" class="priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Tekniker / Usta</button>
+          <button type="button" data-priv-role="sofor" class="priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Şoför / Kurye / Depo</button>
+          <button type="button" data-priv-role="satis" class="priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Satış / Mağaza</button>
+          <button type="button" data-priv-role="guvenlik" class="priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Güvenlik</button>
+          <button type="button" data-priv-role="saglik" class="priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Sağlık / Bakım</button>
         </div>
 
         <!-- Resmi İŞKUR Hızlı Geçişleri -->
@@ -1318,7 +1326,7 @@
 
     const CUTOFF_ITEMS = [];
     function getRealCutoffItems() {
-      const source = (typeof JOBS_DATA !== 'undefined' && Array.isArray(JOBS_DATA)) ? JOBS_DATA : [];
+      const source = (typeof getAllJobs === 'function') ? getAllJobs() : (Array.isArray(state.customJobs) ? state.customJobs : []);
       return source.filter(j => typeof j.lastCutoff === 'number' && !isNaN(j.lastCutoff)).map(j => {
         const t = (j.title || '').toLowerCase();
         const codes = Array.isArray(j.qualCodes) ? j.qualCodes : [];
@@ -1401,7 +1409,9 @@
       privateFilters: {
         search: '',
         city: 'ALL',
-        type: 'ALL_TR'
+        type: 'ALL_TR',
+        quickRole: 'ALL',
+        limit: 25
       }
     };
 
@@ -1590,6 +1600,14 @@
         parts.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-semibold"><span>KPSS ${p.kpssType}: ${p.kpssScore.toFixed(2)}</span><span class="text-indigo-700 font-normal">| Branş: ${p.kpssBranchRank.toLocaleString('tr-TR')}. · Genel: ${p.kpssGeneralRank.toLocaleString('tr-TR')}.</span></span>`);
       }
       bar.innerHTML = `<div class="flex flex-wrap items-center gap-2">${parts.join('')}</div><div class="flex items-center gap-2"><span class="hc-muted text-slate-600 font-medium">${p.eduLevel} · ${p.department}</span></div>`;
+    }
+
+    function switchTab(tab) {
+      if (!tab) return;
+      state.activeTab = tab;
+      saveState();
+      renderTabs();
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
     }
 
     function renderTabs() {
@@ -2021,21 +2039,64 @@
       });
     }
 
+    const TURKIYE_81_ILLER = [
+      'Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya',
+      'Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik',
+      'Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum',
+      'Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir',
+      'Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul',
+      'İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kırıkkale',
+      'Kırklareli','Kırşehir','Kilis','Kocaeli','Konya','Kütahya','Malatya','Manisa',
+      'Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye',
+      'Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Sivas','Şırnak',
+      'Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'
+    ];
+
+    function normalizeTrCityName(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return 'Türkiye';
+      const low = s.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+      if (low.includes('uzaktan') || low.includes('remote') || low.includes('home office')) return 'Uzaktan';
+      if (low.includes('istanbul')) return 'İstanbul';
+      if (low.includes('izmir')) return 'İzmir';
+      for (const il of TURKIYE_81_ILLER) {
+        const ilLow = il.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+        if (low.includes(ilLow)) return il;
+      }
+      return s;
+    }
+
     function renderPrivateJobs() {
       const pf = state.privateFilters;
-      const q = pf.search.trim().toLowerCase();
+      const q = (pf.search || '').trim().toLowerCase();
       const isItemRemote = (item) => {
         const wt = (item.workType || '').toLowerCase();
         const ct = (item.city || '').toLowerCase();
         const tt = (item.title || '').toLowerCase();
         return ct === 'uzaktan' || wt.includes('uzaktan') || wt.includes('remote') || wt.includes('home office') || tt.includes('uzaktan') || tt.includes('home office');
       };
+      const isItemEngelli = (item) => {
+        if (item.category === 'Engelli') return true;
+        const hay = `${item.title || ''} ${item.workType || ''}`.toLowerCase();
+        return /\bengelli\b/i.test(hay);
+      };
       const matchPrivCategory = (item, cat) => {
         const isGlobal = item.category === 'Uzaktan (Global)';
+        const isEng = isItemEngelli(item);
         if (cat === 'Uzaktan (Global)') return isGlobal;
         if (cat === 'REMOTE_TR') return !isGlobal && isItemRemote(item);
-        if (cat === 'Engelli') return !isGlobal && item.category === 'Engelli';
-        return !isGlobal && !isItemRemote(item);
+        if (cat === 'Engelli') return !isGlobal && isEng;
+        return !isGlobal && !isItemRemote(item) && !isEng;
+      };
+
+      const roleKeywords = {
+        temizlik: ['temizlik', 'hizmetli', 'kat görevlisi', 'bulaşık', 'meydancı', 'çaycı', 'garson', 'mutfak'],
+        buro: ['büro', 'sekreter', 'muhasebe', 'ön muhasebe', 'yönetici asistanı', 'idari', 'ofis', 'veri giriş'],
+        tekniker: ['tekniker', 'teknisyen', 'usta', 'bakım', 'onarım', 'elektrik', 'mekanik', 'kaynak', 'operatör', 'mühendis'],
+        sofor: ['şoför', 'sofor', 'kurye', 'dağıtım', 'depo', 'sevkiyat', 'lojistik', 'forklift', 'sürücü'],
+        satis: ['satış', 'mağaza', 'kasiyer', 'reyon', 'pazarlama', 'danışman', 'plasiyer', 'çağrı merkezi', 'müşteri temsilcisi'],
+        guvenlik: ['güvenlik', 'bekçi', 'gözetim'],
+        saglik: ['hemşire', 'sağlık', 'hasta', 'bakım', 'eczane', 'tıbbi', 'fizyoterapist', 'att', 'paramedik']
       };
 
       document.querySelectorAll('.priv-cat-pill').forEach(btn => {
@@ -2057,20 +2118,73 @@
         }`;
       });
 
+      document.querySelectorAll('.priv-role-pill').forEach(btn => {
+        const active = (pf.quickRole || 'ALL') === btn.dataset.privRole;
+        btn.className = `priv-role-pill focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition ${
+          active
+            ? 'bg-slate-800 text-white border-slate-800 shadow-xs'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+        }`;
+      });
+
+      const citySelect = document.getElementById('privCitySelect');
+      if (citySelect) {
+        const catItems = PRIVATE_JOBS.filter(it => matchPrivCategory(it, pf.type));
+        const cityCounts = {};
+        catItems.forEach(it => {
+          const nc = normalizeTrCityName(it.city);
+          cityCounts[nc] = (cityCounts[nc] || 0) + 1;
+        });
+        const sortedCities = [...TURKIYE_81_ILLER].sort((a, b) => {
+          const ca = cityCounts[a] || 0;
+          const cb = cityCounts[b] || 0;
+          if (ca > 0 && cb === 0) return -1;
+          if (cb > 0 && ca === 0) return 1;
+          return a.localeCompare(b, 'tr');
+        });
+        const currentCity = pf.city || 'ALL';
+        const remoteCount = catItems.filter(it => isItemRemote(it)).length;
+        citySelect.innerHTML = [
+          `<option value="ALL">Tüm Şehirler (${catItems.length})</option>`,
+          `<option value="Uzaktan">Uzaktan / Remote (${remoteCount})</option>`,
+          ...sortedCities.map(il => `<option value="${il}">${il}${cityCounts[il] ? ` (${cityCounts[il]})` : ''}</option>`)
+        ].join('');
+        citySelect.value = currentCity;
+      }
+
       const items = PRIVATE_JOBS.filter(item => {
         if (pf.city !== 'ALL') {
           if (pf.city === 'Uzaktan') {
             if (!isItemRemote(item)) return false;
-          } else if (item.city !== pf.city) {
+          } else if (normalizeTrCityName(item.city) !== pf.city) {
             return false;
           }
         }
         if (!matchPrivCategory(item, pf.type)) return false;
+        if (pf.quickRole && pf.quickRole !== 'ALL') {
+          const kws = roleKeywords[pf.quickRole] || [];
+          const roleHay = `${item.title || ''} ${item.note || ''}`.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+          if (!kws.some(kw => roleHay.includes(kw))) return false;
+        }
         if (q) {
           const hay = `${item.title} ${item.company} ${item.city} ${item.note}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
+      });
+
+      const profCity = normalizeTrCityName((state.profile && state.profile.cities) || '');
+      const hasProfCity = profCity && profCity !== 'Tümü' && profCity !== 'Türkiye';
+      items.sort((a, b) => {
+        const av = a.isEmployerVerified ? 1 : 0;
+        const bv = b.isEmployerVerified ? 1 : 0;
+        if (av !== bv) return bv - av;
+        if (hasProfCity) {
+          const ac = normalizeTrCityName(a.city) === profCity ? 1 : 0;
+          const bc = normalizeTrCityName(b.city) === profCity ? 1 : 0;
+          if (ac !== bc) return bc - ac;
+        }
+        return 0;
       });
 
       const container = document.getElementById('privateJobsList');
@@ -2079,25 +2193,31 @@
         return;
       }
 
-      container.innerHTML = items.map(item => {
+      const limit = pf.limit || 25;
+      const visibleItems = items.slice(0, limit);
+      const remaining = items.length - visibleItems.length;
+
+      container.innerHTML = visibleItems.map(item => {
         const isSaved = state.savedIds.includes(item.id);
-        const needReportTip = item.category === 'Engelli' && !state.profile.hasHealthReport;
+        const isEng = isItemEngelli(item);
+        const needReportTip = isEng && !state.profile.hasHealthReport;
+        const isJooble = String(item.source || '').toLowerCase().includes('jooble');
         return `
         <article class="hc-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm transition hover:border-sky-300">
           <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${item.category === 'Engelli' ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-800'}">${item.category} İlanı</span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${isEng ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-800'}">${isEng ? 'Engelli' : item.category} İlanı</span>
                 <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 text-xs font-semibold">${item.workType}</span>
                 ${item.isEmployerVerified ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white text-xs font-bold">✓ Doğrulanmış İşveren</span>` : ''}
-                ${item.isLive && !item.isEmployerVerified ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-bold">Canlı İlan</span>` : ''}
                 <span class="text-xs text-slate-500 font-medium">${item.source}</span>
               </div>
               <h3 class="text-base sm:text-lg font-bold">${item.title}</h3>
-              <p class="hc-muted text-sm text-slate-700 font-medium">${item.company} · <span class="font-semibold">${item.city}</span></p>
+              <p class="hc-muted text-sm text-slate-700 font-medium">${item.company} · <span class="font-semibold">${normalizeTrCityName(item.city)}</span></p>
               <p class="hc-muted text-xs text-slate-600 pt-1">${item.note}</p>
               ${needReportTip ? `<div class="mt-1.5 rounded-lg bg-amber-50 border border-amber-300 px-2.5 py-1.5 text-xs text-amber-950 font-semibold" role="alert">⚠️ <strong>İlandan Teyit Et:</strong> Engelli kadrosu için İŞKUR engelli kaydı ve geçerli sağlık kurulu raporu gerekir.</div>` : ''}
               ${item.isEmployerVerified ? `<p class="text-[11px] text-slate-500 pt-1">🛡️ Başvurular işverenin kendi resmi sayfasına yönlendirilir. İş başvurularında hiçbir kurum veya kişiye ön ödeme yapmayın.</p>` : ''}
+              ${isJooble && !item.isEmployerVerified ? `<p class="text-[11px] text-slate-500 pt-1">ℹ️ Açılan sayfada güvenlik doğrulaması çıkabilir; üye girişi zorunlu değildir.</p>` : ''}
             </div>
             <div class="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 shrink-0">
               <button type="button" data-speak-priv="${item.id}" class="speak-priv-btn focus-ring px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs font-bold hover:bg-slate-100 transition" aria-label="${item.title} ilanını sesli dinle">
@@ -2107,12 +2227,26 @@
                 ${isSaved ? 'Kaydedildi' : '+ Kaydet'}
               </button>
               <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
-                ${item.isLive ? 'İlana Başvur ↗' : 'Platformda Gör ↗'}
+                İlana Başvur ↗
               </a>
             </div>
           </div>
         </article>
-      `}).join('');
+      `}).join('') + (remaining > 0 ? `
+        <div class="pt-2 text-center">
+          <button type="button" id="loadMorePrivBtn" class="focus-ring px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            Daha Fazla İlan Göster (${visibleItems.length} / ${items.length})
+          </button>
+        </div>
+      ` : '');
+
+      const moreBtn = document.getElementById('loadMorePrivBtn');
+      if (moreBtn) {
+        moreBtn.addEventListener('click', () => {
+          state.privateFilters.limit = (state.privateFilters.limit || 25) + 25;
+          renderPrivateJobs();
+        });
+      }
     }
 
     function getRiskBadge(job, prof = state.profile) {
@@ -2713,6 +2847,14 @@
     document.querySelectorAll('.priv-cat-pill').forEach(btn => {
       btn.addEventListener('click', () => {
         state.privateFilters.type = btn.dataset.privCat || 'ALL_TR';
+        state.privateFilters.limit = 25;
+        renderPrivateJobs();
+      });
+    });
+    document.querySelectorAll('.priv-role-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.privateFilters.quickRole = btn.dataset.privRole || 'ALL';
+        state.privateFilters.limit = 25;
         renderPrivateJobs();
       });
     });
@@ -3227,32 +3369,32 @@
         gradient: 'from-emerald-500 to-teal-600',
         badge: '1 / 4 · Kamu & Canlı Duyurular',
         title: 'ÖSYM ve Resmî Gazete Cebinde',
-        desc: 'Yeni tercih kılavuzu çıktığı an canlı duyurularda gör. Kariyer Kapısı, ÖSYM ve Engelsiz İŞKUR tek dokunuşla elinin altında.',
+        desc: 'Yeni tercih kılavuzları ve kamu personel alımları çıktığı an gör; Kariyer Kapısı ve Engelsiz İŞKUR\'a tek dokunuşla ulaş.',
         pills: ['Canlı ÖSYM Duyuruları', 'Resmî Gazete', 'Engelsiz İŞKUR']
       },
       {
         icon: '💼',
         gradient: 'from-sky-500 to-indigo-600',
-        badge: '2 / 4 · Özel Sektör & Güvenli İlan',
-        title: 'Türkiye, Engelli & Uzaktan Tek Filtrede',
-        desc: 'Günlük canlı iş ilanlarını ve doğrulamadan geçmiş işveren ilanlarını incele; tek dokunuşla şehir veya çalışma şekline göre süz.',
-        pills: ['Engelli Kadroları', 'Evden / Uzaktan', 'Onaylı İşverenler']
+        badge: '2 / 4 · Özel Sektör',
+        title: '81 İlden Güncel İş İlanları',
+        desc: 'Normal, engelli ve uzaktan iş ilanlarını birbirine karıştırmadan şehrine, mesleğine ve çalışma şekline göre saniyede süz.',
+        pills: ['Normal / Yerinde', 'Engelli Kadroları', 'Uzaktan & İşveren']
       },
       {
         icon: '🤖',
         gradient: 'from-indigo-600 to-violet-600',
-        badge: '3 / 4 · Robot, Kıyasla & 1.190 Kod',
-        title: '2.084 Gerçek Kadro ile 30 Tercih',
-        desc: '2026-EKPSS ve KPSS-2026/1 tüm düzeylerden gerçek kadro ve taban puanlarla 30 tercihini kur; 1.190 nitelik kodunu anında ara.',
-        pills: ['EKPSS & KPSS Tüm Düzeyler', '30 Tercih Robotu', '1.190 Nitelik Kodu']
+        badge: '3 / 4 · Robot & Kıyasla',
+        title: 'Puanına Göre 30 Tercihini Kur',
+        desc: 'EKPSS ve KPSS tüm düzeylerdeki kadroları geçmiş taban puanlarla kıyasla, 30 tercihlik akıllı listeni oluştur ve nitelik kodlarını anında bul.',
+        pills: ['EKPSS & KPSS Tüm Düzeyler', '30 Tercih Robotu', 'Nitelik Kodu Bulucu']
       },
       {
         icon: '♿',
         gradient: 'from-amber-500 to-orange-600',
-        badge: '4 / 4 · Sana Özel Erişim',
+        badge: '4 / 4 · Kayıtlı İlanlar & Erişim',
         title: 'Gözüne ve Hızına Göre Uyarlanır',
-        desc: 'Az görenler için büyük yazı ve yüksek kontrastlı sarı-siyah tema, sesli okuma ve yenileyince kaldığın sekmede devam etme konforu.',
-        pills: ['Büyük Yazı & Koyu Zemin', '🔊 Sesli Okuma', '📱 Tek El Modu']
+        desc: 'Beğendiğin ilanları Kayıtlı listene ekle; büyük yazı, yüksek kontrastlı sarı-siyah tema ve sesli okuma desteğiyle gözünü yormadan incele.',
+        pills: ['Büyük Yazı & Koyu Zemin', '🔊 Sesli Okuma', '⭐ Kayıtlı İlanlarım']
       }
     ];
     let currentIntroSlide = 0;
