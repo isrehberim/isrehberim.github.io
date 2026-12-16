@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T05:30:04.416138+00:00",
+  "updated_at": "2026-12-16T15:22:36.778651+00:00",
   "sources": [
     {
       "id": "osym",
@@ -19,8 +19,8 @@
       "id": "resmi_gazete",
       "name": "Resmî Gazete",
       "url": "https://www.resmigazete.gov.tr/",
-      "status": "unreachable",
-      "http_code": 0
+      "status": "ok",
+      "http_code": 200
     },
     {
       "id": "engelsiz_iskur",
