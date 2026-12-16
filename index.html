@@ -9,6 +9,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="İşRehberim" />
+  <meta property="og:title" content="İşRehberim — İş ve Atama Rehberim" />
+  <meta property="og:description" content="EKPSS, KPSS, Kura, Kariyer Kapısı, Engelsiz İŞKUR ve özel sektör iş ilanları için erişilebilir takip ve tercih asistanı." />
+  <meta property="og:image" content="https://isrehberim.github.io/icons/icon-512.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icons/favicon.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
@@ -38,10 +43,17 @@
     .high-contrast .bg-emerald-100, .high-contrast .bg-indigo-100, .high-contrast .bg-amber-100, .high-contrast .bg-purple-100, .high-contrast .bg-sky-100, .high-contrast .bg-teal-100, .high-contrast .bg-rose-100, .high-contrast .bg-amber-50, .high-contrast .bg-emerald-50, .high-contrast .bg-sky-50 { background-color: #1e293b !important; border: 1px solid #475569 !important; }
     .high-contrast .text-indigo-600, .high-contrast .text-indigo-700, .high-contrast .text-indigo-800 { color: #a5b4fc !important; }
     .high-contrast .text-amber-900, .high-contrast .text-purple-900, .high-contrast .text-sky-800, .high-contrast .text-emerald-800, .high-contrast .text-amber-800 { color: #fde047 !important; }
+    .high-contrast .bg-indigo-50, .high-contrast .bg-indigo-50\/80, .high-contrast .bg-rose-50, .high-contrast .bg-teal-50, .high-contrast .bg-violet-50, .high-contrast .bg-emerald-50\/60, .high-contrast .bg-amber-50\/60, .high-contrast .bg-sky-50\/50 { background-color: #1e293b !important; border: 1px solid #475569 !important; }
+    .high-contrast .text-emerald-700, .high-contrast .text-teal-900 { color: #6ee7b7 !important; }
+    .high-contrast .text-amber-700 { color: #fde047 !important; }
+    .high-contrast .text-rose-700, .high-contrast .text-rose-800 { color: #fda4af !important; }
+    .high-contrast .text-slate-400 { color: #cbd5e1 !important; }
+    .high-contrast .mob-tab-btn[aria-current="page"] { background-color: #1e293b !important; color: #fde047 !important; border: 1px solid #facc15 !important; }
     .focus-ring:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
     .high-contrast .focus-ring:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
     @media print {
-      [role="region"][aria-label="Resmî Kurum Değildir Uyarısı"], header, nav, footer, #mobileBottomNav, #toastBanner, .move-pref-btn, .save-job-btn, #runRobotBtn, #copyPrefsBtn, #printPrefsBtn, #simSuggestionsBox, #tab-simulator > div:first-child { display: none !important; }
+      [role="region"][aria-label="Resmî Kurum Değildir Uyarısı"], header, nav, footer, #mobileBottomNav, #toastBanner, .move-pref-btn, .save-job-btn, .robot-toggle-btn, .speak-job-btn, .speak-priv-btn, #runRobotBtn, #copyPrefsBtn, #printPrefsBtn, #clearRobotBtn, #robotProfileAlert, #robotBalanceRow, #simSuggestionsBox, #tab-simulator > div:first-child { display: none !important; }
+      #printPrefsHeader { display: block !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       main { padding: 0 !important; max-width: 100% !important; }
       .hc-card { border-color: #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; }
@@ -248,7 +260,7 @@
         </button>
       </div>
 
-      <div id="osymArchiveWrap" class="hidden space-y-5">
+      <div id="osymArchiveWrap" class="space-y-5">
       <!-- Özet İstatistik Kartları -->
       <div id="jobStatsRow" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
@@ -274,7 +286,6 @@
               </button>
             </div>
             <input id="searchInput" type="text" placeholder="Örn: İnşaat, 3001, 3249, Diyarbakır, Memur..." class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            <div id="eduCodeHintWrap" class="hidden"></div>
           </div>
           <div>
             <label for="sourceFilter" class="block text-xs font-semibold mb-1">Sınav / Kaynak</label>
@@ -317,6 +328,8 @@
               <option value="deadline">Son Başvuru Yaklaşanlar</option>
               <option value="newest">En Yeni Eklenenler</option>
               <option value="cutoff_asc">En Düşük Taban Puan</option>
+              <option value="cutoff_desc">En Yüksek Taban Puan</option>
+              <option value="closest">Puanıma En Yakın</option>
             </select>
           </div>
         </div>
@@ -854,8 +867,12 @@
           <button id="printPrefsBtn" type="button" class="focus-ring px-3.5 py-2 rounded-xl bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold hover:bg-slate-200 transition">
             Yazdır / PDF Kaydet
           </button>
+          <button id="clearRobotBtn" type="button" class="focus-ring px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 transition">
+            Robot Listesini Temizle
+          </button>
         </div>
       </div>
+      <div id="printPrefsHeader" class="hidden mb-4 pb-2 border-b border-slate-300"></div>
       <div id="savedJobsList" class="space-y-3"></div>
       <div id="simSuggestionsBox" class="space-y-2.5 pt-2"></div>
     </section>
@@ -963,7 +980,7 @@
       <!-- ADIM 0: SIKMAYAN 3 KARTLIK HIZLI TANITIM TURU -->
       <div id="onboardIntro" class="bg-gradient-to-br from-indigo-50 via-white to-emerald-50/60 rounded-2xl border border-indigo-200 p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <span id="introSlideCounter" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold">Tanıtım 1 / 3</span>
+          <span id="introSlideCounter" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold">Tanıtım 1 / 4</span>
           <div class="flex items-center gap-2">
             <button id="speakIntroSlideBtn" type="button" class="focus-ring inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 text-xs font-bold hover:bg-indigo-50 transition">
               <span>🔊 Dinle</span>
@@ -1292,6 +1309,15 @@
         .replace(/'/g, '&#39;');
     }
 
+    function parseScore(val) {
+      const n = parseFloat(String(val ?? '').replace(',', '.').trim());
+      return Number.isNaN(n) ? NaN : n;
+    }
+
+    function splitQualCodes(raw) {
+      return String(raw || '').split(/[,;\s]+/).map(c => c.trim()).filter(Boolean);
+    }
+
     const REFERENCE_PROFILE = {
       eduLevel: 'Ön Lisans',
       department: '',
@@ -1341,9 +1367,16 @@
       } catch (_) {}
     })();
 
-    const CUTOFF_ITEMS = [];
+    function getAllJobs() {
+      const base = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
+      const live = Array.isArray(state.livePublicJobs) ? state.livePublicJobs : [];
+      if (live.length === 0) return base;
+      const seen = new Set(base.map(j => j.id));
+      return [...live.filter(j => !seen.has(j.id)), ...base];
+    }
+
     function getRealCutoffItems() {
-      const source = (typeof getAllJobs === 'function') ? getAllJobs() : (Array.isArray(state.customJobs) ? state.customJobs : []);
+      const source = getAllJobs();
       return source.filter(j => typeof j.lastCutoff === 'number' && !isNaN(j.lastCutoff)).map(j => {
         const t = trLower(j.title || '');
         const codes = Array.isArray(j.qualCodes) ? j.qualCodes : [];
@@ -1400,6 +1433,10 @@
       hasOnboarded: false,
       profile: { ...REFERENCE_PROFILE },
       savedIds: [],
+      robotIds: [],
+      robotStrategy: 'balanced',
+      livePublicJobs: [],
+      simSuggestionsLimit: 10,
       checkedChecklistIds: [],
       filters: {
         search: '',
@@ -1447,6 +1484,10 @@
             if (state.profile.highSchool === '-') state.profile.highSchool = '';
             const legacySamples = new Set(['ekpss-2026-101', 'iskur-2026-201']);
             state.savedIds = Array.isArray(parsed.savedIds) ? parsed.savedIds.filter(id => !legacySamples.has(id)) : [];
+            state.robotIds = Array.isArray(parsed.robotIds) ? parsed.robotIds.filter(id => !legacySamples.has(id)) : [];
+            if (['balanced', 'safe', 'city_first'].includes(parsed.robotStrategy)) {
+              state.robotStrategy = parsed.robotStrategy;
+            }
             state.checkedChecklistIds = Array.isArray(parsed.checkedChecklistIds) ? parsed.checkedChecklistIds : [];
             state.highContrast = Boolean(parsed.highContrast);
             state.largeText = Boolean(parsed.largeText);
@@ -1472,6 +1513,10 @@
       state.cutoffFilters.exam = state.mode === 'ekpss' ? 'EKPSS' : state.mode === 'kpss' ? 'KPSS' : 'ALL';
       const ceSel = document.getElementById('cutoffExamSelect');
       if (ceSel) ceSel.value = state.cutoffFilters.exam;
+      const rsSel = document.getElementById('robotStrategySelect');
+      if (rsSel) rsSel.value = state.robotStrategy || 'balanced';
+      const psSel = document.getElementById('prefScopeSelect');
+      if (psSel) psSel.value = state.prefScope || 'EKPSS|Ön Lisans';
     }
 
     function saveState() {
@@ -1482,6 +1527,8 @@
           prefScope: state.prefScope,
           profile: state.profile,
           savedIds: state.savedIds,
+          robotIds: state.robotIds,
+          robotStrategy: state.robotStrategy,
           checkedChecklistIds: state.checkedChecklistIds,
           highContrast: state.highContrast,
           largeText: state.largeText,
@@ -1512,7 +1559,8 @@
     }
 
     function computeEligibility(job, profile) {
-      const userCodes = (profile.qualCodes || '').split(',').map(c => c.trim()).filter(Boolean);
+      const userCodes = splitQualCodes(profile.qualCodes);
+      const jobCodes = Array.isArray(job.qualCodes) ? job.qualCodes : [];
       const eduOrder = { 'Kura': 1, 'Ortaöğretim': 2, 'Ön Lisans': 3, 'Lisans': 4 };
       const userEduRank = eduOrder[profile.eduLevel] || 3;
       const jobEduRank = eduOrder[job.eduLevel] || 3;
@@ -1536,11 +1584,16 @@
       const meetsComputerCert = Boolean(profile.hasComputerCert) || userCodes.includes('6225') || hasComputerDegree;
       const meetsDriverLicense = Boolean(profile.hasDriverLicense) || userCodes.includes('6514');
 
+      // Canlı sınavsız ilanlarda veya nitelik kodu boş kadrolarda doğrudan Uygun Değil deme (#49, #50)
+      if ((job.isScoreExempt && job.eduLevel !== 'Kura') || jobCodes.length === 0) {
+        return { status: 'check', label: 'Belge / Şart Kontrolü Gerekli', reason: 'Başvuru şartlarını ve tarihini Resmî Gazete / kurum ilanından inceleyin' };
+      }
+
       // Öğrenim/bölüm nitelik kodunu kontrol et (1101/1103 cinsiyet, 6xxx/7xxx ise ek şarttır; tek başına bölüm yerine geçmez)
-      const degreeCodes = (job.qualCodes || []).filter(c => /^[1-4]/.test(c) && !['1101', '1103'].includes(c));
+      const degreeCodes = jobCodes.filter(c => /^[1-4]/.test(c) && !['1101', '1103'].includes(c));
       const hasMatchingDegreeCode = degreeCodes.length > 0
         ? degreeCodes.some(code => userCodes.includes(code))
-        : (job.qualCodes || []).some(code => userCodes.includes(code));
+        : jobCodes.some(code => userCodes.includes(code));
       if (!hasMatchingDegreeCode && job.eduLevel === profile.eduLevel) {
         return { status: 'ineligible', label: 'Uygun Değil', reason: 'Bölüm / öğrenim nitelik kodu eşleşmiyor' };
       }
@@ -1583,7 +1636,15 @@
         return { status: 'check', label: 'Belge / Şart Kontrolü Gerekli', reason: '6225 Bilgisayar Sertifikası veya okulda bilgisayar dersi aldığınızı transkriptten teyit edin' };
       }
 
-      if ((job.qualCodes || []).includes('7361') || (job.qualCodes || []).includes('7205')) {
+      if (jobCodes.includes('6551') && !userCodes.includes('6551')) {
+        return { status: 'check', label: 'Belge / Şart Kontrolü Gerekli', reason: 'Özel güvenlik kimlik kartı (6551) şartını ilandan teyit ediniz' };
+      }
+
+      if (jobCodes.includes('7304') && !userCodes.includes('7304')) {
+        return { status: 'check', label: 'Belge / Şart Kontrolü Gerekli', reason: 'Özel koşul (7304) şartını ilandan teyit ediniz' };
+      }
+
+      if (jobCodes.includes('7361') || jobCodes.includes('7205')) {
         if (!profile.hasWorkPermitVerified) {
           return { status: 'check', label: 'Belge / Şart Kontrolü Gerekli', reason: 'Avukatlık ruhsatı (7361/7205) geçerlilik şartını ilandan teyit ediniz' };
         }
@@ -1614,11 +1675,13 @@
     }
 
     function renderQuickSourceButtons() {
+      const liveCount = getAllJobs().filter(j => j.isScoreExempt).length;
       document.querySelectorAll('.quick-src-btn').forEach(btn => {
         const val = btn.dataset.quickSrc;
         const active = state.filters.source === val;
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         if (val === 'SINAVSIZ') {
+          btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span>KPSS Şartsız / Sözleşmeli & Kura${liveCount > 0 ? ` (${liveCount})` : ''}`;
           btn.className = 'quick-src-btn focus-ring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition ' +
             (active ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-teal-50 text-teal-900 border-teal-200 hover:bg-teal-100');
         } else {
@@ -1726,18 +1789,23 @@
       const prefCities = state.profile.cities.split(',').map(c => trLower(c).trim()).filter(Boolean);
       const allCities = prefCities.length === 0 || prefCities.includes('tümü') || prefCities.includes('tüm türkiye');
 
-      const pool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
+      const pool = getAllJobs();
       let items = pool.filter(job => {
         if (state.mode === 'ekpss' && job.exam === 'KPSS') return false;
         if (state.mode === 'kpss' && (job.exam === 'EKPSS' || job.exam === 'ISKUR')) return false;
-        if (f.source !== 'all' && job.exam !== f.source) return false;
+        if (f.source !== 'all') {
+          if (f.source === 'SINAVSIZ') {
+            if (!job.isScoreExempt && job.exam !== 'SINAVSIZ') return false;
+          } else if (job.exam !== f.source) return false;
+        }
         if (f.city !== 'all' && job.city !== f.city) return false;
         if (f.edu !== 'all' && job.eduLevel !== f.edu) return false;
         if (f.onlyUpdated && !job.isUpdated) return false;
         if (f.onlyMyCity && !allCities && !prefCities.includes(trLower(job.city))) return false;
 
         if (q) {
-          const hay = trLower(`${job.title} ${job.institution} ${job.city} ${job.qualCodes.join(' ')} ${job.scoreType}`);
+          const jCodes = Array.isArray(job.qualCodes) ? job.qualCodes.join(' ') : '';
+          const hay = trLower(`${job.title} ${job.institution} ${job.city} ${jCodes} ${job.scoreType}`);
           if (q.includes(',')) {
             const tokens = q.split(',').map(t => t.trim()).filter(Boolean);
             if (tokens.length > 0 && !tokens.some(t => hay.includes(t))) return false;
@@ -1752,9 +1820,17 @@
       });
 
       items.sort((a, b) => {
-        if (f.sort === 'deadline') return a.deadlineDays - b.deadlineDays;
-        if (f.sort === 'newest') return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+        if (f.sort === 'deadline') return (a.deadlineDays ?? 999) - (b.deadlineDays ?? 999);
+        if (f.sort === 'newest') return ((b.isLivePublic || b.isNewOpening) ? 1 : 0) - ((a.isLivePublic || a.isNewOpening) ? 1 : 0);
         if (f.sort === 'cutoff_asc') return (a.lastCutoff ?? 999) - (b.lastCutoff ?? 999);
+        if (f.sort === 'cutoff_desc') return (b.lastCutoff ?? -1) - (a.lastCutoff ?? -1);
+        if (f.sort === 'closest') {
+          const sa = Number(a.exam === 'KPSS' ? state.profile.kpssScore : state.profile.ekpssScore) || 0;
+          const sb = Number(b.exam === 'KPSS' ? state.profile.kpssScore : state.profile.ekpssScore) || 0;
+          const da = (typeof a.lastCutoff === 'number' && sa > 0) ? Math.abs(sa - a.lastCutoff) : 999;
+          const db = (typeof b.lastCutoff === 'number' && sb > 0) ? Math.abs(sb - b.lastCutoff) : 999;
+          return da - db;
+        }
         return 0;
       });
       return items;
@@ -1777,12 +1853,25 @@
           ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950">Kontrol Gerekli</span>`
           : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Uygun Değil</span>`;
 
-      const cutoffText = job.lastCutoff !== null
+      const cutoffText = (typeof job.lastCutoff === 'number' && !Number.isNaN(job.lastCutoff))
         ? `<span class="font-semibold">Önceki Taban: ${job.lastCutoff.toFixed(2)}</span>`
-        : `<span class="hc-muted text-slate-500">Kura / Sınavsız / İlan Şartlı</span>`;
+        : (job.isScoreExempt || job.eduLevel === 'Kura')
+          ? `<span class="hc-muted text-slate-500">Sınavsız / Kura</span>`
+          : job.isNewOpening
+            ? `<span class="hc-muted text-slate-500">İlk Kez Açılan Kadro</span>`
+            : `<span class="hc-muted text-slate-500">KPSS Şartsız / İlan Şartlı</span>`;
 
       const cardAccent = job.isScoreExempt ? 'border-l-4 border-l-teal-500' : '';
-      const badgeText = job.isScoreExempt ? job.scoreType : `${job.exam} · ${job.scoreType}`;
+      const badgeText = job.isScoreExempt ? escapeHtml(job.scoreType || 'Canlı İlan') : `${escapeHtml(job.exam)} · ${escapeHtml(job.scoreType)}`;
+      const jCodes = Array.isArray(job.qualCodes) ? job.qualCodes : [];
+      const jConds = Array.isArray(job.specialConditions) ? job.specialConditions.filter(Boolean) : [];
+      const qualHtml = jCodes.length > 0
+        ? jCodes.map(c => `<button type="button" data-qual-code="${escapeHtml(c)}" class="qual-code-btn focus-ring px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono font-bold hover:bg-indigo-100 underline decoration-dotted" title="Anlamını gör">${escapeHtml(c)}</button>`).join(' ')
+        : `<span class="hc-muted text-slate-500">İlan Metnine Bakınız</span>`;
+      const showNewBadge = Boolean(job.isLivePublic || job.isNewOpening);
+      const deadlineLabel = job.isLivePublic
+        ? (job.deadlineText ? escapeHtml(job.deadlineText) : 'Canlı Resmî İlan')
+        : ((job.exam === 'EKPSS' || job.exam === 'KPSS') ? '2026 Kılavuz Kaydı' : `Son ${job.deadlineDays} gün`);
 
       return `
         <article class="hc-card bg-white rounded-2xl border border-slate-200 ${cardAccent} p-4 sm:p-5 shadow-sm transition hover:border-indigo-300">
@@ -1791,16 +1880,16 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-md border text-xs font-bold ${examBadgeColor}">${badgeText}</span>
                 ${job.isScoreExempt ? '<span class="px-2 py-0.5 rounded-md bg-teal-600 text-white text-xs font-bold">Puan Şartsız</span>' : ''}
-                ${job.isNew ? '<span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-xs font-bold">Yeni</span>' : ''}
-                ${job.isUpdated ? `<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 text-xs font-bold">${job.updateNote || 'Güncellendi'}</span>` : ''}
+                ${showNewBadge ? '<span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-xs font-bold">Yeni</span>' : ''}
+                ${job.isUpdated ? `<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 text-xs font-bold">${escapeHtml(job.updateNote || 'Güncellendi')}</span>` : ''}
                 ${eligBadge}
               </div>
-              <h3 class="text-base sm:text-lg font-bold">${job.title}</h3>
-              <p class="hc-muted text-sm text-slate-700 font-medium">${job.institution} · <span class="font-semibold">${job.city}</span></p>
+              <h3 class="text-base sm:text-lg font-bold">${escapeHtml(job.title)}</h3>
+              <p class="hc-muted text-sm text-slate-700 font-medium">${escapeHtml(job.institution)} · <span class="font-semibold">${escapeHtml(job.city)}</span></p>
             </div>
             <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">${(job.exam === 'EKPSS' || job.exam === 'KPSS') ? '2026 Kılavuz Kaydı' : `Son ${job.deadlineDays} gün`}</span>
-              <button type="button" data-save-id="${job.id}" class="save-job-btn focus-ring px-3 py-1.5 rounded-xl border text-xs font-bold transition ${isSaved ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">${deadlineLabel}</span>
+              <button type="button" data-save-id="${escapeHtml(job.id)}" class="save-job-btn focus-ring px-3 py-1.5 rounded-xl border text-xs font-bold transition ${isSaved ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
                 ${isSaved ? 'Kaydedildi' : '+ Kaydet'}
               </button>
             </div>
@@ -1809,20 +1898,20 @@
           ${elig.status === 'check' ? `
           <div class="mt-3 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-950 font-semibold flex items-start gap-2" role="alert">
             <span aria-hidden="true">⚠️</span>
-            <span><strong>İlandan Teyit Et:</strong> ${elig.reason}</span>
+            <span><strong>İlandan Teyit Et:</strong> ${escapeHtml(elig.reason)}</span>
           </div>` : ''}
 
           <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
             <div class="space-y-1">
-              <p class="flex flex-wrap items-center gap-1"><span class="font-semibold">Nitelik Kodları:</span> ${job.qualCodes.map(c => `<button type="button" data-qual-code="${c}" class="qual-code-btn focus-ring px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono font-bold hover:bg-indigo-100 underline decoration-dotted" title="Anlamını gör">${c}</button>`).join(' ')} <span class="mx-1">·</span> <span class="font-semibold">Düzey:</span> ${job.eduLevel} <span class="mx-1">·</span> ${cutoffText}</p>
-              <p class="hc-muted text-slate-600"><span class="font-semibold">Değerlendirme:</span> ${elig.reason}</p>
-              <p class="hc-muted text-slate-500"><span class="font-semibold">Özel Şartlar:</span> ${job.specialConditions.join(' • ')}</p>
+              <p class="flex flex-wrap items-center gap-1"><span class="font-semibold">Nitelik Kodları:</span> ${qualHtml} <span class="mx-1">·</span> <span class="font-semibold">Düzey:</span> ${escapeHtml(job.eduLevel)} <span class="mx-1">·</span> ${cutoffText}</p>
+              <p class="hc-muted text-slate-600"><span class="font-semibold">Değerlendirme:</span> ${escapeHtml(elig.reason)}</p>
+              ${jConds.length > 0 ? `<p class="hc-muted text-slate-500"><span class="font-semibold">Özel Şartlar:</span> ${jConds.map(escapeHtml).join(' • ')}</p>` : ''}
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" data-speak-job="${job.id}" class="speak-job-btn focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition" aria-label="${job.title} ilanını sesli dinle">
+              <button type="button" data-speak-job="${escapeHtml(job.id)}" class="speak-job-btn focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition" aria-label="${escapeHtml(job.title)} ilanını sesli dinle">
                 🔊 Dinle
               </button>
-              <a href="${job.officialUrl}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">
+              <a href="${escapeHtml(job.officialUrl)}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">
                 Resmî İlanı Aç ↗
               </a>
             </div>
@@ -1853,45 +1942,38 @@
     function populateCityFilter() {
       const sel = document.getElementById('cityFilter');
       if (!sel) return;
-      const pool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
+      const pool = getAllJobs();
       const cities = [...new Set(pool.map(j => j.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
       const cur = state.filters.city || 'all';
       sel.innerHTML = '<option value="all">Tüm Şehirler</option>' +
-        cities.map(c => `<option value="${c}">${c}</option>`).join('');
+        cities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       sel.value = cities.includes(cur) ? cur : 'all';
-    }
-
-    function renderEduCodeHint() {
-      const wrap = document.getElementById('eduCodeHintWrap');
-      if (!wrap) return;
-      const edu = state.filters.edu;
-      const map = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
-      const code = map[edu];
-      if (!code) {
-        wrap.classList.add('hidden');
-        wrap.innerHTML = '';
-        return;
-      }
-      const cur = (state.filters.search || '').split(',').map(x => x.trim()).filter(Boolean);
-      const hasCode = cur.includes(code);
-      wrap.classList.add('hidden');
-      wrap.innerHTML = '';
     }
 
     function renderJobsSection() {
       updateHeaderContext();
       renderQuickSourceButtons();
       populateCityFilter();
-      renderEduCodeHint();
       const filtered = getFilteredJobs();
 
-      let eligibleCount = 0, checkCount = 0, soonCount = 0;
+      let eligibleCount = 0, checkCount = 0, soonCount = 0, exemptCount = 0;
       filtered.forEach(j => {
         const e = computeEligibility(j, state.profile);
         if (e.status === 'eligible') eligibleCount++;
         if (e.status === 'check') checkCount++;
+        if (j.isScoreExempt || j.isLivePublic) exemptCount++;
         if (j.exam !== 'EKPSS' && j.exam !== 'KPSS' && typeof j.deadlineDays === 'number' && j.deadlineDays <= 4) soonCount++;
       });
+
+      const fourthCard = soonCount > 0
+        ? `<div class="hc-card bg-white rounded-2xl border border-rose-200 p-3.5 shadow-sm">
+            <p class="text-xs text-rose-800 font-semibold">Son 4 Gün (Acil)</p>
+            <p class="text-2xl font-extrabold text-rose-700 mt-1">${soonCount}</p>
+          </div>`
+        : `<div class="hc-card bg-white rounded-2xl border border-teal-200 p-3.5 shadow-sm">
+            <p class="text-xs text-teal-900 font-semibold">Canlı & Puan Şartsız</p>
+            <p class="text-2xl font-extrabold text-teal-700 mt-1">${exemptCount}</p>
+          </div>`;
 
       document.getElementById('jobStatsRow').innerHTML = `
         <div class="hc-card bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
@@ -1906,10 +1988,7 @@
           <p class="text-xs text-amber-800 font-semibold">Belge / Şart Kontrolü</p>
           <p class="text-2xl font-extrabold text-amber-700 mt-1">${checkCount}</p>
         </div>
-        <div class="hc-card bg-white rounded-2xl border border-rose-200 p-3.5 shadow-sm">
-          <p class="text-xs text-rose-800 font-semibold">Son 4 Gün (Acil)</p>
-          <p class="text-2xl font-extrabold text-rose-700 mt-1">${soonCount}</p>
-        </div>
+        ${fourthCard}
       `;
       const listEl = document.getElementById('jobsList');
       const loadMoreWrap = document.getElementById('jobsLoadMoreWrap');
@@ -1968,30 +2047,37 @@
         return true;
       });
 
+      const isKuraProfile = state.profile.eduLevel === 'Kura';
       let passCount = 0;
       let closestRow = null;
       let closestAbs = Infinity;
       rows.forEach(r => {
-        const refScore = Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
-        const diff = refScore - r.score;
-        if (diff >= 0) passCount++;
-        if (Math.abs(diff) < closestAbs) {
-          closestAbs = Math.abs(diff);
-          closestRow = { r, diff };
+        const refScore = isKuraProfile ? 0 : (Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0);
+        if (refScore > 0) {
+          const diff = refScore - r.score;
+          if (diff >= 0) passCount++;
+          if (Math.abs(diff) < closestAbs) {
+            closestAbs = Math.abs(diff);
+            closestRow = { r, diff };
+          }
         }
       });
 
+      const ekTxt = isKuraProfile ? 'Kura (Sınavsız)' : ((Number(state.profile.ekpssScore) || 0) > 0 ? Number(state.profile.ekpssScore).toFixed(2) : 'Puan Girilmedi');
+      const kpTxt = isKuraProfile ? 'Kura (Sınavsız)' : ((Number(state.profile.kpssScore) || 0) > 0 ? Number(state.profile.kpssScore).toFixed(2) : 'Puan Girilmedi');
       const activeScoreText = cf.exam === 'EKPSS'
-        ? `${state.profile.ekpssType}: ${(Number(state.profile.ekpssScore) || 0).toFixed(2)}`
+        ? `${escapeHtml(state.profile.ekpssType)}: ${ekTxt}`
         : cf.exam === 'KPSS'
-          ? `KPSS ${state.profile.kpssType}: ${(Number(state.profile.kpssScore) || 0).toFixed(2)}`
-          : `${state.profile.ekpssType}: ${(Number(state.profile.ekpssScore) || 0).toFixed(2)} | KPSS ${state.profile.kpssType}: ${(Number(state.profile.kpssScore) || 0).toFixed(2)}`;
+          ? `KPSS ${escapeHtml(state.profile.kpssType)}: ${kpTxt}`
+          : `${escapeHtml(state.profile.ekpssType)}: ${ekTxt} | KPSS ${escapeHtml(state.profile.kpssType)}: ${kpTxt}`;
 
-      const closestText = closestRow
-        ? (closestRow.diff >= 0
-            ? `<span class="text-emerald-700 font-bold">+${closestRow.diff.toFixed(2)} Üstünde</span> (${closestRow.r.label.split('—')[0].trim()})`
-            : `<span class="text-amber-700 font-bold">${Math.abs(closestRow.diff).toFixed(2)} Puan Eksik</span> (${closestRow.r.label.split('—')[0].trim()})`)
-        : 'Veri yok';
+      const closestText = isKuraProfile
+        ? '<span class="text-teal-700 font-bold">Kura (Puan Aranmaz)</span>'
+        : closestRow
+          ? (closestRow.diff >= 0
+              ? `<span class="text-emerald-700 font-bold">+${closestRow.diff.toFixed(2)} Üstünde</span> (${escapeHtml(closestRow.r.label.split('—')[0].trim())})`
+              : `<span class="text-amber-700 font-bold">${Math.abs(closestRow.diff).toFixed(2)} Puan Eksik</span> (${escapeHtml(closestRow.r.label.split('—')[0].trim())})`)
+          : '<span class="text-slate-500">Kıyaslama için Profil sekmesinden puan girin</span>';
 
       document.getElementById('cutoffSummaryRow').innerHTML = `
         <div class="hc-card rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -2024,21 +2110,25 @@
           if (moreBtn) moreBtn.textContent = displayRows.length < rows.length ? `Daha Fazla Göster (+100)` : 'İlk 60 Kadroya Dön';
         }
         tbody.innerHTML = displayRows.map(r => {
-          const refScore = Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0;
+          const refScore = isKuraProfile ? 0 : (Number(r.exam === 'EKPSS' ? state.profile.ekpssScore : state.profile.kpssScore) || 0);
           const diff = refScore - r.score;
-          const diffStr = diff >= 0
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Puanın Yetiyor (+${diff.toFixed(2)})</span>`
-            : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${Math.abs(diff).toFixed(2)} Puan Eksik</span>`;
+          const diffStr = isKuraProfile
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 text-xs font-bold">Kura (Sınavsız)</span>`
+            : refScore <= 0
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">Puan Girilmedi</span>`
+              : diff >= 0
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Puanın Yetiyor (+${diff.toFixed(2)})</span>`
+                : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${Math.abs(diff).toFixed(2)} Puan Eksik</span>`;
           const badge = r.exam === 'EKPSS'
             ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold mr-1">EKPSS</span>'
             : '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold mr-1">KPSS</span>';
           return `
             <tr>
-              <td class="py-2.5 px-3 font-medium">${badge}${r.period}</td>
-              <td class="py-2.5 px-3">${r.label} <span class="text-xs text-slate-400">(${r.edu})</span></td>
-              <td class="py-2.5 px-3 font-mono text-xs">${r.code}</td>
+              <td class="py-2.5 px-3 font-medium">${badge}${escapeHtml(r.period)}</td>
+              <td class="py-2.5 px-3">${escapeHtml(r.label)} <span class="text-xs text-slate-400">(${escapeHtml(r.edu)})</span></td>
+              <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(r.code)}</td>
               <td class="py-2.5 px-3 font-bold">${r.score.toFixed(2)}</td>
-              <td class="py-2.5 px-3 text-xs text-slate-600"><span class="font-semibold text-slate-800">${r.quota} kadro</span> · ${r.rankNote}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-600"><span class="font-semibold text-slate-800">${r.quota} kadro</span> · ${escapeHtml(r.rankNote)}</td>
               <td class="py-2.5 px-3">${diffStr}</td>
             </tr>
           `;
@@ -2098,6 +2188,7 @@
       const wrap = document.getElementById('cutoffChartWrap');
       if (wrap) wrap.style.height = Math.max(280, labels.length * (isMobile ? 42 : 32)) + 'px';
 
+      if (typeof Chart === 'undefined') return;
       cutoffChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
@@ -2149,16 +2240,30 @@
       'Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'
     ];
 
+    function asciiFoldTr(str) {
+      return trLower(str)
+        .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i')
+        .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u');
+    }
+
     function normalizeTrCityName(raw) {
       const s = String(raw || '').trim();
       if (!s) return 'Türkiye';
-      const low = s.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
-      if (low.includes('uzaktan') || low.includes('remote') || low.includes('home office')) return 'Uzaktan';
-      if (low.includes('istanbul')) return 'İstanbul';
-      if (low.includes('izmir')) return 'İzmir';
+      const low = trLower(s);
+      const fold = asciiFoldTr(s);
+      if (fold.includes('uzaktan') || fold.includes('remote') || fold.includes('home office') || fold.includes('evden')) return 'Uzaktan';
+      if (fold.includes('istanbul')) return 'İstanbul';
+      if (fold.includes('izmir')) return 'İzmir';
+      if (fold.includes('icel')) return 'Mersin';
+      if (fold.includes('afyon')) return 'Afyonkarahisar';
+      if (fold.includes('antep')) return 'Gaziantep';
+      if (fold.includes('urfa')) return 'Şanlıurfa';
+      if (fold.includes('maras')) return 'Kahramanmaraş';
+      if (fold.includes('izmit')) return 'Kocaeli';
+      if (fold.includes('adapazari')) return 'Sakarya';
+      if (fold.includes('antakya')) return 'Hatay';
       for (const il of TURKIYE_81_ILLER) {
-        const ilLow = il.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
-        if (low.includes(ilLow)) return il;
+        if (low.includes(trLower(il)) || fold.includes(asciiFoldTr(il))) return il;
       }
       return s;
     }
@@ -2271,15 +2376,17 @@
         return true;
       });
 
-      const profCity = normalizeTrCityName((state.profile && state.profile.cities) || '');
-      const hasProfCity = profCity && profCity !== 'Tümü' && profCity !== 'Türkiye';
+      const profCities = String((state.profile && state.profile.cities) || '')
+        .split(/[,;]+/)
+        .map(c => normalizeTrCityName(c))
+        .filter(c => c && c !== 'Tümü' && c !== 'Tüm Türkiye' && c !== 'Türkiye');
       items.sort((a, b) => {
         const av = a.isEmployerVerified ? 1 : 0;
         const bv = b.isEmployerVerified ? 1 : 0;
         if (av !== bv) return bv - av;
-        if (hasProfCity) {
-          const ac = normalizeTrCityName(a.city) === profCity ? 1 : 0;
-          const bc = normalizeTrCityName(b.city) === profCity ? 1 : 0;
+        if (profCities.length > 0) {
+          const ac = profCities.includes(normalizeTrCityName(a.city)) ? 1 : 0;
+          const bc = profCities.includes(normalizeTrCityName(b.city)) ? 1 : 0;
           if (ac !== bc) return bc - ac;
         }
         return 0;
@@ -2305,26 +2412,26 @@
           <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${isEng ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-800'}">${isEng ? 'Engelli' : item.category} İlanı</span>
-                <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 text-xs font-semibold">${item.workType}</span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${isEng ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-800'}">${escapeHtml(isEng ? 'Engelli' : item.category)} İlanı</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 text-xs font-semibold">${escapeHtml(item.workType)}</span>
                 ${item.isEmployerVerified ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white text-xs font-bold">✓ Doğrulanmış İşveren</span>` : ''}
-                <span class="text-xs text-slate-500 font-medium">${item.source}</span>
+                <span class="text-xs text-slate-500 font-medium">${escapeHtml(item.source)}</span>
               </div>
-              <h3 class="text-base sm:text-lg font-bold">${item.title}</h3>
-              <p class="hc-muted text-sm text-slate-700 font-medium">${item.company} · <span class="font-semibold">${normalizeTrCityName(item.city)}</span></p>
-              <p class="hc-muted text-xs text-slate-600 pt-1">${item.note}</p>
+              <h3 class="text-base sm:text-lg font-bold">${escapeHtml(item.title)}</h3>
+              <p class="hc-muted text-sm text-slate-700 font-medium">${escapeHtml(item.company)} · <span class="font-semibold">${escapeHtml(normalizeTrCityName(item.city))}</span></p>
+              ${item.note ? `<p class="hc-muted text-xs text-slate-600 pt-1">${escapeHtml(item.note)}</p>` : ''}
               ${needReportTip ? `<div class="mt-1.5 rounded-lg bg-amber-50 border border-amber-300 px-2.5 py-1.5 text-xs text-amber-950 font-semibold" role="alert">⚠️ <strong>İlandan Teyit Et:</strong> Engelli kadrosu için İŞKUR engelli kaydı ve geçerli sağlık kurulu raporu gerekir.</div>` : ''}
               ${item.isEmployerVerified ? `<p class="text-[11px] text-slate-500 pt-1">🛡️ Başvurular işverenin kendi resmi sayfasına yönlendirilir. İş başvurularında hiçbir kurum veya kişiye ön ödeme yapmayın.</p>` : ''}
               ${isJooble && !item.isEmployerVerified ? `<p class="text-[11px] text-slate-500 pt-1">ℹ️ Açılan sayfada güvenlik doğrulaması çıkabilir; üye girişi zorunlu değildir.</p>` : ''}
             </div>
             <div class="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 shrink-0">
-              <button type="button" data-speak-priv="${item.id}" class="speak-priv-btn focus-ring px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs font-bold hover:bg-slate-100 transition" aria-label="${item.title} ilanını sesli dinle">
+              <button type="button" data-speak-priv="${escapeHtml(item.id)}" class="speak-priv-btn focus-ring px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs font-bold hover:bg-slate-100 transition" aria-label="${escapeHtml(item.title)} ilanını sesli dinle">
                 🔊 Dinle
               </button>
-              <button type="button" data-save-id="${item.id}" class="save-job-btn focus-ring px-3 py-1.5 rounded-xl border text-xs font-bold transition ${isSaved ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+              <button type="button" data-save-id="${escapeHtml(item.id)}" class="save-job-btn focus-ring px-3 py-1.5 rounded-xl border text-xs font-bold transition ${isSaved ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
                 ${isSaved ? 'Kaydedildi' : '+ Kaydet'}
               </button>
-              <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
                 İlana Başvur ↗
               </a>
             </div>
@@ -2365,15 +2472,22 @@
     }
 
     function renderSavedAndChecklist() {
-      const pubPool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
+      const pubPool = getAllJobs();
       const pubMap = Object.fromEntries(pubPool.map(j => [j.id, j]));
       const privMap = Object.fromEntries(PRIVATE_JOBS.map(p => [p.id, p]));
 
       const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
       const savedAllPublic = state.savedIds.map(id => pubMap[id]).filter(Boolean);
-      const savedInScope = savedAllPublic.filter(j => j.exam === scopeExam && j.eduLevel === scopeEdu);
-      const savedOtherPublic = savedAllPublic.filter(j => !(j.exam === scopeExam && j.eduLevel === scopeEdu));
       const savedPrivate = state.savedIds.map(id => privMap[id]).filter(Boolean);
+
+      const robotAllPublic = state.robotIds.map(id => pubMap[id]).filter(Boolean);
+      const savedInScope = robotAllPublic.filter(j => j.exam === scopeExam && j.eduLevel === scopeEdu);
+
+      const printHdr = document.getElementById('printPrefsHeader');
+      if (printHdr) {
+        const todayStr = new Date().toLocaleDateString('tr-TR');
+        printHdr.innerHTML = `<h2 class="text-lg font-extrabold">İşRehberim — ${escapeHtml(scopeExam)} · ${escapeHtml(scopeEdu)} Tercih Provası</h2><p class="text-xs text-slate-600">Tarih: ${escapeHtml(todayStr)} · Toplam ${savedInScope.length} / 30 Tercih</p>`;
+      }
 
       const prefCount = savedInScope.length;
       const prefPct = Math.min(100, Math.round((prefCount / 30) * 100));
@@ -2402,8 +2516,7 @@
           <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold">Güçlü: ${strong}</span>
           <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold">Dengeli: ${bal}</span>
           <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">Sürpriz: ${risk}</span>
-          ${nodata > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">Taban Yok: ${nodata}</span>
-          <button id="applyTestCutoffsBtn" type="button" class="focus-ring px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 border border-amber-300 font-bold hover:bg-amber-200 transition">Test Taban Puanı Uygula</button>` : ''}
+          ${nodata > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">Tabansız / Yeni: ${nodata}</span>` : ''}
         `;
       }
 
@@ -2486,49 +2599,75 @@
       }
 
       const savedContainer = document.getElementById('savedJobsList');
-      const availableInScope = pubPool
-        .filter(j => j.exam === scopeExam && j.eduLevel === scopeEdu && !state.savedIds.includes(j.id))
+      const allEligibleInScope = pubPool
+        .filter(j => j.exam === scopeExam && j.eduLevel === scopeEdu)
         .map(job => ({ job, elig: computeEligibility(job, robotProf) }))
+        .filter(x => x.elig.status === 'eligible' || x.elig.status === 'check');
+
+      const availableInScope = allEligibleInScope
+        .filter(x => !state.robotIds.includes(x.job.id))
         .sort((a, b) => {
-          const rank = (s) => (s === 'eligible' ? 0 : s === 'check' ? 1 : 2);
+          const rank = (s) => (s === 'eligible' ? 0 : 1);
           return rank(a.elig.status) - rank(b.elig.status);
         });
+
+      const remainingScorelessEligible = availableInScope.filter(x => x.job.lastCutoff === null || x.job.lastCutoff === undefined).length;
       const sugBox = document.getElementById('simSuggestionsBox');
       if (sugBox) {
         if (availableInScope.length === 0) {
           sugBox.innerHTML = '';
         } else {
+          const sugLimit = state.simSuggestionsLimit || 10;
+          const visibleSug = availableInScope.slice(0, sugLimit);
+          const hasMoreSug = availableInScope.length > sugLimit;
+          const newOpeningBanner = (savedInScope.length >= 30 && remainingScorelessEligible > 0)
+            ? `<div class="rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-950 font-semibold">💡 Kılavuzda ilk kez açılan (taban verisi olmayan) <strong>${remainingScorelessEligible}</strong> uygun kadro daha var. İsterseniz aşağıdan inceleyip mevcut listenizden çıkaracağınız tercihlerin yerine ekleyebilirsiniz.</div>`
+            : '';
           sugBox.innerHTML = `
             <div class="hc-card bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2.5">
-              <p class="text-xs font-extrabold uppercase tracking-wide text-slate-700">${scopeExam} · ${scopeEdu} Kılavuzundaki Diğer Kadrolar (${availableInScope.length})</p>
-              ${availableInScope.slice(0, 10).map(({ job, elig }) => {
+              ${newOpeningBanner}
+              <p class="text-xs font-extrabold uppercase tracking-wide text-slate-700">${escapeHtml(scopeExam)} · ${escapeHtml(scopeEdu)} Kılavuzundaki Uygun Diğer Kadrolar (${availableInScope.length})</p>
+              ${visibleSug.map(({ job, elig }) => {
+                const jCodes = Array.isArray(job.qualCodes) && job.qualCodes.length > 0 ? job.qualCodes.map(escapeHtml).join(', ') : 'İlan Şartlı';
+                const cTxt = (typeof job.lastCutoff === 'number' && !Number.isNaN(job.lastCutoff))
+                  ? `· Önceki Taban: ${job.lastCutoff.toFixed(2)}`
+                  : (job.isNewOpening ? '· 🆕 İlk Kez Açılan Kadro' : '');
                 return `
                   <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div class="space-y-0.5">
-                      <p class="text-xs sm:text-sm font-bold">${job.title} — <span class="font-medium text-slate-600">${job.institution} (${job.city})</span></p>
-                      <p class="text-[11px] text-slate-500">Nitelik: ${job.qualCodes.join(', ')} · Durum: <strong>${elig.label}</strong> ${job.lastCutoff ? '· Önceki Taban: ' + job.lastCutoff.toFixed(2) : ''}</p>
+                      <p class="text-xs sm:text-sm font-bold">${escapeHtml(job.title)} — <span class="font-medium text-slate-600">${escapeHtml(job.institution)} (${escapeHtml(job.city)})</span></p>
+                      <p class="text-[11px] text-slate-500">Nitelik: ${jCodes} · Durum: <strong>${escapeHtml(elig.label)}</strong> ${cTxt}</p>
                     </div>
-                    <button type="button" data-save-id="${job.id}" class="save-job-btn focus-ring shrink-0 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">
+                    <button type="button" data-robot-id="${escapeHtml(job.id)}" class="robot-toggle-btn focus-ring shrink-0 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">
                       + Tercihe Ekle
                     </button>
                   </div>
                 `;
               }).join('')}
+              ${hasMoreSug ? `<div class="pt-1 text-center"><button type="button" id="simSuggestionsMoreBtn" class="focus-ring px-4 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">Daha Fazla Göster (${visibleSug.length} / ${availableInScope.length})</button></div>` : ''}
             </div>
           `;
         }
       }
 
       if (savedInScope.length === 0) {
-        savedContainer.innerHTML = `<div class="hc-card bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-600"><strong>${scopeExam} · ${scopeEdu}</strong> merkezi atama grubunda henüz eklenmiş tercihiniz yok. Yukarıdaki <strong>Tercih Robotunu Çalıştır (Otomatik Kur)</strong> butonunu veya aşağıdaki kılavuz listesini kullanabilirsiniz.</div>`;
+        savedContainer.innerHTML = `<div class="hc-card bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-600"><strong>${escapeHtml(scopeExam)} · ${escapeHtml(scopeEdu)}</strong> merkezi atama grubunda henüz eklenmiş tercihiniz yok. Yukarıdaki <strong>Tercih Robotunu Çalıştır (Otomatik Kur)</strong> butonunu veya aşağıdaki kılavuz listesini kullanabilirsiniz.</div>`;
       } else {
-        const pubHtml = `<div class="hc-card bg-white rounded-2xl border border-slate-200 divide-y divide-slate-200 overflow-hidden shadow-sm">` +
+        const under30Notice = (savedInScope.length < 30 && allEligibleInScope.length <= 30)
+          ? `<div class="rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 text-xs text-indigo-950 font-medium mb-2.5">ℹ️ Seçili sınav, düzey ve nitelik kodlarınızla kılavuzda toplam <strong>${allEligibleInScope.length}</strong> uygun kadro bulunduğu için tamamı listelendi.</div>`
+          : '';
+        const pubHtml = under30Notice + `<div class="hc-card bg-white rounded-2xl border border-slate-200 divide-y divide-slate-200 overflow-hidden shadow-sm">` +
           savedInScope.map((job, idx) => {
             const elig = computeEligibility(job, robotProf);
-            const riskBadge = getRiskBadge(job, robotProf);
+            const riskBadge = (job.lastCutoff === null || job.lastCutoff === undefined) && !job.isScoreExempt && job.eduLevel !== 'Kura'
+              ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[11px] font-bold">🆕 Yeni Açılan Kadro · Taban Verisi Yok</span>'
+              : getRiskBadge(job, robotProf);
             const isFirst = idx === 0;
             const isLast = idx === savedInScope.length - 1;
-            const cutoffTxt = (job.lastCutoff !== null && job.lastCutoff !== undefined) ? job.lastCutoff.toFixed(2) : 'Yok';
+            const cutoffTxt = (typeof job.lastCutoff === 'number' && !Number.isNaN(job.lastCutoff))
+              ? job.lastCutoff.toFixed(2)
+              : ((job.isScoreExempt || job.eduLevel === 'Kura') ? 'Sınavsız / Kura' : 'İlk Kez Açılan Kadro');
+            const jCodes = Array.isArray(job.qualCodes) && job.qualCodes.length > 0 ? job.qualCodes.map(escapeHtml).join(', ') : 'İlan Şartlı';
             return `
               <div class="px-3 py-2.5 hover:bg-slate-50/80 transition">
                 <div class="flex items-center justify-between gap-2">
@@ -2536,18 +2675,18 @@
                     <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-xs sm:text-sm font-bold text-slate-900 truncate max-w-[240px] sm:max-w-none">${job.title}</span>
-                        <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">${job.city}</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-900 truncate max-w-[240px] sm:max-w-none">${escapeHtml(job.title)}</span>
+                        <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">${escapeHtml(job.city)}</span>
                         ${riskBadge}
                       </div>
-                      <p class="hc-muted text-[11px] text-slate-600 truncate mt-0.5">${job.institution} · Taban: <strong>${cutoffTxt}</strong> · Kod: ${job.qualCodes.join(', ')}</p>
-                      ${elig.status === 'check' ? `<p class="text-[11px] text-amber-800 font-semibold mt-0.5">⚠️ ${elig.reason}</p>` : ''}
+                      <p class="hc-muted text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(job.institution)} · Taban: <strong>${cutoffTxt}</strong> · Kod: ${jCodes}</p>
+                      ${elig.status === 'check' ? `<p class="text-[11px] text-amber-800 font-semibold mt-0.5">⚠️ ${escapeHtml(elig.reason)}</p>` : ''}
                     </div>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" data-move-id="${job.id}" data-move-dir="up" ${isFirst ? 'disabled' : ''} title="Yukarı taşı" aria-label="${idx + 1}. sıradaki ${job.title} ilanını yukarı taşı" class="move-pref-btn focus-ring w-7 h-7 rounded-lg border border-slate-300 text-xs font-bold flex items-center justify-center ${isFirst ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-100'}">↑</button>
-                    <button type="button" data-move-id="${job.id}" data-move-dir="down" ${isLast ? 'disabled' : ''} title="Aşağı taşı" aria-label="${idx + 1}. sıradaki ${job.title} ilanını aşağı taşı" class="move-pref-btn focus-ring w-7 h-7 rounded-lg border border-slate-300 text-xs font-bold flex items-center justify-center ${isLast ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-100'}">↓</button>
-                    <button type="button" data-save-id="${job.id}" title="Listeden çıkar" aria-label="${job.title} ilanını çıkar" class="save-job-btn focus-ring w-7 h-7 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold flex items-center justify-center hover:bg-rose-100">×</button>
+                    <button type="button" data-move-id="${escapeHtml(job.id)}" data-move-dir="up" ${isFirst ? 'disabled' : ''} title="Yukarı taşı" aria-label="${idx + 1}. sıradaki ${escapeHtml(job.title)} ilanını yukarı taşı" class="move-pref-btn focus-ring w-7 h-7 rounded-lg border border-slate-300 text-xs font-bold flex items-center justify-center ${isFirst ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-100'}">↑</button>
+                    <button type="button" data-move-id="${escapeHtml(job.id)}" data-move-dir="down" ${isLast ? 'disabled' : ''} title="Aşağı taşı" aria-label="${idx + 1}. sıradaki ${escapeHtml(job.title)} ilanını aşağı taşı" class="move-pref-btn focus-ring w-7 h-7 rounded-lg border border-slate-300 text-xs font-bold flex items-center justify-center ${isLast ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-100'}">↓</button>
+                    <button type="button" data-robot-id="${escapeHtml(job.id)}" title="Listeden çıkar" aria-label="${escapeHtml(job.title)} ilanını çıkar" class="robot-toggle-btn focus-ring w-7 h-7 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold flex items-center justify-center hover:bg-rose-100">×</button>
                   </div>
                 </div>
               </div>
@@ -2641,6 +2780,15 @@
         state.jobsLimit = 25;
         state.cutoffFilters.exam = state.mode === 'ekpss' ? 'EKPSS' : state.mode === 'kpss' ? 'KPSS' : 'ALL';
         document.getElementById('cutoffExamSelect').value = state.cutoffFilters.exam;
+        const [, curEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
+        if (state.mode === 'ekpss') {
+          state.prefScope = `EKPSS|${curEdu || 'Ön Lisans'}`;
+        } else if (state.mode === 'kpss') {
+          const safeEdu = curEdu === 'Kura' ? 'Ortaöğretim' : (curEdu || 'Ön Lisans');
+          state.prefScope = `KPSS|${safeEdu}`;
+        }
+        const psEl = document.getElementById('prefScopeSelect');
+        if (psEl) psEl.value = state.prefScope;
         saveState();
         renderAll();
       });
@@ -2648,28 +2796,34 @@
 
     document.querySelectorAll('.tab-btn, .mob-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.activeTab = btn.dataset.tab;
-        renderAll();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        switchTab(btn.dataset.tab);
       });
+    });
+
+    window.addEventListener('hashchange', () => {
+      const validTabs = ['jobs', 'private', 'cutoffs', 'simulator', 'profile', 'saved'];
+      const h = (window.location.hash || '').replace('#', '').trim();
+      if (validTabs.includes(h) && h !== state.activeTab) {
+        switchTab(h);
+      }
     });
 
     document.getElementById('toggleContrastBtn').addEventListener('click', () => {
       state.highContrast = !state.highContrast;
+      state.a11yPreset = 'custom';
       saveState();
       renderAll();
     });
 
     document.getElementById('toggleFontSizeBtn').addEventListener('click', () => {
       state.largeText = !state.largeText;
+      state.a11yPreset = 'custom';
       saveState();
       renderAll();
     });
 
     document.getElementById('jumpToSimulatorBtn').addEventListener('click', () => {
-      state.activeTab = 'simulator';
-      renderAll();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      switchTab('simulator');
     });
 
     document.getElementById('openImportModalBtn').addEventListener('click', () => {
@@ -2689,25 +2843,7 @@
 
     
 
-    function applyTestCutoffsToPool(items) {
-      return items.map((j, idx) => {
-        if (j.isScoreExempt || (j.lastCutoff !== null && j.lastCutoff !== undefined)) return j;
-        const seed = (String(j.id || idx).split('').reduce((a, c) => a + c.charCodeAt(0), 0) + idx * 7) % 210;
-        const base = j.city && ['Ankara', 'İstanbul', 'İzmir'].includes(j.city) ? 74.5 : 66.0;
-        const est = Math.min(91.5, Math.round((base + (seed / 10)) * 100) / 100);
-        return { ...j, lastCutoff: est, isEstimatedCutoff: true };
-      });
-    }
 
-    document.addEventListener('click', (e) => {
-      if (e.target.closest('#applyTestCutoffsBtn')) {
-        if (Array.isArray(state.customJobs)) {
-          state.customJobs = applyTestCutoffsToPool(state.customJobs);
-          renderAll();
-          showToast('Test için örnek taban puanları uygulandı (gerçek ÖSYM verisi değildir).');
-        }
-      }
-    });
 
     document.getElementById('jsonFileInput').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -2720,8 +2856,7 @@
             showToast('Geçerli bir kadro listesi (JSON dizisi) bulunamadı.');
             return;
           }
-          const addTestCutoffs = false;
-          if (addTestCutoffs) parsed = applyTestCutoffsToPool(parsed);
+
           const replace = true;
           state.customJobs = replace ? parsed : [...parsed, ...SAMPLE_JOBS];
           state.jobsLimit = 25;
@@ -2782,6 +2917,8 @@
       try { localStorage.removeItem('ekpss_kpss_app_v1'); } catch (e) {}
       state.profile = { ...REFERENCE_PROFILE };
       state.savedIds = [];
+      state.robotIds = [];
+      state.robotStrategy = 'balanced';
       state.checkedChecklistIds = [];
       state.highContrast = false;
       state.largeText = false;
@@ -2790,10 +2927,17 @@
       state.a11yPreset = 'standard';
       state.prefScope = 'EKPSS|Ön Lisans';
       state.robotDraft = null;
+      state.cutoffFilters = { exam: 'ALL', edu: 'ALL', role: 'ALL', limit: 60 };
       state.notifRead = false;
       state.notifPrefs = { newGuide: true, deadline: true, updates: true };
       const psEl = document.getElementById('prefScopeSelect');
       if (psEl) psEl.value = state.prefScope;
+      const rsEl = document.getElementById('robotStrategySelect');
+      if (rsEl) rsEl.value = state.robotStrategy;
+      ['cutoffExamSelect', 'cutoffEduSelect', 'cutoffRoleSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = 'ALL';
+      });
       populateProfileForm();
       document.getElementById('legalModal').classList.add('hidden');
       renderAll();
@@ -2833,6 +2977,15 @@
         showToast(msg);
         announceSR(msg);
       });
+    });
+
+    ['qualCodeModal', 'legalModal', 'a11yModal', 'importModal', 'notifModal'].forEach(id => {
+      const m = document.getElementById(id);
+      if (m) {
+        m.addEventListener('click', (e) => {
+          if (e.target === m) m.classList.add('hidden');
+        });
+      }
     });
 
     document.addEventListener('keydown', (e) => {
@@ -2976,14 +3129,19 @@
       el.addEventListener(evt, () => {
         state.privateFilters.search = document.getElementById('privSearchInput').value;
         state.privateFilters.city = document.getElementById('privCitySelect').value;
+        state.privateFilters.limit = 25;
         renderPrivateJobs();
       });
     });
 
     document.querySelectorAll('.priv-cat-pill').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.privateFilters.type = btn.dataset.privCat || 'ALL_TR';
+        const nextCat = btn.dataset.privCat || 'ALL_TR';
+        state.privateFilters.type = nextCat;
         state.privateFilters.limit = 25;
+        if ((nextCat === 'Uzaktan (Global)' || nextCat === 'REMOTE_TR') && state.privateFilters.city !== 'ALL') {
+          state.privateFilters.city = 'ALL';
+        }
         renderPrivateJobs();
       });
     });
@@ -3000,20 +3158,20 @@
       if (!moveBtn || moveBtn.disabled) return;
       const id = moveBtn.dataset.moveId;
       const dir = moveBtn.dataset.moveDir;
-      const pubPool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
+      const pubPool = getAllJobs();
       const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
       const pubMap = Object.fromEntries(pubPool.map(j => [j.id, j]));
-      const scopeIds = state.savedIds.filter(sid => pubMap[sid] && pubMap[sid].exam === scopeExam && pubMap[sid].eduLevel === scopeEdu);
+      const scopeIds = state.robotIds.filter(sid => pubMap[sid] && pubMap[sid].exam === scopeExam && pubMap[sid].eduLevel === scopeEdu);
       const idx = scopeIds.indexOf(id);
       if (idx === -1) return;
       const targetIdx = dir === 'up' ? idx - 1 : idx + 1;
       if (targetIdx < 0 || targetIdx >= scopeIds.length) return;
       const swapId = scopeIds[targetIdx];
-      const posA = state.savedIds.indexOf(id);
-      const posB = state.savedIds.indexOf(swapId);
-      [state.savedIds[posA], state.savedIds[posB]] = [state.savedIds[posB], state.savedIds[posA]];
+      const posA = state.robotIds.indexOf(id);
+      const posB = state.robotIds.indexOf(swapId);
+      [state.robotIds[posA], state.robotIds[posB]] = [state.robotIds[posB], state.robotIds[posA]];
       saveState();
-      renderAll();
+      renderSavedAndChecklist();
       const msg = `İlan ${targetIdx + 1}. tercih sırasına taşındı.`;
       announceSR(msg);
     });
@@ -3023,7 +3181,7 @@
       const scoreEl = document.getElementById('simScoreInput');
       const qualEl = document.getElementById('simQualInput');
       const cityEl = document.getElementById('simCitiesInput');
-      const scoreVal = scoreEl && scoreEl.value !== '' ? parseFloat(scoreEl.value) : (scopeExam === 'KPSS' ? state.profile.kpssScore : state.profile.ekpssScore);
+      const scoreVal = scoreEl && scoreEl.value !== '' ? parseScore(scoreEl.value) : (scopeExam === 'KPSS' ? state.profile.kpssScore : state.profile.ekpssScore);
       let qualVal = qualEl ? qualEl.value.trim() : (state.profile.qualCodes || '');
       if (!qualVal && !state.robotDraft) {
         const baseMap = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
@@ -3051,8 +3209,14 @@
       if (el) el.addEventListener('change', () => { getRobotDraftProfile(); renderSavedAndChecklist(); });
     });
 
+    document.getElementById('robotStrategySelect').addEventListener('change', (e) => {
+      state.robotStrategy = e.target.value || 'balanced';
+      saveState();
+    });
+
     document.getElementById('prefScopeSelect').addEventListener('change', (e) => {
       state.prefScope = e.target.value || 'EKPSS|Ön Lisans';
+      state.simSuggestionsLimit = 10;
       const [, scopeEdu] = state.prefScope.split('|');
       if (scopeEdu && state.robotDraft && typeof state.robotDraft.qualCodes === 'string') {
         const eduLevels = ['Kura', 'Ortaöğretim', 'Ön Lisans', 'Lisans'];
@@ -3116,15 +3280,21 @@
     document.getElementById('runRobotBtn').addEventListener('click', () => {
       const robotProfile = getRobotDraftProfile();
       const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
-      const strategy = document.getElementById('robotStrategySelect').value;
-      const pubPool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
+      const strategy = document.getElementById('robotStrategySelect').value || 'balanced';
+      state.robotStrategy = strategy;
+      const pubPool = getAllJobs();
       const trLow = (s) => String(s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().trim();
-      const prefCities = robotProfile.cities.split(',').map(c => trLow(c)).filter(c => c && c !== 'tümü' && c !== 'türkiye');
+      const prefCities = String(robotProfile.cities || '').split(',').map(c => trLow(c)).filter(c => c && c !== 'tümü' && c !== 'türkiye' && c !== 'tüm türkiye');
       const userScore = Number(scopeExam === 'KPSS' ? robotProfile.kpssScore : robotProfile.ekpssScore) || 0;
 
-      const GENERAL_CODES = new Set(['999', '1000', '1001', '2001', '3001', '4001', '1101', '1103', '6225', '6514', '7257', '7300']);
-      const userCodes = (robotProfile.qualCodes || '').split(',').map(c => c.trim()).filter(Boolean);
-      const branchCodes = userCodes.filter(c => !GENERAL_CODES.has(c));
+      if (strategy === 'city_first' && prefCities.length === 0) {
+        showToast('Önce Tercih Ettiğim İller stratejisi için yukarıya şehir adı yazın (örn: Ankara, İzmir).');
+        return;
+      }
+
+      const GENERAL_CODES = new Set(['999', '1000', '1001', '2001', '3001', '4001', '1101', '1103']);
+      const userCodes = splitQualCodes(robotProfile.qualCodes);
+      const branchCodes = userCodes.filter(c => !GENERAL_CODES.has(c) && !/^[67]\d*$/.test(c));
       const hasBranchMatch = (job) => branchCodes.length > 0 && Array.isArray(job.qualCodes) && branchCodes.some(c => job.qualCodes.includes(c));
       const isPrefCity = (job) => {
         if (prefCities.length === 0) return false;
@@ -3147,7 +3317,14 @@
       }
 
       let chosen = [];
-      if (strategy === 'safe') {
+      if (scopeEdu === 'Kura' || scopeExam === 'SINAVSIZ') {
+        chosen = [...candidates].sort((a, b) => {
+          const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
+          if (pa !== pb) return pb - pa;
+          const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
+          return bb - ba;
+        }).slice(0, 30);
+      } else if (strategy === 'safe') {
         const tierOf = (j) => {
           const d = getDiff(j);
           if (d === null) return 3;
@@ -3161,17 +3338,19 @@
           if (ta !== tb) return ta - tb;
           const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
           if (ba !== bb) return bb - ba;
+          const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
+          if (pa !== pb) return pb - pa;
           const da = getDiff(a), db = getDiff(b);
           if (ta <= 1 && da !== null && db !== null) return (b.lastCutoff ?? 0) - (a.lastCutoff ?? 0);
-          if (da !== null && db !== null) return db - da; // En yakın puan önce
+          if (da !== null && db !== null) return db - da;
           return (b.lastCutoff ?? 0) - (a.lastCutoff ?? 0);
         }).slice(0, 30);
       } else if (strategy === 'city_first') {
         const reachRank = (j) => {
           const d = getDiff(j);
           if (d === null) return 2;
-          if (d >= -2) return 0; // Güçlü veya Dengeli
-          return 1;              // Sürpriz (puanına en yakından uzağa)
+          if (d >= -2) return 0;
+          return 1;
         };
         chosen = [...candidates].sort((a, b) => {
           const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
@@ -3186,27 +3365,37 @@
           return 0;
         }).slice(0, 30);
       } else {
-        // balanced: Gerçek Dengeli Dağılım (8 Sürpriz/Hedef + 14 Dengeli + 8 Güçlü)
+        // balanced: Gerçek Dengeli Dağılım (8 Sürpriz/Hedef + 14 Dengeli + 8 Güçlü) + öncelikli şehir desteği
         const surpris = candidates.filter(j => { const d = getDiff(j); return d !== null && d < -2; })
           .sort((a, b) => {
             const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
             if (ba !== bb) return bb - ba;
-            return getDiff(b) - getDiff(a); // -2.04 önce, -14.56 sonra
+            const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
+            if (pa !== pb) return pb - pa;
+            return getDiff(b) - getDiff(a);
           });
         const dengeli = candidates.filter(j => { const d = getDiff(j); return d !== null && d >= -2 && d < 2; })
           .sort((a, b) => {
             const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
             if (ba !== bb) return bb - ba;
+            const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
+            if (pa !== pb) return pb - pa;
             return Math.abs(getDiff(a)) - Math.abs(getDiff(b));
           });
         const guclu = candidates.filter(j => { const d = getDiff(j); return d !== null && d >= 2; })
           .sort((a, b) => {
             const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
             if (ba !== bb) return bb - ba;
+            const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
+            if (pa !== pb) return pb - pa;
             return (b.lastCutoff ?? 0) - (a.lastCutoff ?? 0);
           });
         const tabansiz = candidates.filter(j => getDiff(j) === null)
-          .sort((a, b) => (hasBranchMatch(b) ? 1 : 0) - (hasBranchMatch(a) ? 1 : 0));
+          .sort((a, b) => {
+            const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
+            if (pa !== pb) return pb - pa;
+            return (hasBranchMatch(b) ? 1 : 0) - (hasBranchMatch(a) ? 1 : 0);
+          });
 
         const picked = new Set();
         const addFrom = (arr, maxCount) => {
@@ -3217,23 +3406,19 @@
           }
         };
 
-        // 1. Önce kullanıcının özel bölüm koduyla eşleşen Dengeli/Güçlü/Yakın Sürpriz kadroları garantile
         addFrom(dengeli.filter(hasBranchMatch), 14);
         addFrom(guclu.filter(hasBranchMatch), 8);
         addFrom(surpris.filter(hasBranchMatch), 8);
 
-        // 2. Dengeli dağılım kotalarını doldur
         addFrom(dengeli, 14);
         addFrom(guclu, 8);
         addFrom(surpris, 8);
 
-        // 3. Hâlâ 30'a tamamlanmadıysa kalan en yakın adaylarla doldur
         addFrom(dengeli, 30);
         addFrom(guclu, 30);
         addFrom(surpris, 30);
         addFrom(tabansiz, 30);
 
-        // ÖSYM tercih sırası: Branş kadroları üstte, her grupta yüksek taban üstte (Sürpriz) -> düşük taban altta (Garanti)
         chosen.sort((a, b) => {
           const ba = hasBranchMatch(a) ? 1 : 0;
           const bb = hasBranchMatch(b) ? 1 : 0;
@@ -3247,10 +3432,10 @@
 
       const chosenIds = chosen.map(j => j.id);
       const pubMap = Object.fromEntries(pubPool.map(j => [j.id, j]));
-      const otherIds = state.savedIds.filter(sid => !(pubMap[sid] && pubMap[sid].exam === scopeExam && pubMap[sid].eduLevel === scopeEdu));
-      state.savedIds = [...chosenIds, ...otherIds];
+      const otherIds = state.robotIds.filter(sid => !(pubMap[sid] && pubMap[sid].exam === scopeExam && pubMap[sid].eduLevel === scopeEdu));
+      state.robotIds = [...chosenIds, ...otherIds];
       saveState();
-      renderAll();
+      renderSavedAndChecklist();
       const msg = `Tercih Robotu ${chosenIds.length} kadroyu seçili stratejiye göre 1–${chosenIds.length} arasında sıraladı.`;
       showToast(msg);
       announceSR(msg);
@@ -3265,15 +3450,19 @@
     });
 
     document.getElementById('copyPrefsBtn').addEventListener('click', () => {
-      const pubPool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
+      const pubPool = getAllJobs();
       const pubMap = Object.fromEntries(pubPool.map(j => [j.id, j]));
       const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
-      const savedInScope = state.savedIds.map(id => pubMap[id]).filter(j => j && j.exam === scopeExam && j.eduLevel === scopeEdu);
+      const savedInScope = state.robotIds.map(id => pubMap[id]).filter(j => j && j.exam === scopeExam && j.eduLevel === scopeEdu);
       if (savedInScope.length === 0) {
         showToast(`${scopeExam} (${scopeEdu}) grubunda kopyalanacak tercih yok.`);
         return;
       }
-      const text = `[${scopeExam} - ${scopeEdu} Tercih Listesi]\n` + savedInScope.map((j, i) => `${i + 1}. Tercih [${j.id}]: ${j.institution} — ${j.title} (${j.city}) | Kodlar: ${j.qualCodes.join(', ')}`).join('\n');
+      const text = `[${scopeExam} - ${scopeEdu} Tercih Listesi]\n` + savedInScope.map((j, i) => {
+        const cTxt = (typeof j.lastCutoff === 'number' && !Number.isNaN(j.lastCutoff)) ? j.lastCutoff.toFixed(2) : 'Tabansız / Kura';
+        const qTxt = Array.isArray(j.qualCodes) && j.qualCodes.length > 0 ? j.qualCodes.join(', ') : 'İlan Şartlı';
+        return `${i + 1}. Tercih [${j.id}]: ${j.institution} — ${j.title} (${j.city}) | Taban: ${cTxt} | Kodlar: ${qTxt}`;
+      }).join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast('Tercih listeniz panoya kopyalandı.')).catch(() => fallbackCopy(text));
       } else {
@@ -3298,33 +3487,90 @@
 
     // prefScopeSelect listener tek yerde birleştirildi
 
-    document.getElementById('clearSavedBtn').addEventListener('click', () => {
+    function attachTwoStepClear(btnId, defaultLabel, onConfirm) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      let armed = false;
+      let timer = null;
+      btn.addEventListener('click', () => {
+        if (!armed) {
+          armed = true;
+          btn.textContent = 'Emin misiniz? Tekrar Dokunun';
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            armed = false;
+            btn.textContent = defaultLabel;
+          }, 4000);
+          return;
+        }
+        clearTimeout(timer);
+        armed = false;
+        btn.textContent = defaultLabel;
+        onConfirm();
+      });
+    }
+
+    attachTwoStepClear('clearSavedBtn', 'Listeyi Temizle', () => {
       state.savedIds = [];
       saveState();
       renderAll();
-      showToast('Kaydedilen ilanlar listesi temizlendi.');
+      showToast('Favori ilanlar listesi temizlendi.');
+    });
+
+    attachTwoStepClear('clearRobotBtn', 'Robot Listesini Temizle', () => {
+      const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
+      const pubPool = getAllJobs();
+      const pubMap = Object.fromEntries(pubPool.map(j => [j.id, j]));
+      state.robotIds = state.robotIds.filter(sid => !(pubMap[sid] && pubMap[sid].exam === scopeExam && pubMap[sid].eduLevel === scopeEdu));
+      saveState();
+      renderSavedAndChecklist();
+      showToast(`${scopeExam} (${scopeEdu}) robot tercih listesi temizlendi.`);
     });
 
     document.addEventListener('click', (e) => {
+      const robBtn = e.target.closest('.robot-toggle-btn');
+      if (robBtn) {
+        const id = robBtn.dataset.robotId;
+        if (state.robotIds.includes(id)) {
+          state.robotIds = state.robotIds.filter(x => x !== id);
+          showToast('Kadro robot tercih sırasından çıkarıldı.');
+        } else {
+          const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
+          const pubMap = Object.fromEntries(getAllJobs().map(j => [j.id, j]));
+          const scopeCount = state.robotIds.filter(sid => pubMap[sid] && pubMap[sid].exam === scopeExam && pubMap[sid].eduLevel === scopeEdu).length;
+          if (scopeCount >= 30) {
+            showToast('ÖSYM kuralı gereği en fazla 30 tercih ekleyebilirsiniz.');
+            return;
+          }
+          state.robotIds.push(id);
+          showToast('Kadro robot tercih sırasına eklendi.');
+        }
+        saveState();
+        renderSavedAndChecklist();
+        return;
+      }
+
+      if (e.target.closest('#simSuggestionsMoreBtn')) {
+        state.simSuggestionsLimit = (state.simSuggestionsLimit || 10) + 20;
+        renderSavedAndChecklist();
+        return;
+      }
+
       const saveBtn = e.target.closest('.save-job-btn');
       if (saveBtn) {
         const id = saveBtn.dataset.saveId;
         if (state.savedIds.includes(id)) {
           state.savedIds = state.savedIds.filter(x => x !== id);
-          showToast('İlan tercih listenizden çıkarıldı.');
+          showToast('İlan favorilerinizden çıkarıldı.');
         } else {
-          const isPriv = PRIVATE_JOBS.some(p => p.id === id);
-          const pubPool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
-          const currentPubCount = state.savedIds.filter(sid => pubPool.some(j => j.id === sid)).length;
-          if (!isPriv && currentPubCount >= 30) {
-            showToast('ÖSYM kuralı gereği en fazla 30 kamu tercihi ekleyebilirsiniz.');
-            return;
-          }
           state.savedIds.push(id);
-          showToast('İlan tercih listenize kaydedildi.');
+          showToast('İlan favorilerinize kaydedildi.');
         }
         saveState();
-        renderAll();
+        renderTabs();
+        if (state.activeTab === 'jobs') renderJobsSection();
+        else if (state.activeTab === 'private') renderPrivateJobs();
+        else if (state.activeTab === 'saved') renderSavedAndChecklist();
       }
     });
 
@@ -3448,7 +3694,9 @@
         return;
       }
 
-      listEl.innerHTML = matches.map(item => {
+      const showAll = Boolean(window._qualFinderShowAll) || Boolean(q);
+      const visibleMatches = showAll ? matches : matches.slice(0, 120);
+      listEl.innerHTML = visibleMatches.map(item => {
         const added = activeCodes.includes(item.code);
         const btnLabel = added ? 'Eklendi ✓' : '+ Ekle';
         const btnClass = added ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100';
@@ -3456,18 +3704,18 @@
           <div class="p-3 rounded-xl border border-slate-200 flex items-start justify-between gap-3 hover:border-indigo-300">
             <div class="space-y-0.5">
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono text-xs font-bold">${item.code}</span>
-                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">${item.level}</span>
-                <span class="text-xs font-bold text-slate-900">${item.title}</span>
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono text-xs font-bold">${escapeHtml(item.code)}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(item.level)}</span>
+                <span class="text-xs font-bold text-slate-900">${escapeHtml(item.title)}</span>
               </div>
-              <p class="text-xs text-slate-600">${item.desc}</p>
+              <p class="text-xs text-slate-600">${escapeHtml(item.desc)}</p>
             </div>
-            <button type="button" data-toggle-qual="${item.code}" class="toggle-qual-btn focus-ring shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${btnClass}">
+            <button type="button" data-toggle-qual="${escapeHtml(item.code)}" class="toggle-qual-btn focus-ring shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${btnClass}">
               ${btnLabel}
             </button>
           </div>
         `;
-      }).join('');
+      }).join('') + (!showAll && matches.length > 120 ? `<div class="pt-2 text-center"><button type="button" id="qualFinderShowAllBtn" class="focus-ring px-4 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">Tümünü Göster (${matches.length} kod)</button></div>` : '');
     }
 
     function openQualFinder(target) {
@@ -3505,6 +3753,9 @@
         openQualFinder('profile');
       } else if (e.target.closest('#closeQualFinderBtn') || e.target.id === 'qualFinderModal') {
         closeQualFinder();
+      } else if (e.target.closest('#qualFinderShowAllBtn')) {
+        window._qualFinderShowAll = true;
+        renderQualFinderList();
       } else if (e.target.closest('.speak-priv-btn')) {
         const pid = e.target.closest('.speak-priv-btn').dataset.speakPriv;
         const item = PRIVATE_JOBS.find(x => x.id === pid);
@@ -3512,26 +3763,7 @@
         if ('speechSynthesis' in window) {
           try {
             window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(`${item.company}, ${item.title}, ${item.city}. ${item.category} ilanı. ${item.note}`);
-            u.lang = 'tr-TR';
-            u.rate = 0.95;
-            window.speechSynthesis.speak(u);
-            showToast('İlan sesli okunuyor...');
-          } catch (err) {
-            showToast('Sesli okuma başlatılamadı.');
-          }
-        } else {
-          showToast('Tarayıcınız sesli okumayı desteklemiyor.');
-        }
-      } else if (e.target.closest('.speak-priv-btn')) {
-        const pid = e.target.closest('.speak-priv-btn').dataset.speakPriv;
-        const item = PRIVATE_JOBS.find(x => x.id === pid);
-        if (!item) return;
-        if ('speechSynthesis' in window) {
-          try {
-            window.speechSynthesis.cancel();
-            const text = `${item.company || 'Özel Sektör'}, ${item.title}, ${item.city}. Kategori: ${item.category}.`;
-            const u = new SpeechSynthesisUtterance(text);
+            const u = new SpeechSynthesisUtterance(`${item.company || 'Özel Sektör'}, ${item.title || ''}, ${item.city || ''}. ${item.category || ''} ilanı. ${item.note || ''}`);
             u.lang = 'tr-TR';
             u.rate = 0.95;
             window.speechSynthesis.speak(u);
@@ -3544,8 +3776,7 @@
         }
       } else if (e.target.closest('.speak-job-btn')) {
         const jid = e.target.closest('.speak-job-btn').dataset.speakJob;
-        const pubPool = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
-        const job = pubPool.find(x => x.id === jid);
+        const job = getAllJobs().find(x => x.id === jid);
         if (!job) return;
         const elig = computeEligibility(job, state.profile);
         if ('speechSynthesis' in window) {
@@ -3563,15 +3794,6 @@
         } else {
           showToast('Tarayıcınız sesli okumayı desteklemiyor.');
         }
-      } else if (e.target.closest('#toggleEduHintCodeBtn')) {
-        const code = e.target.closest('#toggleEduHintCodeBtn').dataset.hintCode;
-        const inp = document.getElementById('searchInput');
-        let codes = inp.value.split(',').map(c => c.trim()).filter(Boolean);
-        if (codes.includes(code)) codes = codes.filter(c => c !== code);
-        else codes.push(code);
-        inp.value = [...new Set(codes)].join(', ');
-        state.filters.search = inp.value;
-        renderJobsSection();
       }
     });
 
@@ -3611,21 +3833,26 @@
 
     document.getElementById('autoSuggestQualBtn').addEventListener('click', () => {
       const edu = document.getElementById('profEduLevel').value;
-      const dept = trLower(document.getElementById('profDepartment').value);
-      const hs = trLower(document.getElementById('profHighSchool').value);
+      const dept = trLower(document.getElementById('profDepartment').value).trim();
+      const hs = trLower(document.getElementById('profHighSchool').value).trim();
       const suggested = [];
       if (edu === 'Kura') suggested.push('1001');
       if (edu === 'Ortaöğretim') suggested.push('2001');
       if (edu === 'Ön Lisans') suggested.push('3001');
       if (edu === 'Lisans') suggested.push('4001');
-      if (dept.includes('inşaat')) suggested.push('3249');
-      if (hs.includes('inşaat') || hs.includes('harita') || hs.includes('mimari')) suggested.push('2061');
-      if (dept.includes('büro')) suggested.push('3173');
-      if (dept.includes('muhasebe')) suggested.push('3179');
-      if (dept.includes('elektrik')) suggested.push('3290');
-      const merged = [...new Set([...getCurrentInputCodes(), ...suggested])];
+      const terms = [dept, hs].filter(Boolean);
+      if (terms.length > 0) {
+        QUAL_CODE_CATALOG.forEach(item => {
+          if (item.level === edu || (edu === 'Ortaöğretim' && item.level === 'Ortaöğretim') || item.level === 'Belge') {
+            const hay = trLower(`${item.title} ${item.desc}`);
+            if (terms.some(t => hay.includes(t))) suggested.push(item.code);
+          }
+        });
+      }
+      const uniqueSug = [...new Set(suggested)].slice(0, 12);
+      const merged = [...new Set([...getCurrentInputCodes(), ...uniqueSug])];
       setInputCodes(merged);
-      showToast(`Öğrenim ve bölümünüze göre kodlar eklendi: ${suggested.join(', ')}`);
+      showToast(`Öğrenim ve bölümünüze göre kodlar eklendi: ${uniqueSug.join(', ')}`);
     });
 
     document.getElementById('closeQualModalBtn').addEventListener('click', () => {
@@ -3839,8 +4066,8 @@
 
     document.getElementById('obSaveAndStartBtn').addEventListener('click', () => {
       const edu = document.getElementById('obEduLevel').value;
-      const ekVal = parseFloat(document.getElementById('obEkpssScore').value);
-      const kpVal = parseFloat(document.getElementById('obKpssScore').value);
+      const ekVal = parseScore(document.getElementById('obEkpssScore').value);
+      const kpVal = parseScore(document.getElementById('obKpssScore').value);
       state.profile.eduLevel = edu;
       const baseCodeMap = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
       const ekpssMap = { 'Kura': 'Kura', 'Ortaöğretim': 'EKPSSP1', 'Ön Lisans': 'EKPSSP2', 'Lisans': 'EKPSSP3' };
@@ -3855,7 +4082,8 @@
         cur.unshift(baseCodeMap[edu]);
         state.profile.qualCodes = [...new Set(cur)].join(', ');
       }
-      const robotExam = (edu === 'Kura' || state.mode !== 'kpss') ? 'EKPSS' : 'KPSS';
+      const onlyKpssEntered = !(ekVal > 0) && (kpVal > 0);
+      const robotExam = edu === 'Kura' ? 'EKPSS' : ((state.mode === 'kpss' || onlyKpssEntered) ? 'KPSS' : 'EKPSS');
       state.prefScope = `${robotExam}|${edu}`;
       const psEl = document.getElementById('prefScopeSelect');
       if (psEl) psEl.value = state.prefScope;
@@ -3942,12 +4170,12 @@
 
       // İşveren Güvenli İlan Modalı & Doğrulama Yardımcıları
       const BLOCKED_DOMAINS = ['t.me', 'telegram.me', 'wa.me', 'bit.ly', 'tinyurl.com', 'cutt.ly', 'shorturl.at'];
-      const SCAM_KEYWORDS = ['kapora', 'kayıt ücreti', 'kayit ucreti', 'evrak ücreti', 'ön ödeme', 'on odeme', 'iban', 'komisyon ücreti'];
+      const SCAM_KEYWORDS = ['kapora', 'kayıt ücreti', 'kayit ucreti', 'evrak ücreti', 'ön ödeme', 'on odeme', 'iban', 'ıban', 'komisyon ücreti'];
 
       function isSafeEmployerListing(item) {
         if (!item || !item.url || !item.title || !item.company) return false;
         const urlStr = String(item.url).trim();
-        if (!urlStr.startsWith('https://')) return false;
+        if (!/^https:\/\//i.test(urlStr)) return false;
         try {
           const host = new URL(urlStr).hostname.toLowerCase();
           if (BLOCKED_DOMAINS.some(d => host === d || host.endsWith('.' + d))) return false;
@@ -4160,9 +4388,16 @@
           }
         });
 
-        fetch('./data/kamu_duyurulari.json', { cache: 'no-cache' })
-          .then((res) => (res.ok ? res.json() : null))
-          .then((pubData) => {
+        Promise.all([
+          fetch('./data/kamu_duyurulari.json', { cache: 'no-cache' }).then((res) => (res.ok ? res.json() : null)).catch(() => null),
+          fetch('./data/canli_kamu_ilanlari.json', { cache: 'no-cache' }).then((res) => (res.ok ? res.json() : [])).catch(() => [])
+        ])
+          .then(([pubData, livePublicArr]) => {
+            if (Array.isArray(livePublicArr) && livePublicArr.length > 0) {
+              state.livePublicJobs = livePublicArr.map(it => ({ ...it, isLivePublic: true }));
+              renderJobsSection();
+            }
+            const liveWorkerCount = Array.isArray(state.livePublicJobs) ? state.livePublicJobs.length : 0;
             const badge = document.getElementById('livePublicStatusBadge');
             const alertBox = document.getElementById('liveGuideAlert');
             const listEl = document.getElementById('livePublicAnnouncementsList');
@@ -4172,16 +4407,19 @@
               return;
             }
             const items = Array.isArray(pubData.announcements) ? pubData.announcements : [];
-            window._livePublicAnnouncements = items;
+            const workerSummary = liveWorkerCount > 0 ? [{ source: 'Resmî Gazete', title: `Bugün ${liveWorkerCount} adet canlı memur / işçi alım ilanı tarandı (KPSS Şartsız & Kamu)`, url: 'https://www.resmigazete.gov.tr/' }] : [];
+            window._livePublicAnnouncements = [...workerSummary, ...items];
             renderNotifications();
-            badge.textContent = items.length > 0 ? `${items.length} Güncel Duyuru` : 'Güncel Tarandı';
+            badge.textContent = (items.length + liveWorkerCount) > 0 ? `${items.length + liveWorkerCount} Güncel Kayıt` : 'Güncel Tarandı';
             if (pubData.has_active_guide && pubData.guide_title) {
               alertBox.className = 'rounded-xl bg-emerald-50 border border-emerald-300 p-3 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2';
               alertBox.innerHTML = `<span>📢 <strong>Yeni Kılavuz / Tercih Duyurusu:</strong> ${escapeHtml(pubData.guide_title)}</span>` +
                 (pubData.guide_url ? `<a href="${escapeHtml(pubData.guide_url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">Duyuruyu Aç ↗</a>` : '');
             } else {
               alertBox.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700';
-              alertBox.textContent = 'Şu an yeni bir ÖSYM merkezi tercih kılavuzu tespit edilmedi. Aşağıdaki güncel Resmî Gazete / ÖSYM duyurularını inceleyebilir, geçmiş taban puanlarla deneme yapmak için Robot ve Kıyasla sekmelerini kullanabilirsiniz.';
+              alertBox.textContent = liveWorkerCount > 0
+                ? `Şu an yeni bir ÖSYM merkezi tercih kılavuzu tespit edilmedi; ancak Resmî Gazete üzerinden ${liveWorkerCount} güncel kamu alım ilanı listeye eklendi.`
+                : 'Şu an yeni bir ÖSYM merkezi tercih kılavuzu tespit edilmedi. Aşağıdaki güncel Resmî Gazete / ÖSYM duyurularını inceleyebilir, geçmiş taban puanlarla deneme yapmak için Robot ve Kıyasla sekmelerini kullanabilirsiniz.';
             }
             if (items.length > 0) {
               listEl.innerHTML = items.slice(0, 12).map(a => `

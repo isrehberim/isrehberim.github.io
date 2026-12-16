@@ -1,22 +1,17 @@
-İŞREHBERİM (v1.0.5) - KURULUM VE GÜNCELLEME REHBERİ
-====================================================
+İŞREHBERİM (v1.0.18) - KURULUM VE GÜNCELLEME REHBERİ
+=====================================================
 
 1. BU PAKETTEKİ GÜNCEL DOSYALAR
-- index.html: Canlı özel sektör ilanlarını (data/ozel_ilanlar.json) ve onaylı işveren ilanlarını otomatik okur; "+ İşveren İlanı Ver (Ücretsiz)" modalı eklendi.
-- sw.js: Çevrimdışı önbellek sürümü v1.0.5'e güncellendi.
-- scripts/canli_veri_cek.py: ÖSYM, Kariyer Kapısı, Resmî Gazete, Engelsiz İŞKUR durum kontrolü + Jooble TR, Careerjet TR, Remotive ve Remote OK ilan toplayıcı (çift ilan engelleme ve güvenlik filtreli).
-- .github/workflows/guncelle.yml: Her sabah 08:00 (TSİ) otomatik çalışan GitHub Actions görevi.
+- index.html: Robot (robotIds) ve Favorilerim (savedIds) ayrıldı; KPSS/EKPSS uygunluk motoru, Yüksek Kontrast modu, Kıyasla çevrimdışı koruması, Resmî Gazete canlı işçi/sözleşmeli alım desteği ve 50+ hata/UX iyileştirmesi eklendi.
+- sw.js: Önbellek sürümü v1.0.18'e güncellendi (HTML ve /data/ için network-first).
+- scripts/canli_veri_cek.py: Jooble hız sınırı/kota koruması, 81 il dönüşümlü tarama, 7 günlük taze ilan koruma havuzu, Türkçe büyük/küçük harf düzeltmeleri (KILAVUZ, YERLEŞTİRME, ENGELLİ, HOME OFFICE, IBAN) ve Resmî Gazete sürekli işçi/sözleşmeli alım toplayıcısı (data/canli_kamu_ilanlari.json).
+- scripts/osym_kilavuz_donusturucu.py: Yeni kılavuz PDF'lerini dönüştürürken --onceki-taban ile yalnızca birebir eşleşen kadrolara geçmiş taban puanını aktarma desteği.
+- .github/workflows/guncelle.yml: Günde 3 kez (TSİ 08:00, 14:00, 20:00) otomatik çalışan GitHub Actions görevi.
 
-2. TELEFONDAN GITHUB'A GÜNCELLEME
-- index.html, sw.js ve scripts/canli_veri_cek.py dosyalarını GitHub deponuza yükleyin.
-- Android telefonda ".github" klasörü gizli görünebileceği için, .github/workflows/guncelle.yml dosyasını GitHub üzerinde "+ -> Create new file" deyip dosya adına ".github/workflows/guncelle.yml" yazarak içeriği yapıştırıp kaydedebilirsiniz.
+2. YÖNETİCİ KONTROL LİSTESİ (KISA HATIRLATMA)
+- Yeni ÖSYM Kılavuzu Çıktığında: Kılavuz PDF'ini dönüştürüp data/osym_kadrolar.json olarak GitHub'daki data/ klasörüne yükleyin.
+- İşveren İlanı Geldiğinde: Google Form e-posta bildirimi geldiğinde bağlantıyı kontrol edip Google E-Tablo'da "Durum" sütununa "Onaylandı" yazın (tarihi geçenler otomatik gizlenir).
+- Aylık Sağlık Kontrolü: GitHub'da "Actions" sekmesinde son çalışmaların yeşil tikli olduğunu kontrol edin.
 
 3. İSTEĞE BAĞLI API ANAHTARLARI (JOOBLE & CAREERJET)
-- Remotive, Remote OK ve Kamu kaynak kontrolleri hiçbir anahtar olmadan hemen çalışır.
-- Jooble Türkiye veya Careerjet Türkiye anahtarı aldığınızda GitHub deponuzda:
-  Ayarlar (Settings) -> Secrets and variables -> Actions -> New repository secret
-  ekranından JOOBLE_API_KEY ve CAREERJET_AFFID adıyla ekleyebilirsiniz.
-
-4. MAKSİMUM GÜVENLİ İŞVEREN İLAN SİSTEMİ
-- Uygulamadaki "+ İşveren İlanı Ver" butonu doğrudan yayın yapmaz; onay talebi e-posta olarak size gelir.
-- İsterseniz bir Google Form + Google E-Tablo oluşturup "Web'de Yayınla (CSV)" linkini index.html içindeki EMPLOYER_CONFIG.approvedSheetCsvUrl alanına yapıştırabilirsiniz. Yalnızca "Durum" sütununda "Onaylandı" yazan ve güvenlik filtresinden geçen ilanlar sitede görünür.
+- GitHub deponuzda Settings -> Secrets and variables -> Actions -> New repository secret ekranından JOOBLE_API_KEY ve CAREERJET_AFFID adıyla ekleyebilirsiniz.
