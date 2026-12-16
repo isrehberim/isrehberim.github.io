@@ -1,7 +1,13 @@
 {
-  "updated_at": "2026-12-15T18:57:49.074289+00:00",
+  "updated_at": "2026-12-16T05:30:09.505168+00:00",
   "has_active_guide": false,
   "guide_title": "",
   "guide_url": "",
-  "announcements": []
+  "announcements": [
+    {
+      "source": "Resmî Gazete",
+      "title": "–– Millî Savunma Üniversitesi Harp Okulları Yönetmeliğinde Değişiklik Yapılmasına Dair Yönetmelik",
+      "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261216-2.htm"
+    }
+  ]
 }
