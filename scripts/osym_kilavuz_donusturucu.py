@@ -2,10 +2,12 @@
 """
 ÖSYM EKPSS & KPSS Tercih Kılavuzu PDF -> Uygulama JSON Dönüştürücüsü
 Kullanım:
-  python3 osym_kilavuz_donusturucu.py <girdi_kilavuz.pdf> [cikti_kadrolar.json]
+  python3 osym_kilavuz_donusturucu.py <girdi_kilavuz.pdf> [cikti_kadrolar.json] [--onceki-taban data/osym_kadrolar.json]
 """
 
+import argparse
 import json
+import os
 import re
 import sys
 import pdfplumber
@@ -31,6 +33,14 @@ ABBREV_MAP = [
 ]
 
 
+def tr_lower(text: str) -> str:
+    return (text or "").replace("I", "ı").replace("İ", "i").lower().strip()
+
+
+def norm_key(text: str) -> str:
+    return re.sub(r"\s+", " ", tr_lower(text))
+
+
 def tr_title(text: str) -> str:
     if not text:
         return ""
@@ -45,7 +55,6 @@ def tr_title(text: str) -> str:
         elif w.startswith("(") and w.endswith(")"):
             out.append(w)
         else:
-            # Türkçe İ/I uyumlu basit baş harf büyütme
             first = w[0].upper() if w else ""
             rest = w[1:].replace("I", "ı").replace("İ", "i").lower() if len(w) > 1 else ""
             out.append(first + rest)
@@ -70,8 +79,38 @@ def detect_meta(first_page_text: str):
     return exam, edu, score_type
 
 
-def convert_pdf(pdf_path: str, out_json: str):
+def load_exact_cutoff_map(prev_json_path: str) -> dict:
+    if not prev_json_path or not os.path.exists(prev_json_path):
+        return {}
+    try:
+        with open(prev_json_path, "r", encoding="utf-8") as f:
+            prev_items = json.load(f)
+    except Exception:
+        return {}
+    cutoff_map = {}
+    for item in prev_items:
+        lc = item.get("lastCutoff")
+        if not isinstance(lc, (int, float)) or lc <= 0:
+            continue
+        key = (
+            norm_key(item.get("exam", "")),
+            norm_key(item.get("eduLevel", "")),
+            norm_key(item.get("institution", "")),
+            norm_key(item.get("title", "")),
+            norm_key(item.get("city", "")),
+        )
+        # Birebir eşleşmede en güncel/düşük tabanı sakla
+        if key not in cutoff_map or lc < cutoff_map[key]:
+            cutoff_map[key] = float(lc)
+    return cutoff_map
+
+
+def convert_pdf(pdf_path: str, out_json: str, prev_json_path: str = ""):
+    exact_cutoffs = load_exact_cutoff_map(prev_json_path)
+    matched_count = 0
+    new_opening_count = 0
     records = []
+
     with pdfplumber.open(pdf_path) as pdf:
         first_text = pdf.pages[0].extract_text() if pdf.pages else ""
         exam, edu, score_type = detect_meta(first_text)
@@ -102,12 +141,6 @@ def convert_pdf(pdf_path: str, out_json: str):
                                 if token not in qual_codes:
                                     qual_codes.append(token)
 
-                    title_parts = [role_title]
-                    if employment and employment.lower() not in role_title.lower():
-                        title_parts.append(employment)
-                    if svc_full:
-                        title_parts.append(svc_full)
-
                     full_title = f"{role_title}"
                     if svc_full:
                         full_title += f" ({svc_full})"
@@ -124,10 +157,25 @@ def convert_pdf(pdf_path: str, out_json: str):
                     if any(c.startswith("7") for c in qual_codes):
                         special_notes.append("7xxx özel şart kodlarını kılavuzdan kontrol ediniz")
 
+                    is_kura = exam == "EKPSS" and edu == "Kura"
+                    exact_key = (
+                        norm_key(exam),
+                        norm_key(edu),
+                        norm_key(institution),
+                        norm_key(full_title),
+                        norm_key(city),
+                    )
+                    last_cutoff = None if is_kura else exact_cutoffs.get(exact_key)
+                    if not is_kura:
+                        if last_cutoff is not None:
+                            matched_count += 1
+                        else:
+                            new_opening_count += 1
+
                     records.append({
                         "id": f"osym-{osym_code}",
                         "exam": exam,
-                        "isScoreExempt": exam == "EKPSS" and edu == "Kura",
+                        "isScoreExempt": is_kura,
                         "sourceLabel": f"ÖSYM {exam} Kılavuzu (PDF)",
                         "title": full_title,
                         "institution": institution,
@@ -139,8 +187,9 @@ def convert_pdf(pdf_path: str, out_json: str):
                         "specialConditions": special_notes,
                         "requiresDriverLicense": requires_driver,
                         "requiresComputerCert": requires_comp,
-                        "requiresManualDocCheck": any(c.startswith("7") for c in qual_codes),
-                        "lastCutoff": None,
+                        "requiresManualDocCheck": False,
+                        "lastCutoff": last_cutoff,
+                        "isNewOpening": (not is_kura and last_cutoff is None),
                         "deadlineDays": 10,
                         "isUpdated": False,
                         "isNew": True,
@@ -149,13 +198,16 @@ def convert_pdf(pdf_path: str, out_json: str):
 
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(records, f, ensure_ascii=False, indent=2)
-    print(f"Toplam {len(records)} ÖSYM kadrosu dönüştürüldü -> {out_json}")
+    print(
+        f"Toplam {len(records)} ÖSYM kadrosu dönüştürüldü -> {out_json} "
+        f"(Birebir önceki taban aktarılan: {matched_count}, Yeni açılan/tabansız: {new_opening_count})"
+    )
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("Kullanım: python3 osym_kilavuz_donusturucu.py <kilavuz.pdf> [cikti.json]")
-        sys.exit(1)
-    pdf_in = sys.argv[1]
-    json_out = sys.argv[2] if len(sys.argv) >= 3 else "osym_kadrolar.json"
-    convert_pdf(pdf_in, json_out)
+    parser = argparse.ArgumentParser(description="ÖSYM Tercih Kılavuzu PDF -> JSON Dönüştürücü")
+    parser.add_argument("pdf_in", help="Girdi ÖSYM PDF kılavuz dosyası")
+    parser.add_argument("json_out", nargs="?", default="osym_kadrolar.json", help="Çıktı JSON dosyası")
+    parser.add_argument("--onceki-taban", dest="prev_json", default="", help="Önceki dönem osym_kadrolar.json (birebir eşleşenlere gerçek taban aktarılır)")
+    args = parser.parse_args()
+    convert_pdf(args.pdf_in, args.json_out, args.prev_json)
