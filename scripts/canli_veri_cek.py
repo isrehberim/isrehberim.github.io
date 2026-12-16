@@ -95,15 +95,37 @@ def is_safe_item(item):
     return True
 
 
+TURKIYE_81_ILLER = [
+    "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya",
+    "Ardahan", "Artvin", "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik",
+    "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum",
+    "Denizli", "Diyarbakır", "Düzce", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir",
+    "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Iğdır", "Isparta", "İstanbul",
+    "İzmir", "Kahramanmaraş", "Karabük", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kırıkkale",
+    "Kırklareli", "Kırşehir", "Kilis", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa",
+    "Mardin", "Mersin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Osmaniye",
+    "Rize", "Sakarya", "Samsun", "Şanlıurfa", "Siirt", "Sinop", "Sivas", "Şırnak",
+    "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak"
+]
+
+def tr_lower(s):
+    return (s or "").replace("I", "ı").replace("İ", "i").lower()
+
 def normalize_city(raw_city):
     if not raw_city:
         return "Türkiye"
-    low = raw_city.lower()
-    for c in ("İstanbul", "Ankara", "İzmir", "Diyarbakır", "Bursa", "Antalya", "Adana", "Konya", "Gaziantep"):
-        if c.lower() in low:
-            return c
-    if "remote" in low or "uzaktan" in low or "anywhere" in low or "worldwide" in low:
+    low = tr_lower(raw_city)
+    if "remote" in low or "uzaktan" in low or "anywhere" in low or "worldwide" in low or "home office" in low:
         return "Uzaktan"
+    if "istanbul" in low or "İstanbul" in raw_city:
+        return "İstanbul"
+    if "izmir" in low:
+        return "İzmir"
+    if "icel" in low or "İçel" in raw_city:
+        return "Mersin"
+    for c in sorted(TURKIYE_81_ILLER, key=len, reverse=True):
+        if tr_lower(c) in low:
+            return c
     return raw_city.strip()[:40]
 
 
@@ -124,20 +146,28 @@ def fetch_jooble(api_key):
         if "403" in str(e):
             endpoint_base = "https://jooble.org/api"
             print("[Jooble] tr.jooble.org 403 verdi, jooble.org/api deneniyor...")
-    # Günlük 100 istek sınırını aşmadan (~14 istek ile) 200+ taze Türkiye ilanı çeker
+    # Günlük 100 istek sınırını aşmadan (~70 istek ile) 81 ilden taze Türkiye ilanları çeker
     queries = [
-        ("", "Türkiye", 6),                          # Tüm Türkiye genel en yeni ilanlar (6 sayfa)
-        ("engelli", "Türkiye", 4),                   # Engelli kadroları (4 sayfa)
-        ("uzaktan", "Türkiye", 2),                   # Türkçe uzaktan işler (2 sayfa)
-        ("satış OR mağaza OR kasiyer", "Türkiye", 1),
-        ("büro OR sekreter OR muhasebe", "Türkiye", 1),
-        ("şoför OR kurye OR depo", "Türkiye", 1),
-        ("güvenlik OR temizlik OR garson", "Türkiye", 1),
-        ("tekniker OR mühendis OR usta", "Türkiye", 1),
-        ("hemşire OR sağlık OR hasta", "Türkiye", 1),
-        ("", "İstanbul", 1),
-        ("", "Ankara", 1),
-        ("", "İzmir", 1),
+        ("", "Türkiye", 8),                          # Tüm Türkiye genel en yeni ilanlar (8 sayfa)
+        ("engelli", "Türkiye", 5),                   # Engelli kadroları (5 sayfa)
+        ("uzaktan", "Türkiye", 3),                   # Türkçe uzaktan işler (3 sayfa)
+        ("satış OR mağaza OR kasiyer", "Türkiye", 2),
+        ("büro OR sekreter OR muhasebe", "Türkiye", 2),
+        ("şoför OR kurye OR depo", "Türkiye", 2),
+        ("güvenlik OR temizlik OR garson", "Türkiye", 2),
+        ("tekniker OR mühendis OR usta", "Türkiye", 2),
+        ("hemşire OR sağlık OR hasta", "Türkiye", 2),
+        ("çağrı merkezi OR müşteri temsilcisi", "Türkiye", 1),
+        ("", "İstanbul", 2), ("", "Ankara", 2), ("", "İzmir", 2),
+        ("", "Bursa", 1), ("", "Antalya", 1), ("", "Adana", 1), ("", "Konya", 1),
+        ("", "Gaziantep", 1), ("", "Kocaeli", 1), ("", "Mersin", 1), ("", "Kayseri", 1),
+        ("", "Diyarbakır", 1), ("", "Şanlıurfa", 1), ("", "Samsun", 1), ("", "Trabzon", 1),
+        ("", "Eskişehir", 1), ("", "Denizli", 1), ("", "Sakarya", 1), ("", "Tekirdağ", 1),
+        ("", "Manisa", 1), ("", "Hatay", 1), ("", "Muğla", 1), ("", "Aydın", 1),
+        ("", "Balıkesir", 1), ("", "Kahramanmaraş", 1), ("", "Malatya", 1), ("", "Erzurum", 1),
+        ("", "Van", 1), ("", "Elazığ", 1), ("", "Sivas", 1), ("", "Mardin", 1),
+        ("", "Batman", 1), ("", "Edirne", 1), ("", "Çanakkale", 1), ("", "Afyonkarahisar", 1),
+        ("", "Ordu", 1), ("", "Rize", 1), ("", "Zonguldak", 1), ("", "Isparta", 1),
     ]
     for idx, (query, loc, max_pages) in enumerate(queries):
         for page in range(1, max_pages + 1):
@@ -331,8 +361,11 @@ def fetch_public_announcements():
             title = re.sub(r"\s+", " ", title).strip()
             if len(title) < 18 or len(title) > 200:
                 continue
-            low = title.lower()
-            if not any(k in low for k in ("personel", "memur", "alım", "üniversite", "belediye", "bakanlık", "ilan", "kadro")):
+            low = tr_lower(title)
+            if any(bad in low for bad in ("yönetmelik", "yönetmeliğinde", "harp okulları", "tebliğ", "anayasa mahkemesi", "kurul kararı", "özelleştirme", "ihale", "imza sirküleri")):
+                if not any(must in low for must in ("personel alım", "memur alım", "işçi alım", "sözleşmeli personel", "ekpss", "kpss")):
+                    continue
+            if not any(k in low for k in ("personel alım", "memur alım", "sözleşmeli personel", "işçi alım", "kadro", "atama", "ekpss", "kpss", "kura", "açıktan atama")):
                 continue
             full_url = urllib.parse.urljoin("https://www.resmigazete.gov.tr/", href)
             if not full_url.startswith("https://"):
