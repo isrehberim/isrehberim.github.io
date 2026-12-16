@@ -1,8 +1,8 @@
-name: İşRehberim Günlük Canlı İlan Güncellemesi
+name: İşRehberim Canlı İlan Güncellemesi
 
 on:
   schedule:
-    - cron: '0 5 * * *'
+    - cron: '0 5,11,17 * * *'
   workflow_dispatch:
 
 permissions:
@@ -30,11 +30,10 @@ jobs:
         run: |
           git config user.name "IsRehberim Bot"
           git config user.email "bot@isrehberim.github.io"
-          git add data/kaynak_durumu.json data/ozel_ilanlar.json data/kamu_duyurulari.json
+          git add data/kaynak_durumu.json data/ozel_ilanlar.json data/kamu_duyurulari.json data/canli_kamu_ilanlari.json
           if git diff --staged --quiet; then
             echo "Yeni değişiklik yok."
           else
-            git commit -m "Canlı ilanlar ve kaynak durumu güncellendi"
+            git commit -m "Canlı ilanlar ve kamu duyuruları güncellendi"
             git push
           fi
-          
