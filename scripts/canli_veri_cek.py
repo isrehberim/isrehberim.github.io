@@ -204,6 +204,8 @@ def fetch_jooble(api_key):
     core_queries = [
         ("engelli", "Türkiye", 5),
         ("uzaktan", "Türkiye", 3),
+        ("home office OR evden", "Türkiye", 2),
+        ("engelli kadrosu", "Türkiye", 2),
         ("", "Türkiye", 6),
         ("satış OR mağaza OR kasiyer", "Türkiye", 2),
         ("büro OR sekreter OR muhasebe", "Türkiye", 2),
