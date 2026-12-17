@@ -260,7 +260,13 @@
         </button>
       </div>
 
-      <div id="osymArchiveWrap" class="space-y-5">
+      <div class="flex justify-center">
+        <button id="toggleArchiveBtn" type="button" aria-expanded="false" aria-controls="osymArchiveWrap" class="focus-ring px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+          2026 Referans Kılavuz Arşivini Göster ▼
+        </button>
+      </div>
+
+      <div id="osymArchiveWrap" class="hidden space-y-5">
       <!-- Özet İstatistik Kartları -->
       <div id="jobStatsRow" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
@@ -1567,7 +1573,8 @@
 
       // ÖSYM merkezi yerleştirmelerinde (EKPSS / KPSS) aday yalnızca sınava girdiği öğrenim düzeyinden tercih yapabilir
       if ((job.exam === 'EKPSS' || job.exam === 'KPSS') && job.eduLevel && profile.eduLevel && job.eduLevel !== profile.eduLevel) {
-        return { status: 'ineligible', label: 'Uygun Değil', reason: `Bu kadro ${job.eduLevel} düzeyindedir (${profile.eduLevel} adayları seçemez)` };
+        const levelDesc = job.eduLevel === 'Kura' ? 'ilkokul / ortaokul (Kura)' : job.eduLevel;
+        return { status: 'ineligible', label: 'Uygun Değil', reason: `Bu kadro yalnızca ${levelDesc} düzeyindedir (${profile.eduLevel} mezunları seçemez)` };
       }
 
       if (job.eduLevel === 'Lisans' && userEduRank < 4) {
@@ -1879,7 +1886,7 @@
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-md border text-xs font-bold ${examBadgeColor}">${badgeText}</span>
-                ${job.isScoreExempt ? '<span class="px-2 py-0.5 rounded-md bg-teal-600 text-white text-xs font-bold">Puan Şartsız</span>' : ''}
+                ${job.eduLevel === 'Kura' ? '<span class="px-2 py-0.5 rounded-md bg-teal-600 text-white text-xs font-bold">Kura · İlkokul/Ortaokul</span>' : (job.isScoreExempt ? '<span class="px-2 py-0.5 rounded-md bg-teal-600 text-white text-xs font-bold">KPSS Şartsız · İlan Şartlı</span>' : '')}
                 ${showNewBadge ? '<span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-xs font-bold">Yeni</span>' : ''}
                 ${job.isUpdated ? `<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 text-xs font-bold">${escapeHtml(job.updateNote || 'Güncellendi')}</span>` : ''}
                 ${eligBadge}
@@ -4440,6 +4447,17 @@
       const kamuGoCutoffsBtn = document.getElementById('kamuGoCutoffsBtn');
       if (kamuGoRobotBtn) kamuGoRobotBtn.addEventListener('click', () => switchTab('simulator'));
       if (kamuGoCutoffsBtn) kamuGoCutoffsBtn.addEventListener('click', () => switchTab('cutoffs'));
+      const toggleArchiveBtn = document.getElementById('toggleArchiveBtn');
+      const osymArchiveWrap = document.getElementById('osymArchiveWrap');
+      if (toggleArchiveBtn && osymArchiveWrap) {
+        toggleArchiveBtn.addEventListener('click', () => {
+          const isHidden = osymArchiveWrap.classList.toggle('hidden');
+          toggleArchiveBtn.setAttribute('aria-expanded', String(!isHidden));
+          toggleArchiveBtn.textContent = isHidden
+            ? '2026 Referans Kılavuz Arşivini Göster ▼'
+            : '2026 Referans Kılavuz Arşivini Gizle ▲';
+        });
+      }
     });
   </script>
 </body>

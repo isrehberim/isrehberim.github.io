@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isrehberim-v1.0.18';
+const CACHE_NAME = 'isrehberim-v1.0.19';
 const APP_SHELL = [
   './',
   './index.html',
