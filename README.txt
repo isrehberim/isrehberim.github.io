@@ -1,17 +1,38 @@
-İŞREHBERİM (v1.0.19) - KURULUM VE GÜNCELLEME REHBERİ
-=====================================================
+İşRehberim — Kurulum ve Güncelleme Notu (v1.0.20)
+================================================
+Tarih: 17 Aralık 2026
 
-1. BU PAKETTEKİ GÜNCEL DOSYALAR
-- index.html: Robot (robotIds) ve Favorilerim (savedIds) ayrıldı; KPSS/EKPSS uygunluk motoru, Yüksek Kontrast modu, Kıyasla çevrimdışı koruması, Resmî Gazete canlı işçi/sözleşmeli alım desteği ve 50+ hata/UX iyileştirmesi eklendi.
-- sw.js: Önbellek sürümü v1.0.19'e güncellendi (HTML ve /data/ için network-first).
-- scripts/canli_veri_cek.py: Jooble hız sınırı/kota koruması, 81 il dönüşümlü tarama, 7 günlük taze ilan koruma havuzu, Türkçe büyük/küçük harf düzeltmeleri (KILAVUZ, YERLEŞTİRME, ENGELLİ, HOME OFFICE, IBAN) ve Resmî Gazete sürekli işçi/sözleşmeli alım toplayıcısı (data/canli_kamu_ilanlari.json).
-- scripts/osym_kilavuz_donusturucu.py: Yeni kılavuz PDF'lerini dönüştürürken --onceki-taban ile yalnızca birebir eşleşen kadrolara geçmiş taban puanını aktarma desteği.
-- .github/workflows/guncelle.yml: Günde 3 kez (TSİ 08:00, 14:00, 20:00) otomatik çalışan GitHub Actions görevi.
+BU SÜRÜMDE NELER DEĞİŞTİ?
+1. KPSS-2026/2 Tercih Kılavuzu Tam Entegrasyonu (17–24 Aralık 2026, son saat 23:59)
+   - Tablo-1 (Ortaöğretim / P94): 184 kadro, 568 kontenjan
+   - Tablo-2 (Ön Lisans / P93): 656 kadro, 1.030 kontenjan
+   - Tablo-3 (Lisans / P3): 982 kadro, 2.180 kontenjan
+   - Toplam aktif KPSS-2026/2: 1.822 kadro, 3.778 kontenjan
+   - KPSS-2026/1 ile birebir eşleşen 533 kadronun geçmiş taban puanı aktarıldı (uydurma/tahmini puan yok).
+   - 2026-EKPSS (978 kadro, 36 Kura dahil) korundu -> Toplam: 2.800 kadro.
+   - Nitelik kodları güncellendi: 1.190 -> 1.226 (+36 yeni, 34 güncellenen).
 
-2. YÖNETİCİ KONTROL LİSTESİ (KISA HATIRLATMA)
-- Yeni ÖSYM Kılavuzu Çıktığında: Kılavuz PDF'ini dönüştürüp data/osym_kadrolar.json olarak GitHub'daki data/ klasörüne yükleyin.
-- İşveren İlanı Geldiğinde: Google Form e-posta bildirimi geldiğinde bağlantıyı kontrol edip Google E-Tablo'da "Durum" sütununa "Onaylandı" yazın (tarihi geçenler otomatik gizlenir).
-- Aylık Sağlık Kontrolü: GitHub'da "Actions" sekmesinde son çalışmaların yeşil tikli olduğunu kontrol edin.
+2. v1.0.20 İyileştirmeleri ve Hata Düzeltmeleri
+   - Kamu sekmesinde aktif KPSS-2026/2 uyarı kartı (17–24 Aralık 2026).
+   - Service Worker v1.0.20 ve çevrimdışı 503 güvenli yanıt yedeği.
+   - manifest.json kısayolları (Robot, Kıyasla, Özel İş).
+   - Canonical SEO etiketi ve geliştirici/bilgilendirme metin düzeltmeleri.
+   - Nitelik Kodu Bulucu: Escape tuşuyla kapanma, yeniden açılışta sıfırlama ve aria-label.
+   - Bildirim kutusu (toast) katman önceliği z-[70] (Nitelik Kodu Bulucu üstünde).
+   - Mobil kayıt rozeti (2 haneli sayılarda rahat görünüm).
+   - Virgüllü puan girişlerinde parseScore() desteği.
+   - Canlı Resmî Gazete kayıtlı ilanlarının rozet sayımına dahil edilmesi.
+   - Sağlık kategorisinde "att" yanlış eşleşmesi düzeltildi.
+   - Yüksek kontrast modunda eksik arka plan/metin kuralları eklendi.
+   - GitHub Actions workflow: concurrency, timeout-minutes ve git pull --rebase.
 
-3. İSTEĞE BAĞLI API ANAHTARLARI (JOOBLE & CAREERJET)
-- GitHub deponuzda Settings -> Secrets and variables -> Actions -> New repository secret ekranından JOOBLE_API_KEY ve CAREERJET_AFFID adıyla ekleyebilirsiniz.
+GITHUB'A YÜKLENECEK DEĞİŞEN DOSYALAR:
+- index.html
+- sw.js
+- manifest.json
+- README.txt
+- data/osym_kadrolar.json
+- data/nitelik_kodlari.json
+- .github/workflows/guncelle.yml
+
+Not: Güncellemeden sonra telefonda sayfayı aşağı çekip yenileyin veya tarayıcı sekmesini kapatıp tekrar açın.

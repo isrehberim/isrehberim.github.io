@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isrehberim-v1.0.19';
+const CACHE_NAME = 'isrehberim-v1.0.20';
 const APP_SHELL = [
   './',
   './index.html',
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(async () => (await caches.match(event.request)) || new Response('', { status: 503, statusText: 'Offline' }))
     );
     return;
   }
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
       return cached || networkFetch;
     })
   );

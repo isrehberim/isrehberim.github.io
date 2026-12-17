@@ -34,5 +34,25 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tercih Robotu",
+      "short_name": "Robot",
+      "description": "KPSS-2026/2 ve EKPSS tercih listenizi oluşturun",
+      "url": "./index.html#robot"
+    },
+    {
+      "name": "Kadro Kıyasla",
+      "short_name": "Kıyasla",
+      "description": "ÖSYM kadro kontenjan ve taban puan kıyaslaması",
+      "url": "./index.html#cutoffs"
+    },
+    {
+      "name": "Özel İş İlanları",
+      "short_name": "Özel İş",
+      "description": "Engelli dostu ve uzaktan özel sektör ilanları",
+      "url": "./index.html#private"
+    }
   ]
 }
