@@ -40,7 +40,7 @@
       "name": "Tercih Robotu",
       "short_name": "Robot",
       "description": "KPSS-2026/2 ve EKPSS tercih listenizi oluşturun",
-      "url": "./index.html#robot"
+      "url": "./index.html#simulator"
     },
     {
       "name": "Kadro Kıyasla",

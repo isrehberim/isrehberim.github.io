@@ -1,38 +1,38 @@
-İşRehberim — Kurulum ve Güncelleme Notu (v1.0.20)
+İşRehberim — Kurulum ve Güncelleme Notu (v1.0.21)
 ================================================
-Tarih: 17 Aralık 2026
+Tarih: 18 Aralık 2026
 
 BU SÜRÜMDE NELER DEĞİŞTİ?
-1. KPSS-2026/2 Tercih Kılavuzu Tam Entegrasyonu (17–24 Aralık 2026, son saat 23:59)
-   - Tablo-1 (Ortaöğretim / P94): 184 kadro, 568 kontenjan
-   - Tablo-2 (Ön Lisans / P93): 656 kadro, 1.030 kontenjan
-   - Tablo-3 (Lisans / P3): 982 kadro, 2.180 kontenjan
-   - Toplam aktif KPSS-2026/2: 1.822 kadro, 3.778 kontenjan
-   - KPSS-2026/1 ile birebir eşleşen 533 kadronun geçmiş taban puanı aktarıldı (uydurma/tahmini puan yok).
-   - 2026-EKPSS (978 kadro, 36 Kura dahil) korundu -> Toplam: 2.800 kadro.
-   - Nitelik kodları güncellendi: 1.190 -> 1.226 (+36 yeni, 34 güncellenen).
+1. Ön Şart / Kart / Ehliyet Doğruluğu (KPSS + EKPSS)
+   - Özel Güvenlik Kimlik Kartı (6551 / 7303 / 7304): Profilde yeni onay kutusu (varsayılan kapalı). Kart yoksa 37 kadro elenir.
+   - Gerçek ÖSYM ehliyet kodları: 6506=B, 6510=C, 6514=D, 6516=G.
+   - Kalorifer / Doğalgaz Ateşçiliği (6251 / 6297) & Avukatlık Ruhsatı (7205) sert elemeleri.
+2. AİS'e Hazır Robot Satırı, Kopyalama ve Yazdırma
+   - Kalın 9 haneli ÖSYM Kadro Kodu + tek tıkla "Kopyala" butonu.
+   - Kağıt baskıda her satırda [ ] işaret kutusu; kesilmeyen kurum/nitelik metinleri.
+   - "Tüm Listeyi Kopyala" çıktısından internal "osym-" öneki temizlendi.
+3. Dinamik Kontenjan Dağılımı & Atama Analizi (Kıyasla sekmesi)
+   - Chart.js halka grafiği, düzey bazlı kartlar ve canlı KPSS-2026/2 takvim şeridi.
+   - Din Hizmetleri ve Mimar kategorileri eklendi.
+4. Performans, Tutarlılık ve Hata Düzeltmeleri
+   - osym_kadrolar.json ve nitelik_kodlari.json minify edildi (~470 KB tasarruf).
+   - #liveGuideAlert aktif KPSS-2026/2 tarihini gösterecek şekilde düzeltildi.
+   - Puansız (0) robot çalıştırma ve özet sayacı düzeltildi.
+   - Arama kutusunda ÖSYM kodu / SBB Kayıt No + Türkçe karaktersiz (asciiFoldTr) arama.
+   - manifest.json "Tercih Robotu" kısayolu #simulator olarak düzeltildi.
+   - scripts/canli_veri_cek.py kalıcı hashlib.md5() ID'lere geçirildi + minify çıktı.
+   - 2 ilçe yazımı, A.Ş. / T.C. kısaltmaları ve 162 kesik nitelik başlığı temizlendi.
+   - robots.txt, sitemap.xml ve viewport-fit=cover + inputmode="decimal" eklendi.
+   - sw.js: isrehberim-v1.0.21
 
-2. v1.0.20 İyileştirmeleri ve Hata Düzeltmeleri
-   - Kamu sekmesinde aktif KPSS-2026/2 uyarı kartı (17–24 Aralık 2026).
-   - Service Worker v1.0.20 ve çevrimdışı 503 güvenli yanıt yedeği.
-   - manifest.json kısayolları (Robot, Kıyasla, Özel İş).
-   - Canonical SEO etiketi ve geliştirici/bilgilendirme metin düzeltmeleri.
-   - Nitelik Kodu Bulucu: Escape tuşuyla kapanma, yeniden açılışta sıfırlama ve aria-label.
-   - Bildirim kutusu (toast) katman önceliği z-[70] (Nitelik Kodu Bulucu üstünde).
-   - Mobil kayıt rozeti (2 haneli sayılarda rahat görünüm).
-   - Virgüllü puan girişlerinde parseScore() desteği.
-   - Canlı Resmî Gazete kayıtlı ilanlarının rozet sayımına dahil edilmesi.
-   - Sağlık kategorisinde "att" yanlış eşleşmesi düzeltildi.
-   - Yüksek kontrast modunda eksik arka plan/metin kuralları eklendi.
-   - GitHub Actions workflow: concurrency, timeout-minutes ve git pull --rebase.
-
-GITHUB'A YÜKLENECEK DEĞİŞEN DOSYALAR:
+GITHUB'A YÜKLENECEK DOSYALAR:
 - index.html
 - sw.js
 - manifest.json
+- robots.txt (yeni)
+- sitemap.xml (yeni)
 - README.txt
 - data/osym_kadrolar.json
 - data/nitelik_kodlari.json
-- .github/workflows/guncelle.yml
-
-Not: Güncellemeden sonra telefonda sayfayı aşağı çekip yenileyin veya tarayıcı sekmesini kapatıp tekrar açın.
+- scripts/canli_veri_cek.py
+- scripts/osym_kilavuz_donusturucu.py
