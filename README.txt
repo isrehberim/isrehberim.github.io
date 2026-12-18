@@ -1,4 +1,4 @@
-İşRehberim — Kurulum ve Güncelleme Notu (v1.0.21)
+İşRehberim — Kurulum ve Güncelleme Notu (v1.0.22)
 ================================================
 Tarih: 18 Aralık 2026
 
@@ -23,7 +23,7 @@ BU SÜRÜMDE NELER DEĞİŞTİ?
    - scripts/canli_veri_cek.py kalıcı hashlib.md5() ID'lere geçirildi + minify çıktı.
    - 2 ilçe yazımı, A.Ş. / T.C. kısaltmaları ve 162 kesik nitelik başlığı temizlendi.
    - robots.txt, sitemap.xml ve viewport-fit=cover + inputmode="decimal" eklendi.
-   - sw.js: isrehberim-v1.0.21
+   - sw.js: isrehberim-v1.0.22
 
 GITHUB'A YÜKLENECEK DOSYALAR:
 - index.html
@@ -36,3 +36,10 @@ GITHUB'A YÜKLENECEK DOSYALAR:
 - data/nitelik_kodlari.json
 - scripts/canli_veri_cek.py
 - scripts/osym_kilavuz_donusturucu.py
+
+v1.0.22 Yenilikleri:
+- İmza İşRehberim açılış animasyonu (hızlı açılışta 1,5 sn, yavaş internette kesintisiz döngü, Hareketi Azalt destekli).
+- Her yeni açılışta varsayılan olarak Kamu İlanları sekmesinden başlama (manifest kısayolları hariç).
+- Kıyasla sekmesinde EKPSS / KPSS / Tümü seçimine göre dinamik takvim şeridi.
+- Service Worker ağ zaman aşımı (4,5 sn) ve çevrimdışı yedek ekran iyileştirmesi.
+- Dinamik son başvuru tarihi sıralaması (getRemainingDays), #robot hash yönlendirmesi ve manifest kısayol ikonları.

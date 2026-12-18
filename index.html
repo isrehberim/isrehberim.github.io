@@ -73,9 +73,179 @@
     body.high-contrast .text-slate-950,
     body.high-contrast .text-teal-700,
     body.high-contrast .text-teal-600 { color: #fef08a !important; }
+
+    html, body { overflow-x: clip; }
+    #appSplash {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at 50% 42%, #075b52 0%, #033a35 60%, #01211e 100%);
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity .55s cubic-bezier(.22,.61,.36,1), transform .55s cubic-bezier(.22,.61,.36,1);
+    }
+    #appSplash.splash-hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    #appSplash .sp-orb {
+      position: absolute; width: 280px; height: 280px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(110,231,183,.22) 0%, rgba(110,231,183,0) 70%);
+      animation: spOrbBreath 3.6s ease-in-out infinite;
+    }
+    @keyframes spOrbBreath {
+      0%, 100% { transform: scale(.88); opacity: .55; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+    #appSplash .sp-stage {
+      position: relative; width: 100%; height: 220px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #appSplash .sp-brand {
+      position: absolute; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      animation: spBrandPhase 3.6s cubic-bezier(.22,.8,.36,1) infinite;
+    }
+    @keyframes spBrandPhase {
+      0% { opacity: 0; transform: scale(.92) translateY(8px); }
+      8% { opacity: 1; transform: scale(1) translateY(0); }
+      46% { opacity: 1; transform: scale(1) translateY(0); }
+      55%, 100% { opacity: 0; transform: scale(.86) translateY(-6px); }
+    }
+    #appSplash .sp-wordmark {
+      display: flex; align-items: baseline;
+      font-size: 38px; font-weight: 900; letter-spacing: -.035em; color: #fff;
+    }
+    #appSplash .sp-wordmark .sp-accent { color: #6ee7b7; }
+    #appSplash .sp-wordmark span {
+      display: inline-block;
+      animation: spLetterPop 3.6s cubic-bezier(.22,.9,.36,1) infinite;
+    }
+    @keyframes spLetterPop {
+      0% { opacity: 0; transform: translateY(14px) scale(.85); }
+      9%, 48% { opacity: 1; transform: translateY(0) scale(1); }
+      56%, 100% { opacity: 0; }
+    }
+    #appSplash .sp-wordmark span:nth-child(1) { animation-delay: 0.00s; }
+    #appSplash .sp-wordmark span:nth-child(2) { animation-delay: 0.04s; }
+    #appSplash .sp-wordmark span:nth-child(3) { animation-delay: 0.09s; }
+    #appSplash .sp-wordmark span:nth-child(4) { animation-delay: 0.12s; }
+    #appSplash .sp-wordmark span:nth-child(5) { animation-delay: 0.15s; }
+    #appSplash .sp-wordmark span:nth-child(6) { animation-delay: 0.18s; }
+    #appSplash .sp-wordmark span:nth-child(7) { animation-delay: 0.21s; }
+    #appSplash .sp-wordmark span:nth-child(8) { animation-delay: 0.24s; }
+    #appSplash .sp-wordmark span:nth-child(9) { animation-delay: 0.27s; }
+    #appSplash .sp-wordmark span:nth-child(10) { animation-delay: 0.30s; }
+    #appSplash .sp-track {
+      width: 164px; height: 3px; border-radius: 99px;
+      background: rgba(255,255,255,.14); overflow: hidden;
+    }
+    #appSplash .sp-fill {
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, #34d399, #fbbf24, #6ee7b7);
+      transform-origin: left;
+      animation: spLineGrow 3.6s cubic-bezier(.22,.8,.36,1) infinite;
+    }
+    @keyframes spLineGrow {
+      0%, 8% { transform: scaleX(0); opacity: 1; }
+      28%, 48% { transform: scaleX(1); opacity: 1; }
+      56%, 100% { transform: scaleX(1); opacity: 0; }
+    }
+    #appSplash .sp-tag {
+      font-size: 11px; font-weight: 700; letter-spacing: .08em;
+      color: #d1fae5; text-transform: uppercase;
+      animation: spTagFade 3.6s ease-out infinite;
+    }
+    @keyframes spTagFade {
+      0%, 16% { opacity: 0; transform: translateY(5px); }
+      28%, 46% { opacity: .95; transform: translateY(0); }
+      54%, 100% { opacity: 0; }
+    }
+    #appSplash .sp-emblem {
+      position: absolute; display: flex; flex-direction: column; align-items: center; gap: 18px;
+      animation: spEmblemPhase 3.6s cubic-bezier(.22,.8,.36,1) infinite;
+    }
+    @keyframes spEmblemPhase {
+      0%, 50% { opacity: 0; transform: scale(.72); }
+      59%, 91% { opacity: 1; transform: scale(1); }
+      98%, 100% { opacity: 0; transform: scale(.86); }
+    }
+    #appSplash .sp-orbital {
+      position: relative; width: 104px; height: 104px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #appSplash .sp-ring-outer {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,.12);
+      border-top-color: #ffffff; border-right-color: #6ee7b7;
+      animation: spSpinCW 1.15s linear infinite;
+    }
+    #appSplash .sp-ring-inner {
+      position: absolute; inset: 10px; border-radius: 50%;
+      border: 1.5px dashed rgba(251,191,36,.75);
+      animation: spSpinCCW 2.2s linear infinite;
+    }
+    @keyframes spSpinCW { to { transform: rotate(360deg); } }
+    @keyframes spSpinCCW { to { transform: rotate(-360deg); } }
+    #appSplash .sp-svg { width: 46px; height: 46px; position: relative; z-index: 2; }
+    #appSplash .sp-stem {
+      stroke-dasharray: 64; stroke-dashoffset: 64;
+      animation: spDrawStroke 3.6s ease-in-out infinite;
+    }
+    @keyframes spDrawStroke {
+      0%, 54% { stroke-dashoffset: 64; }
+      68%, 92% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: 64; }
+    }
+    #appSplash .sp-dot {
+      transform-origin: 36px 12px;
+      animation: spStarPop 3.6s cubic-bezier(.34,1.56,.64,1) infinite;
+    }
+    @keyframes spStarPop {
+      0%, 66% { transform: scale(0); opacity: 0; }
+      74%, 92% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+    #appSplash .sp-status {
+      font-size: 12px; font-weight: 600; color: #a7f3d0; letter-spacing: .01em;
+    }
+    #appSplash .sp-foot {
+      position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); inset-x: 0; text-align: center;
+      font-size: 11px; color: rgba(255,255,255,.55); font-weight: 600;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #appSplash * { animation: none !important; }
+      #appSplash .sp-brand, #appSplash .sp-wordmark span, #appSplash .sp-fill, #appSplash .sp-tag { opacity: 1 !important; transform: none !important; }
+      #appSplash .sp-emblem { display: none !important; }
+    }
+    body.reduce-motion #appSplash * { animation: none !important; }
+    body.reduce-motion #appSplash .sp-brand,
+    body.reduce-motion #appSplash .sp-wordmark span,
+    body.reduce-motion #appSplash .sp-fill,
+    body.reduce-motion #appSplash .sp-tag { opacity: 1 !important; transform: none !important; }
+    body.reduce-motion #appSplash .sp-emblem { display: none !important; }
+    @media print { #appSplash { display: none !important; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <div id="appSplash" role="status" aria-live="polite" aria-label="İşRehberim yükleniyor">
+    <div class="sp-orb"></div>
+    <div class="sp-stage">
+      <div class="sp-brand">
+        <div class="sp-wordmark" aria-hidden="true">
+          <span class="sp-accent">İ</span><span class="sp-accent">ş</span><span>R</span><span>e</span><span>h</span><span>b</span><span>e</span><span>r</span><span>i</span><span>m</span>
+        </div>
+        <div class="sp-track"><div class="sp-fill"></div></div>
+        <div class="sp-tag">EKPSS · KPSS · Kura · Özel</div>
+      </div>
+      <div class="sp-emblem" aria-hidden="true">
+        <div class="sp-orbital">
+          <div class="sp-ring-outer"></div>
+          <div class="sp-ring-inner"></div>
+          <svg class="sp-svg" viewBox="0 0 48 48" fill="none">
+            <path class="sp-stem" d="M9 36 L19 25 L26 30 L36 13" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="sp-stem" d="M29 13 H36 V20" stroke="#6ee7b7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle class="sp-dot" cx="36" cy="12" r="4" fill="#fbbf24" />
+          </svg>
+        </div>
+        <div class="sp-status">Kılavuz ve kadrolar hazırlanıyor...</div>
+      </div>
+    </div>
+    <div class="sp-foot">İş ve Atama Rehberim</div>
+  </div>
   <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-indigo-700 focus:text-white focus:font-bold focus:shadow-lg">Ana İçeriğe Geç</a>
   <div id="srAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
@@ -1577,7 +1747,7 @@
             const validTabs = ['jobs', 'private', 'cutoffs', 'simulator', 'profile', 'saved'];
             const hashTab = ((window.location.hash || '').replace('#', '').trim() === 'robot' ? 'simulator' : (window.location.hash || '').replace('#', '').trim());
             if (validTabs.includes(hashTab)) state.activeTab = hashTab;
-            else if (validTabs.includes(parsed.activeTab)) state.activeTab = parsed.activeTab;
+            else state.activeTab = 'jobs';
           }
         }
       } catch (e) {}
@@ -1882,7 +2052,7 @@
         const sec = document.getElementById('tab-' + t);
         if (sec) sec.classList.toggle('hidden', t !== state.activeTab);
       });
-      try { if (state.activeTab && window.location.hash !== '#' + state.activeTab) history.replaceState(null, '', '#' + state.activeTab); } catch (_) {}
+      try { if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
     }
 
     function getFilteredJobs() {
@@ -1922,7 +2092,7 @@
       });
 
       items.sort((a, b) => {
-        if (f.sort === 'deadline') return (a.deadlineDays ?? 999) - (b.deadlineDays ?? 999);
+        if (f.sort === 'deadline') return getRemainingDays(a) - getRemainingDays(b);
         if (f.sort === 'newest') return ((b.isLivePublic || b.isNewOpening) ? 1 : 0) - ((a.isLivePublic || a.isNewOpening) ? 1 : 0);
         if (f.sort === 'cutoff_asc') return (a.lastCutoff ?? 999) - (b.lastCutoff ?? 999);
         if (f.sort === 'cutoff_desc') return (b.lastCutoff ?? -1) - (a.lastCutoff ?? -1);
@@ -2178,9 +2348,17 @@
       const tl = document.getElementById('quotaTimelineStrip');
       if (tl) {
         const rem = Math.max(0, Math.ceil((new Date('2026-12-24T23:59:59+03:00').getTime() - Date.now()) / 86400000));
-        tl.innerHTML = rem > 0
-          ? `📅 <strong>KPSS-2026/2 Takvim:</strong> 17 Aralık Kılavuz → 17–24 Aralık Tercih → <strong>24 Aralık 23:59 Kapanış (${rem} gün kaldı)</strong>`
-          : `📅 KPSS-2026/2 tercih süresi tamamlandı; yerleştirme sonuçları ÖSYM üzerinden açıklanır.`;
+        if (examSel === 'EKPSS') {
+          tl.innerHTML = `📅 <strong>EKPSS Takvim &amp; Arşiv:</strong> 2026 EKPSS kılavuz verileri listeleniyor; yeni tercih dönemleri açıklandığında ÖSYM üzerinden güncellenir.`;
+        } else if (examSel === 'KPSS') {
+          tl.innerHTML = rem > 0
+            ? `📅 <strong>KPSS-2026/2 Takvim:</strong> 17 Aralık Kılavuz → 17–24 Aralık Tercih → <strong>24 Aralık 23:59 Kapanış (${rem} gün kaldı)</strong>`
+            : `📅 KPSS-2026/2 tercih süresi tamamlandı; yerleştirme sonuçları ÖSYM üzerinden açıklanır.`;
+        } else {
+          tl.innerHTML = rem > 0
+            ? `📅 <strong>Aktif &amp; Arşiv Takvim:</strong> KPSS-2026/2 tercihleri açık (<strong>${rem} gün kaldı</strong>, son 24 Aralık 23:59) · EKPSS 2026 verileri arşiv referansıdır.`
+            : `📅 <strong>Takvim Özeti:</strong> KPSS-2026/2 ve EKPSS 2026 kılavuz kayıtları referans olarak gösteriliyor.`;
+        }
       }
       const canvas = document.getElementById('quotaDonutChart');
       if (canvas && typeof Chart !== 'undefined' && activeLevels.length > 0) {
@@ -2974,7 +3152,8 @@
 
     window.addEventListener('hashchange', () => {
       const validTabs = ['jobs', 'private', 'cutoffs', 'simulator', 'profile', 'saved'];
-      const h = (window.location.hash || '').replace('#', '').trim();
+      const rawH = (window.location.hash || '').replace('#', '').trim();
+      const h = rawH === 'robot' ? 'simulator' : rawH;
       if (validTabs.includes(h) && h !== state.activeTab) {
         switchTab(h);
       }
@@ -4486,9 +4665,27 @@
       }
 
       // Canlı veri dosyaları varsa otomatik yükle (özel kullanıcı yüklemesi yoksa)
+      const splashEl = document.getElementById('appSplash');
+      const sysReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const splashMinMs = (state.reduceMotion || sysReduce) ? 250 : 1500;
+      const splashMinDone = new Promise((res) => setTimeout(res, splashMinMs));
+      const splashSafetyDone = new Promise((res) => setTimeout(res, 9000));
+      const hideSplashWhenReady = (dataPromise) => {
+        if (!splashEl) return;
+        Promise.race([
+          Promise.all([splashMinDone, dataPromise]),
+          splashSafetyDone
+        ]).then(() => {
+          splashEl.classList.add('splash-hide');
+          splashEl.setAttribute('aria-hidden', 'true');
+          setTimeout(() => { splashEl.style.display = 'none'; }, 600);
+        });
+      };
+
       if (location.protocol !== 'file:') {
+        let osymLoadPromise = Promise.resolve();
         if (!Array.isArray(state.customJobs)) {
-          fetch('./data/osym_kadrolar.json', { cache: 'no-cache' })
+          osymLoadPromise = fetch('./data/osym_kadrolar.json', { cache: 'no-cache' })
             .then((res) => (res.ok ? res.json() : null))
             .then((data) => {
               if (Array.isArray(data) && data.length > 0) {
@@ -4498,6 +4695,7 @@
             })
             .catch(() => {});
         }
+        hideSplashWhenReady(osymLoadPromise);
 
         const basePrivSamples = PRIVATE_JOBS.slice();
         const mergePrivateSources = (liveItems, sheetItems) => {
@@ -4634,6 +4832,8 @@
             }
           })
           .catch(() => {});
+      } else {
+        hideSplashWhenReady(Promise.resolve());
       }
 
       const kamuGoRobotBtn = document.getElementById('kamuGoRobotBtn');
