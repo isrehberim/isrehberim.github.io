@@ -149,7 +149,7 @@ def convert_pdf(pdf_path: str, out_json: str, prev_json_path: str = ""):
 
                     loc = f"{city} / {district}" if district and district.lower() != "merkez" else city
 
-                    requires_driver = "6514" in qual_codes or "6506" in qual_codes
+                    requires_driver = any(c in qual_codes for c in ("6506", "6510", "6514", "6516"))
                     requires_comp = "6225" in qual_codes
                     special_notes = [f"ÖSYM Kodu: {osym_code}", f"Kontenjan: {quota} kişi"]
                     if employment:

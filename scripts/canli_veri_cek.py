@@ -1,3 +1,4 @@
+import hashlib
 #!/usr/bin/env python3
 """
 İşRehberim Canlı Veri, Kamu Alımları ve Özel Sektör İlan Toplayıcı
@@ -268,7 +269,7 @@ def fetch_jooble(api_key):
                 is_disabled = is_disabled_text(title, snippet)
                 is_remote = is_remote_text(title, snippet)
                 items.append({
-                    "id": f"JOOBLE-{idx}-{len(items)+1}",
+                    "id": "JOOBLE-" + hashlib.md5((url or title).encode("utf-8")).hexdigest()[:10],
                     "title": title,
                     "company": clean_text(job.get("company") or "Jooble İşvereni"),
                     "city": normalize_city(job.get("location") or "Türkiye"),
@@ -304,7 +305,7 @@ def fetch_careerjet(affid):
                 continue
             desc = job.get("description") or ""
             items.append({
-                "id": f"CAREERJET-{len(items)+1}",
+                "id": "CAREERJET-" + hashlib.md5((url or title).encode("utf-8")).hexdigest()[:10],
                 "title": title,
                 "company": clean_text(job.get("company") or "Careerjet İşvereni"),
                 "city": normalize_city(job.get("locations") or "Türkiye"),
@@ -513,7 +514,7 @@ def fetch_public_announcements_and_jobs():
 
                 # Kamu İlanları sekmesine doğrudan düşecek canlı alım kartı
                 is_worker = any(k in low for k in ("sürekli işçi", "işçi alım", "kamu işçisi"))
-                job_id = f"rg-{abs(hash(full_url + title)) % 10**9}"
+                job_id = "rg-" + hashlib.md5((full_url + title).encode("utf-8")).hexdigest()[:10]
                 live_public_jobs.append({
                     "id": job_id,
                     "exam": "SINAVSIZ",
@@ -568,11 +569,11 @@ def main():
     pub_ann, live_pub_jobs = fetch_public_announcements_and_jobs()
 
     with open(os.path.join(DATA_DIR, "kamu_duyurulari.json"), "w", encoding="utf-8") as f:
-        json.dump(pub_ann, f, ensure_ascii=False, indent=2)
+        json.dump(pub_ann, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(DATA_DIR, "canli_kamu_ilanlari.json"), "w", encoding="utf-8") as f:
-        json.dump(live_pub_jobs, f, ensure_ascii=False, indent=2)
+        json.dump(live_pub_jobs, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(DATA_DIR, "kaynak_durumu.json"), "w", encoding="utf-8") as f:
-        json.dump(status_data, f, ensure_ascii=False, indent=2)
+        json.dump(status_data, f, ensure_ascii=False, separators=(',', ':'))
 
     if args.only_public:
         print(f"Kamu taraması tamamlandı: {len(pub_ann['announcements'])} duyuru, {len(live_pub_jobs)} canlı kamu ilanı.")
@@ -591,7 +592,7 @@ def main():
     ozel_path = os.path.join(DATA_DIR, "ozel_ilanlar.json")
     clean_jobs = merge_with_7day_pool(all_jobs, ozel_path)
     with open(ozel_path, "w", encoding="utf-8") as f:
-        json.dump(clean_jobs, f, ensure_ascii=False, indent=2)
+        json.dump(clean_jobs, f, ensure_ascii=False, separators=(',', ':'))
 
     print(
         f"Tamamlandı: {len(status_data['sources'])} kamu kaynağı, "
