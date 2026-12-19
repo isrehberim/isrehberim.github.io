@@ -406,11 +406,11 @@
 
         <!-- Resmi Kamu Portalları -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <a href="https://isealimkariyerkapisi.cbiko.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 transition block">
+          <a href="https://kariyerkapisi.gov.tr/isealim" target="_blank" rel="noopener noreferrer" class="focus-ring p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 transition block">
             <p class="text-xs font-bold text-indigo-800">Kariyer Kapısı ↗</p>
             <p class="text-[11px] text-slate-600">Bakanlık & Kurum Alımları</p>
           </a>
-          <a href="https://www.osym.gov.tr/TR,8797/duyurular.html" target="_blank" rel="noopener noreferrer" class="focus-ring p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 transition block">
+          <a href="https://osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 transition block">
             <p class="text-xs font-bold text-indigo-800">ÖSYM Duyurular ↗</p>
             <p class="text-[11px] text-slate-600">EKPSS / KPSS Kılavuzları</p>
           </a>
@@ -491,7 +491,7 @@
                 Nitelik Kodu Bul
               </button>
             </div>
-            <input id="searchInput" type="text" placeholder="Örn: İnşaat, 3001, 3249, Diyarbakır, Memur..." class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input id="searchInput" type="text" autocomplete="off" placeholder="Örn: İnşaat, 3001, 3249, Diyarbakır, Memur..." class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
             <label for="sourceFilter" class="block text-xs font-semibold mb-1">Sınav / Kaynak</label>
@@ -678,7 +678,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label for="profCities" class="block text-xs font-semibold mb-1">Tercih Edilen İller (Virgülle ayırın veya "Tümü" yazın)</label>
-              <input id="profCities" type="text" placeholder="Örn: İstanbul, Ankara, İzmir veya Tümü" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input id="profCities" type="text" autocomplete="off" placeholder="Örn: İstanbul, Ankara, İzmir veya Tümü" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             </div>
             <div>
               <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
@@ -889,9 +889,9 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div class="relative">
             <label for="privSearchInput" class="block text-xs font-semibold mb-1">Pozisyon, Şirket veya Şehir Ara</label>
-            <input id="privSearchInput" type="text" placeholder="Örn: Tekniker, Büro, Çağrı Merkezi, Bursa..." class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input id="privSearchInput" type="text" autocomplete="off" placeholder="Örn: Tekniker, Büro, Çağrı Merkezi, Bursa..." class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
             <label for="privCitySelect" class="block text-xs font-semibold mb-1">Şehir Filtresi (81 İl)</label>
@@ -900,6 +900,15 @@
               <option value="Uzaktan">Uzaktan / Remote</option>
             </select>
           </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="privSearchBtn" class="focus-ring flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            Ara ve Listeyi Yenile
+          </button>
+          <button type="button" id="privSearchClearBtn" class="focus-ring px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            Temizle
+          </button>
         </div>
 
         <!-- Hızlı Meslek Hapları -->
@@ -914,15 +923,15 @@
           <button type="button" data-priv-role="saglik" class="priv-role-pill shrink-0 whitespace-nowrap focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Sağlık / Bakım</button>
         </div>
 
-        <!-- Resmi İŞKUR Hızlı Geçişleri -->
+        <!-- Resmî İŞKUR Hızlı Geçişleri -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <a href="https://esube.iskur.gov.tr/Istihdam/AcikIsIlanAra.aspx" target="_blank" rel="noopener noreferrer" class="focus-ring p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 bg-slate-50/70 transition block">
             <p class="text-xs font-bold text-emerald-800">İŞKUR (Genel e-Şube)</p>
-            <p class="text-xs text-slate-600 mt-0.5">Resmi tüm açık iş ilanları araması ↗</p>
+            <p class="text-xs text-slate-600 mt-0.5">Resmî tüm açık iş ilanları araması ↗</p>
           </a>
           <a href="https://engelsiz.iskur.gov.tr/kurumsal/is-ilanlarina-basvuru/" target="_blank" rel="noopener noreferrer" class="focus-ring p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 bg-slate-50/70 transition block">
             <p class="text-xs font-bold text-sky-800">Engelsiz İŞKUR</p>
-            <p class="text-xs text-slate-600 mt-0.5">Resmi engelli özel & kamu ilanları ↗</p>
+            <p class="text-xs text-slate-600 mt-0.5">Resmî engelli özel & kamu ilanları ↗</p>
           </a>
         </div>
       </div>
@@ -946,7 +955,7 @@
           <ul class="list-disc pl-4 space-y-0.5">
             <li>Yalnızca gerçek şirket/kurum ilanları kabul edilir (kurumsal e-posta ve web sitesi/VKN teyidi yapılır).</li>
             <li>Kayıt ücreti, kapora, eğitim ücreti veya IBAN talep eden ilanlar kesinlikle reddedilir.</li>
-            <li>Başvurular doğrudan işverenin kendi resmi başvuru sayfasına veya kurumsal e-postasına yönlendirilir.</li>
+            <li>Başvurular doğrudan işverenin kendi resmî başvuru sayfasına veya kurumsal e-postasına yönlendirilir.</li>
           </ul>
         </div>
 
@@ -970,7 +979,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="empCity" class="block text-xs font-semibold mb-1">Şehir *</label>
-              <input id="empCity" type="text" required placeholder="İstanbul / Uzaktan" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input id="empCity" type="text" autocomplete="off" required placeholder="İstanbul / Uzaktan" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             </div>
             <div>
               <label for="empCategory" class="block text-xs font-semibold mb-1">İlan Türü *</label>
@@ -1076,7 +1085,7 @@
             </div>
             <div>
               <label for="simCitiesInput" class="block text-xs font-semibold mb-1">Öncelikli Şehirler</label>
-              <input id="simCitiesInput" type="text" placeholder="Örn: Ankara, İzmir, Tümü" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+              <input id="simCitiesInput" type="text" autocomplete="off" placeholder="Örn: Ankara, İzmir, Tümü" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
             </div>
           </div>
           <div id="robotProfileAlert" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-950 flex-wrap items-center justify-between gap-2" role="alert"></div>
@@ -1189,7 +1198,7 @@
         <button id="openLegalBtn" type="button" class="focus-ring text-slate-700 hover:text-indigo-700 underline">Hukuki Uyarı & Gizlilik</button>
         <button id="openImportModalBtn" type="button" class="focus-ring text-slate-500 hover:text-indigo-700 underline">Geliştirici: Veri İçe Aktar</button>
         <span class="text-slate-300">|</span>
-        <a href="https://www.osym.gov.tr/SinavGrubu/Menu/353" target="_blank" rel="noopener noreferrer" class="hover:underline">ÖSYM EKPSS</a>
+        <a href="https://osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="hover:underline">ÖSYM EKPSS</a>
         <a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="hover:underline">ÖSYM AİS</a>
         <a href="https://engelsiz.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="hover:underline">Engelsiz İŞKUR</a>
         <a href="https://www.turkiye.gov.tr/turkiye-is-kurumu-iskur" target="_blank" rel="noopener noreferrer" class="hover:underline">e-Devlet İŞKUR</a>
@@ -3089,7 +3098,7 @@
           list.innerHTML = '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600">Canlı ÖSYM ve Resmî Gazete duyuruları Kamu sekmesinden yüklenir.</div>';
         } else {
           list.innerHTML = liveNotifs.slice(0, 8).map(n => `
-            <a href="${escapeHtml(n.url || 'https://www.osym.gov.tr/TR,8797/duyurular.html')}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition">
+            <a href="${escapeHtml(n.url || 'https://osym.gov.tr/')}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition">
               <div class="space-y-1">
                 <span class="px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-100 text-emerald-900">${escapeHtml(n.source || 'Resmî Duyuru')}</span>
                 <p class="text-slate-700 font-medium text-xs">${escapeHtml(n.title || '')}</p>
@@ -3481,17 +3490,64 @@
       });
     }
 
+    function runPrivateSearch({ scrollToResults = false } = {}) {
+      const searchEl = document.getElementById('privSearchInput');
+      const cityEl = document.getElementById('privCitySelect');
+      state.privateFilters.search = searchEl ? searchEl.value.trim() : '';
+      state.privateFilters.city = cityEl ? cityEl.value : 'ALL';
+      state.privateFilters.limit = 25;
+      renderPrivateJobs();
+      if (scrollToResults) {
+        const listEl = document.getElementById('privateJobsList');
+        if (listEl) {
+          listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const countMatch = listEl.querySelectorAll('article').length;
+          showToast(countMatch > 0 ? `Arama yenilendi — ${countMatch} ilan gösteriliyor.` : 'Aramanıza uygun ilan bulunamadı.');
+        }
+      }
+    }
+
     ['privSearchInput', 'privCitySelect'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       const evt = id === 'privSearchInput' ? 'input' : 'change';
-      el.addEventListener(evt, () => {
-        state.privateFilters.search = document.getElementById('privSearchInput').value;
-        state.privateFilters.city = document.getElementById('privCitySelect').value;
-        state.privateFilters.limit = 25;
-        renderPrivateJobs();
-      });
+      el.addEventListener(evt, () => runPrivateSearch({ scrollToResults: false }));
     });
+
+    const privSearchInputEl = document.getElementById('privSearchInput');
+    if (privSearchInputEl) {
+      privSearchInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          privSearchInputEl.blur();
+          runPrivateSearch({ scrollToResults: true });
+        }
+      });
+    }
+
+    const privSearchBtnEl = document.getElementById('privSearchBtn');
+    if (privSearchBtnEl) {
+      privSearchBtnEl.addEventListener('click', () => runPrivateSearch({ scrollToResults: true }));
+    }
+
+    const privSearchClearBtnEl = document.getElementById('privSearchClearBtn');
+    if (privSearchClearBtnEl) {
+      privSearchClearBtnEl.addEventListener('click', () => {
+        const searchEl = document.getElementById('privSearchInput');
+        const cityEl = document.getElementById('privCitySelect');
+        if (searchEl) searchEl.value = '';
+        if (cityEl) cityEl.value = 'ALL';
+        state.privateFilters.role = 'ALL';
+        document.querySelectorAll('.priv-role-pill').forEach(p => {
+          const active = p.dataset.privRole === 'ALL';
+          p.className = active
+            ? 'priv-role-pill shrink-0 whitespace-nowrap focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-slate-800 text-white border-slate-800'
+            : 'priv-role-pill shrink-0 whitespace-nowrap focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+        });
+        runPrivateSearch({ scrollToResults: false });
+        showToast('Özel sektör arama filtreleri temizlendi.');
+      });
+    }
 
     document.querySelectorAll('.priv-cat-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -4026,7 +4082,7 @@
     }
 
     function renderQualFinderList() {
-      const q = trLower(document.getElementById('qualFinderSearch').value).trim();
+      const q = asciiFoldTr(document.getElementById('qualFinderSearch').value).trim();
       const activeCodes = getTargetCodes();
       const countEl = document.getElementById('qualFinderCountText');
       if (countEl) countEl.textContent = activeCodes.length ? `${activeCodes.length} kod seçili: ${activeCodes.join(', ')}` : 'Henüz kod seçilmedi';
@@ -4054,7 +4110,7 @@
           return false;
         }
         if (!q) return true;
-        return trLower(`${item.code} ${item.level} ${item.title} ${item.desc}`).includes(q);
+        return asciiFoldTr(`${item.code} ${item.level} ${item.title} ${item.desc}`).includes(q);
       });
 
       const listEl = document.getElementById('qualFinderList');
@@ -4855,5 +4911,189 @@
       }
     });
   </script>
+
+  <script>
+  (function initSmartAutocompletes() {
+    if (typeof TURKIYE_81_ILLER === 'undefined' || typeof asciiFoldTr === 'undefined') return;
+
+    const ROLE_SUGGESTIONS = [
+      'Tekniker', 'Teknisyen', 'Büro Personeli', 'Muhasebe', 'İnsan Kaynakları',
+      'Çağrı Merkezi', 'Müşteri Temsilcisi', 'Yazılım Geliştirici', 'Bilgisayar İşletmeni',
+      'Grafik Tasarımcı', 'Veri Girişi', 'Sekreter', 'Tıbbi Sekreter', 'Hemşire',
+      'Sağlık Teknikeri', 'Eczane Teknisyeni', 'Hasta Bakıcı', 'Temizlik Görevlisi',
+      'Güvenlik Görevlisi', 'Şoför', 'Kurye', 'Depo Görevlisi', 'Forklift Operatörü',
+      'Satış Danışmanı', 'Kasiyer', 'Mağaza Görevlisi', 'Elektrik Teknikeri',
+      'Makine Teknikeri', 'İnşaat Teknikeri', 'Harita Teknikeri', 'Gıda Teknikeri',
+      'Aşçı', 'Garson', 'Barista', 'Resepsiyonist', 'Otel Personeli', 'Kaynakçı',
+      'Üretim Operatörü', 'Kalite Kontrol', 'Mimar', 'Mühendis', 'Avukat', 'Öğretmen',
+      'Uzaktan / Remote', 'Home Office', 'Part-Time', 'Engelli Kadrosu'
+    ];
+
+    const PUBLIC_SUGGESTIONS = [
+      'Memur', 'Mühendis', 'Tekniker', 'Teknisyen', 'Hemşire', 'Ebe', 'Sağlık Teknikeri',
+      'Tıbbi Dokümantasyon', 'Büro Personeli', 'Veri Hazırlama', 'Bilgisayar İşletmeni',
+      'Avukat', 'Mimar', 'Psikolog', 'Sosyal Çalışmacı', 'Diyetisyen', 'Fizyoterapist',
+      'İmam-Hatip', 'Hizmetli', 'Şoför', 'Koruma ve Güvenlik', 'Zabıt Kâtibi',
+      '3001', '4001', '2001', '6225', '6506', '6510', '6514', '6516', '7205'
+    ];
+
+    const CITY_ALL_OPTIONS = ['Tümü', ...TURKIYE_81_ILLER];
+    const CITY_EMP_OPTIONS = [...TURKIYE_81_ILLER, 'Uzaktan', 'İstanbul / Uzaktan', 'Ankara / Hibrit', 'İzmir / Hibrit'];
+
+    function attachAutocomplete(inputId, { mode = 'single', getOptions, onPick } = {}) {
+      const input = document.getElementById(inputId);
+      if (!input || input.dataset.acAttached === '1') return;
+      input.dataset.acAttached = '1';
+      input.setAttribute('autocomplete', 'off');
+      input.setAttribute('role', 'combobox');
+      input.setAttribute('aria-autocomplete', 'list');
+      input.setAttribute('aria-expanded', 'false');
+
+      const parent = input.parentElement;
+      if (parent && getComputedStyle(parent).position === 'static') {
+        parent.style.position = 'relative';
+      }
+
+      const listId = inputId + '__acList';
+      const list = document.createElement('ul');
+      list.id = listId;
+      list.setAttribute('role', 'listbox');
+      list.className = 'hidden absolute left-0 right-0 z-50 mt-1 max-h-48 overflow-y-auto rounded-xl border border-slate-300 bg-white shadow-xl divide-y divide-slate-100';
+      input.setAttribute('aria-controls', listId);
+      input.insertAdjacentElement('afterend', list);
+
+      let activeIdx = -1;
+      let currentItems = [];
+
+      function getActiveToken() {
+        const raw = input.value || '';
+        if (mode === 'multi') {
+          const parts = raw.split(',');
+          return parts[parts.length - 1].trim();
+        }
+        return raw.trim();
+      }
+
+      function getExistingTokens() {
+        if (mode !== 'multi') return [];
+        return (input.value || '').split(',').map(s => asciiFoldTr(s.trim())).filter(Boolean);
+      }
+
+      function closeList() {
+        list.classList.add('hidden');
+        input.setAttribute('aria-expanded', 'false');
+        activeIdx = -1;
+      }
+
+      function applyChoice(val) {
+        if (mode === 'multi') {
+          if (asciiFoldTr(val) === 'tumu') {
+            input.value = 'Tümü';
+          } else {
+            const parts = (input.value || '').split(',');
+            parts.pop();
+            const cleaned = parts.map(s => s.trim()).filter(s => s && asciiFoldTr(s) !== 'tumu');
+            if (!cleaned.some(s => asciiFoldTr(s) === asciiFoldTr(val))) cleaned.push(val);
+            input.value = cleaned.join(', ') + ', ';
+          }
+        } else {
+          input.value = val;
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        closeList();
+        if (typeof onPick === 'function') onPick(val);
+        if (mode === 'multi') input.focus();
+      }
+
+      function renderList() {
+        const token = getActiveToken();
+        const folded = asciiFoldTr(token);
+        const existing = getExistingTokens();
+        const allOpts = getOptions();
+
+        let matches = allOpts.filter(opt => {
+          const fo = asciiFoldTr(opt);
+          if (mode === 'multi' && existing.slice(0, -1).includes(fo)) return false;
+          if (!folded) return true;
+          return fo.includes(folded);
+        });
+
+        matches.sort((a, b) => {
+          const fa = asciiFoldTr(a), fb = asciiFoldTr(b);
+          const sa = folded && fa.startsWith(folded) ? 0 : 1;
+          const sb = folded && fb.startsWith(folded) ? 0 : 1;
+          if (sa !== sb) return sa - sb;
+          return a.localeCompare(b, 'tr');
+        });
+
+        currentItems = matches.slice(0, 12);
+        if (!currentItems.length) {
+          closeList();
+          return;
+        }
+
+        list.innerHTML = currentItems.map((opt, idx) => `
+          <li role="option" data-ac-idx="${idx}" aria-selected="${idx === activeIdx}" class="cursor-pointer px-3 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 ${idx === activeIdx ? 'bg-indigo-50 text-indigo-800' : 'text-slate-800 hover:bg-indigo-50'}">
+            <span>${escapeHtml(opt)}</span>
+            <span class="text-[11px] font-bold text-indigo-600 shrink-0">${mode === 'multi' ? '+ Ekle' : 'Seç'}</span>
+          </li>
+        `).join('');
+        list.classList.remove('hidden');
+        input.setAttribute('aria-expanded', 'true');
+      }
+
+      list.addEventListener('pointerdown', (e) => {
+        const li = e.target.closest('li[data-ac-idx]');
+        if (!li) return;
+        e.preventDefault();
+        const idx = Number(li.dataset.acIdx);
+        if (currentItems[idx]) applyChoice(currentItems[idx]);
+      });
+
+      input.addEventListener('focus', () => renderList());
+      input.addEventListener('input', () => {
+        activeIdx = -1;
+        renderList();
+      });
+      input.addEventListener('keydown', (e) => {
+        if (list.classList.contains('hidden')) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          activeIdx = Math.min(currentItems.length - 1, activeIdx + 1);
+          renderList();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          activeIdx = Math.max(0, activeIdx - 1);
+          renderList();
+        } else if (e.key === 'Enter' && activeIdx >= 0 && currentItems[activeIdx]) {
+          e.preventDefault();
+          applyChoice(currentItems[activeIdx]);
+        } else if (e.key === 'Escape') {
+          closeList();
+        }
+      });
+      input.addEventListener('blur', () => setTimeout(closeList, 150));
+      document.addEventListener('click', (e) => {
+        if (e.target !== input && !list.contains(e.target)) closeList();
+      });
+    }
+
+    // Attach across the entire app
+    attachAutocomplete('simCitiesInput', { mode: 'multi', getOptions: () => CITY_ALL_OPTIONS });
+    attachAutocomplete('profCities', { mode: 'multi', getOptions: () => CITY_ALL_OPTIONS });
+    attachAutocomplete('empCity', { mode: 'single', getOptions: () => CITY_EMP_OPTIONS });
+    attachAutocomplete('privSearchInput', {
+      mode: 'single',
+      getOptions: () => [...ROLE_SUGGESTIONS, ...TURKIYE_81_ILLER],
+      onPick: () => { if (typeof runPrivateSearch === 'function') runPrivateSearch({ scrollToResults: true }); }
+    });
+    attachAutocomplete('searchInput', {
+      mode: 'single',
+      getOptions: () => [...PUBLIC_SUGGESTIONS, ...TURKIYE_81_ILLER]
+    });
+  })();
+  </script>
+
 </body>
 </html>

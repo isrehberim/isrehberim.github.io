@@ -1,4 +1,4 @@
-İşRehberim — Kurulum ve Güncelleme Notu (v1.0.22)
+İşRehberim — Kurulum ve Güncelleme Notu (v1.0.23)
 ================================================
 Tarih: 18 Aralık 2026
 
@@ -23,7 +23,7 @@ BU SÜRÜMDE NELER DEĞİŞTİ?
    - scripts/canli_veri_cek.py kalıcı hashlib.md5() ID'lere geçirildi + minify çıktı.
    - 2 ilçe yazımı, A.Ş. / T.C. kısaltmaları ve 162 kesik nitelik başlığı temizlendi.
    - robots.txt, sitemap.xml ve viewport-fit=cover + inputmode="decimal" eklendi.
-   - sw.js: isrehberim-v1.0.22
+   - sw.js: isrehberim-v1.0.23
 
 GITHUB'A YÜKLENECEK DOSYALAR:
 - index.html
@@ -36,6 +36,13 @@ GITHUB'A YÜKLENECEK DOSYALAR:
 - data/nitelik_kodlari.json
 - scripts/canli_veri_cek.py
 - scripts/osym_kilavuz_donusturucu.py
+
+v1.0.23 Yenilikleri:
+- Kırık resmî bağlantılar güncellendi: ÖSYM Duyurular (https://osym.gov.tr/) ve Kariyer Kapısı (https://kariyerkapisi.gov.tr/isealim).
+- Özel Sektör sekmesine belirgin "Ara ve Listeyi Yenile" ve "Temizle" butonları eklendi; Enter tuşu ve buton sonuç listesine kaydırıyor.
+- Akıllı Tercih Robotu (Öncelikli Şehirler), Profil (Tercih Edilen İller), Özel Sektör arama, Kamu arama ve İşveren şehir alanlarına tıklanabilir otomatik tamamlama öneri listeleri eklendi.
+- Nitelik Kodu Bulucu Türkçe karakter/yazım toleranslı aramaya geçirildi (dökümantasyon ↔ dokümantasyon dahil).
+- Küçük imla ve tutarlılık düzeltmeleri (Resmî) yapıldı.
 
 v1.0.22 Yenilikleri:
 - İmza İşRehberim açılış animasyonu (hızlı açılışta 1,5 sn, yavaş internette kesintisiz döngü, Hareketi Azalt destekli).
