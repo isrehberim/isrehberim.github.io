@@ -116,8 +116,8 @@ def http_get_text(url, timeout=15):
 
 def check_public_sources():
     sources = [
-        {"id": "osym", "name": "ÖSYM Duyurular", "url": "https://www.osym.gov.tr/TR,8797/duyurular.html"},
-        {"id": "kariyer_kapisi", "name": "Kariyer Kapısı", "url": "https://isealimkariyerkapisi.cbiko.gov.tr/"},
+        {"id": "osym", "name": "ÖSYM Duyurular", "url": "https://osym.gov.tr/"},
+        {"id": "kariyer_kapisi", "name": "Kariyer Kapısı", "url": "https://kariyerkapisi.gov.tr/isealim"},
         {"id": "resmi_gazete", "name": "Resmî Gazete", "url": "https://www.resmigazete.gov.tr/"},
         {"id": "engelsiz_iskur", "name": "Engelsiz İŞKUR", "url": "https://engelsiz.iskur.gov.tr/"},
     ]
@@ -447,7 +447,7 @@ def fetch_public_announcements_and_jobs():
 
     # 1) ÖSYM Duyurular (tr_lower ile büyük harfli KILAVUZ/YERLEŞTİRME/SONUÇ başlıkları yakalanır)
     try:
-        html_osym = http_get_text("https://www.osym.gov.tr/TR,8797/duyurular.html")
+        html_osym = http_get_text("https://osym.gov.tr/")
         for href, raw_text in re.findall(r"""<a[^>]+href=["']([^"']+)["'][^>]*>(.*?)</a>""", html_osym, re.I | re.S):
             title = clean_text(raw_text)
             if len(title) < 18 or len(title) > 220:
