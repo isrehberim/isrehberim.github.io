@@ -5306,5 +5306,81 @@
       </div>
     </div>
   </div>
+  <script>
+    (function () {
+      const SCORE_IDS = ['profEkpssScore', 'profKpssScore', 'simScoreInput', 'obEkpssScore', 'obKpssScore'];
+      const MIN_SCORE = 0;
+      const MAX_SCORE = 100;
+
+      function getHintEl(input) {
+        const hid = input.id + '__scoreHint';
+        let el = document.getElementById(hid);
+        if (!el) {
+          el = document.createElement('p');
+          el.id = hid;
+          el.setAttribute('role', 'status');
+          el.setAttribute('aria-live', 'polite');
+          el.className = 'text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1 hidden';
+          input.insertAdjacentElement('afterend', el);
+        }
+        return el;
+      }
+
+      function showHint(input, msg) {
+        const el = getHintEl(input);
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(() => el.classList.add('hidden'), 5000);
+      }
+
+      function clearHint(input) {
+        const el = document.getElementById(input.id + '__scoreHint');
+        if (el) el.classList.add('hidden');
+      }
+
+      function clampInput(input, isBlur) {
+        const raw = String(input.value || '').trim().replace(',', '.');
+        if (raw === '') {
+          clearHint(input);
+          return;
+        }
+        const num = Number(raw);
+        if (!Number.isFinite(num)) {
+          if (isBlur) {
+            input.value = '';
+            showHint(input, 'Geçersiz puan girişi temizlendi. Lütfen 0 ile 100 arasında bir sayı girin.');
+          }
+          return;
+        }
+        if (num > MAX_SCORE) {
+          input.value = String(MAX_SCORE);
+          showHint(input, `Puan en fazla ${MAX_SCORE} olabilir; girdiğiniz değer ${MAX_SCORE} olarak düzeltildi.`);
+        } else if (num < MIN_SCORE) {
+          input.value = String(MIN_SCORE);
+          showHint(input, `Puan en az ${MIN_SCORE} olabilir; girdiğiniz değer ${MIN_SCORE} olarak düzeltildi.`);
+        } else {
+          clearHint(input);
+        }
+      }
+
+      function bindScoreInputs() {
+        SCORE_IDS.forEach((id) => {
+          const input = document.getElementById(id);
+          if (!input || input.dataset.scoreGuardBound) return;
+          input.dataset.scoreGuardBound = '1';
+          input.addEventListener('input', () => clampInput(input, false));
+          input.addEventListener('change', () => clampInput(input, true));
+          input.addEventListener('blur', () => clampInput(input, true));
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindScoreInputs);
+      } else {
+        bindScoreInputs();
+      }
+    })();
+  </script>
 </body>
 </html>
