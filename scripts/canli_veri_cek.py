@@ -374,47 +374,53 @@ def fetch_remoteok():
     return items
 
 
+def listing_identity(url):
+    return "JOB-" + hashlib.sha256(str(url).strip().encode("utf-8")).hexdigest()[:24]
+
+
 def deduplicate(items):
-    seen = set()
-    unique = []
-    for item in items:
-        if not is_safe_item(item):
+    seen_urls, seen_ids, unique = set(), set(), []
+    for original in items:
+        if not isinstance(original, dict) or not is_safe_item(original):
             continue
-        key = (
-            re.sub(r"\s+", " ", tr_lower(item.get("company", ""))).strip(),
-            re.sub(r"\s+", " ", tr_lower(item.get("title", ""))).strip(),
-            tr_lower(item.get("city", "")).strip(),
-        )
-        if key in seen:
+        item = dict(original)
+        url = str(item.get("url") or "").strip()
+        if not url or url in seen_urls:
             continue
-        seen.add(key)
+        seen_urls.add(url)
+        ident = str(item.get("id") or listing_identity(url))
+        if ident in seen_ids:
+            ident = listing_identity(url)
+        if ident in seen_ids:
+            continue
+        item["id"] = ident
+        seen_ids.add(ident)
         unique.append(item)
     return unique
 
 
 def merge_with_7day_pool(new_items, existing_path):
-    today_iso = datetime.now(timezone.utc).date().isoformat()
-    cutoff_date = (datetime.now(timezone.utc).date() - timedelta(days=7)).isoformat()
-
-    for it in new_items:
-        it["fetched_at"] = today_iso
-
-    old_items = []
-    if os.path.exists(existing_path):
-        try:
-            with open(existing_path, "r", encoding="utf-8") as f:
-                loaded = json.load(f)
-            if isinstance(loaded, list):
-                for it in loaded:
-                    fdate = str(it.get("fetched_at") or today_iso)
-                    if fdate >= cutoff_date:
-                        it.setdefault("fetched_at", fdate)
-                        old_items.append(it)
-        except Exception:
-            old_items = []
-
-    # Yeni gelenler öncelikli (fetched_at bugüne güncellenir), ardından 7 gün içindeki eski tazeler
-    return deduplicate(new_items + old_items)
+    today = datetime.now(timezone.utc).date().isoformat()
+    cutoff = (datetime.now(timezone.utc).date() - timedelta(days=7)).isoformat()
+    old = []
+    try:
+        with open(existing_path, encoding="utf-8") as f:
+            loaded = json.load(f)
+        if isinstance(loaded, list):
+            old = [x for x in loaded if isinstance(x, dict)]
+    except (OSError, ValueError):
+        pass
+    old_ids = {x.get("url"):x.get("id") for x in old if x.get("url") and x.get("id")}
+    fresh = []
+    for original in new_items:
+        item = dict(original)
+        url = item.get("url")
+        item["id"] = old_ids.get(url) or listing_identity(url)
+        item["fetched_at"] = today
+        # fetched_at is last seen, never a claimed publication date.
+        fresh.append(item)
+    retained = [x for x in old if isinstance(x.get("fetched_at"), str) and x["fetched_at"] >= cutoff]
+    return deduplicate(fresh + retained)
 
 
 def detect_city_from_title(title):
@@ -441,6 +447,7 @@ def fetch_public_announcements_and_jobs():
     announcements = []
     live_public_jobs = []
     seen_titles = set()
+    complete = True
     guide_found = False
     guide_title = ""
     guide_url = ""
@@ -467,15 +474,13 @@ def fetch_public_announcements_and_jobs():
                 tag = "ÖSYM Sonuç"
             elif any(k in low for k in ("kılavuz", "tercih", "yerleştirme")):
                 tag = "ÖSYM Kılavuz"
-                if not guide_found:
-                    guide_found = True
-                    guide_title = title
-                    guide_url = full_url
+                # Başlıktan aktif tercih dönemi çıkarılmaz. Tarihler doğrulanana kadar duyuru olarak kalır.
 
             announcements.append({"source": tag, "title": title, "url": full_url})
             if len([a for a in announcements if a["source"].startswith("ÖSYM")]) >= 8:
                 break
     except Exception as e:
+        complete = False
         print(f"[ÖSYM Duyuru] hata: {e}")
 
     # 2) Resmî Gazete Ana Sayfa + Çeşitli İlanlar (Sürekli İşçi, Sözleşmeli Personel, KİT / Bakanlık Alımları)
@@ -544,6 +549,7 @@ def fetch_public_announcements_and_jobs():
                 if len(live_public_jobs) >= 25:
                     break
     except Exception as e:
+        complete = False
         print(f"[Resmî Gazete Duyuru] hata: {e}")
 
     today_iso = datetime.now(timezone.utc).date().isoformat()
@@ -551,6 +557,7 @@ def fetch_public_announcements_and_jobs():
         it["fetched_at"] = today_iso
 
     return {
+        "_complete": complete,
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "has_active_guide": guide_found,
         "guide_title": guide_title,
@@ -568,12 +575,32 @@ def main():
     status_data = check_public_sources()
     pub_ann, live_pub_jobs = fetch_public_announcements_and_jobs()
 
-    with open(os.path.join(DATA_DIR, "kamu_duyurulari.json"), "w", encoding="utf-8") as f:
-        json.dump(pub_ann, f, ensure_ascii=False, separators=(',', ':'))
-    with open(os.path.join(DATA_DIR, "canli_kamu_ilanlari.json"), "w", encoding="utf-8") as f:
-        json.dump(live_pub_jobs, f, ensure_ascii=False, separators=(',', ':'))
-    with open(os.path.join(DATA_DIR, "kaynak_durumu.json"), "w", encoding="utf-8") as f:
-        json.dump(status_data, f, ensure_ascii=False, separators=(',', ':'))
+    complete = pub_ann.pop("_complete", False)
+    now = datetime.now(timezone.utc).isoformat()
+    def read_existing(name, default):
+        try:
+            with open(os.path.join(DATA_DIR, name), encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return default
+    def atomic_write(name, value):
+        path = os.path.join(DATA_DIR, name)
+        with open(path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(value, f, ensure_ascii=False, separators=(',', ':'))
+        os.replace(path + ".tmp", path)
+    old_ann = read_existing("kamu_duyurulari.json", {})
+    if complete and pub_ann.get("announcements"):
+        pub_ann["last_success_at"] = now
+        atomic_write("kamu_duyurulari.json", pub_ann)
+        atomic_write("canli_kamu_ilanlari.json", live_pub_jobs)
+    else:
+        old_ann["last_attempt_at"] = now
+        old_ann["stale"] = True
+        atomic_write("kamu_duyurulari.json", old_ann)
+        print("Kaynaklar eksik veya boş; son başarılı kamu verisi korundu.")
+    status_data["last_attempt_at"] = now
+    status_data["public_update_complete"] = complete and bool(pub_ann.get("announcements"))
+    atomic_write("kaynak_durumu.json", status_data)
 
     if args.only_public:
         print(f"Kamu taraması tamamlandı: {len(pub_ann['announcements'])} duyuru, {len(live_pub_jobs)} canlı kamu ilanı.")
@@ -591,8 +618,10 @@ def main():
 
     ozel_path = os.path.join(DATA_DIR, "ozel_ilanlar.json")
     clean_jobs = merge_with_7day_pool(all_jobs, ozel_path)
-    with open(ozel_path, "w", encoding="utf-8") as f:
-        json.dump(clean_jobs, f, ensure_ascii=False, separators=(',', ':'))
+    if all_jobs and clean_jobs:
+        atomic_write("ozel_ilanlar.json", clean_jobs)
+    else:
+        print("Yeni özel ilan alınamadı; önceki dosya korundu.")
 
     print(
         f"Tamamlandı: {len(status_data['sources'])} kamu kaynağı, "
