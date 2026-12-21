@@ -3723,7 +3723,7 @@
       let candidates = pubPool.filter(j => {
         if (j.exam !== scopeExam || j.eduLevel !== scopeEdu) return false;
         const elig = computeEligibility(j, robotProfile);
-        return elig.status === 'eligible' || elig.status === 'check' || (simulationMode && elig.status === 'ineligible');
+        return !elig.hardBlock && (elig.status === 'eligible' || elig.status === 'check' || (simulationMode && elig.status === 'ineligible'));
       });
 
       if (candidates.length === 0) {

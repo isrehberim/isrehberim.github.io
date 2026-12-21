@@ -51,6 +51,8 @@
     const no = reason => ({status:'ineligible', label:'Uygun Değil', reason});
     const check = reason => ({status:'check', label:'Kontrol Gerekli', reason});
     const yes = () => ({status:'eligible', label:'Beyanla Uyumlu', reason:'Girilen bilgiler temel koşullarla uyumlu. Resmî kılavuzu ayrıca kontrol edin.'});
+    if (Array.isArray(j.qualCodes) && j.qualCodes.map(String).includes('6551') && p.hasSecurityCard !== true)
+      return {...no('Özel güvenlik kimlik kartı (6551) gerekiyor. Profilinizde kartınızın olduğu belirtilmediği için bu kadro otomatik listeye alınmaz.'), hardBlock:true};
     if (j.isLivePublic || j.exam === 'SINAVSIZ' || !Array.isArray(j.qualCodes) || !j.qualCodes.length) return check('İlanın tüm şartlarını resmî kaynaktan kontrol edin.');
     if (!types[j.exam] || !types[j.exam][j.eduLevel]) return check('Sınav ve öğrenim düzeyi doğrulanmalı.');
     if (p.eduLevel !== j.eduLevel) return no('Sınavın öğrenim düzeyi kadroyla eşleşmiyor.');

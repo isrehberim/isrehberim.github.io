@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isrehberim-v1.0.24-cutoff-1';
+const CACHE_NAME = 'isrehberim-v1.0.24-security-2';
 const SHELL = ['./','./index.html','./manifest.json','./quality.js','./storage.js','./accessibility.js',
   './assets/tailwind.css','./assets/chart.umd.min.js','./icons/icon-192.png',
   './icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon.png'];
