@@ -1,0 +1,38 @@
+[
+  {
+    "exam":"KPSS","period":"2026/1","targetLabel":"KPSS-2026/2","mode":"comparable","eduLevel":"Ortaöğretim","scoreType":"P94",
+    "guide":"https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/tablo1_t1d03072026.pdf",
+    "result":"https://dokuman.osym.gov.tr/web/2026/7/kpss-20261-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-ortaogretm-2477sk0t.pdf",
+    "guideFile":"kpss-20261-guide-1.pdf","resultFile":"kpss-20261-result-1.pdf"
+  },
+  {
+    "exam":"KPSS","period":"2026/1","targetLabel":"KPSS-2026/2","mode":"comparable","eduLevel":"Ön Lisans","scoreType":"P93",
+    "guide":"https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/tablo2_t1d03062026.pdf",
+    "result":"https://dokuman.osym.gov.tr/web/2026/7/kpss-20261-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-on-lsans-24zbk8tg.pdf",
+    "guideFile":"kpss-20261-guide-2.pdf","resultFile":"kpss-20261-result-2.pdf"
+  },
+  {
+    "exam":"KPSS","period":"2026/1","targetLabel":"KPSS-2026/2","mode":"comparable","eduLevel":"Lisans","scoreType":"P3",
+    "guide":"https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/tablo3_t1d03072026.pdf",
+    "result":"https://dokuman.osym.gov.tr/web/2026/7/kpss-20261-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-lsans-24q42vum.pdf",
+    "guideFile":"kpss-20261-guide-3.pdf","resultFile":"kpss-20261-result-3.pdf"
+  },
+  {
+    "exam":"EKPSS","period":"2026","targetLabel":"2026-EKPSS Tablo-","mode":"same-period","eduLevel":"Ortaöğretim","scoreType":"EKPSSP1",
+    "guide":"https://dokuman.osym.gov.tr/pdfdokuman/2026/EKPSS/TERCIH/tablo2_eyd08012026.pdf",
+    "result":"https://dokuman.osym.gov.tr/pdfdokuman/2026/EKPSS/YERLESTIRME/minmax-ortaogretim_ekpd02022026.pdf",
+    "guideFile":"table2.pdf","resultFile":"ekpss-2026-ortaogretim-sonuc.pdf"
+  },
+  {
+    "exam":"EKPSS","period":"2026","targetLabel":"2026-EKPSS Tablo-","mode":"same-period","eduLevel":"Ön Lisans","scoreType":"EKPSSP2",
+    "guide":"https://dokuman.osym.gov.tr/pdfdokuman/2026/EKPSS/TERCIH/tablo3_eyd08012026.pdf",
+    "result":"https://dokuman.osym.gov.tr/pdfdokuman/2026/EKPSS/YERLESTIRME/minmax-onlisans_ekpd02022026.pdf",
+    "guideFile":"table3.pdf","resultFile":"ekpss-2026-onlisans-sonuc.pdf"
+  },
+  {
+    "exam":"EKPSS","period":"2026","targetLabel":"2026-EKPSS Tablo-","mode":"same-period","eduLevel":"Lisans","scoreType":"EKPSSP3",
+    "guide":"https://dokuman.osym.gov.tr/pdfdokuman/2026/EKPSS/TERCIH/tablo4_ls8012026.pdf",
+    "result":"https://dokuman.osym.gov.tr/pdfdokuman/2026/EKPSS/YERLESTIRME/minmax-lisans_ekpd02022026.pdf",
+    "guideFile":"table4.pdf","resultFile":"ekpss-2026-lisans-sonuc.pdf"
+  }
+]
