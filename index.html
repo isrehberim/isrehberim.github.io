@@ -1796,9 +1796,8 @@
               state.notifPrefs = { ...state.notifPrefs, ...parsed.notifPrefs };
             }
             const validTabs = ['jobs', 'private', 'cutoffs', 'simulator', 'profile', 'saved'];
-            const hashTab = ((window.location.hash || '').replace('#', '').trim() === 'robot' ? 'simulator' : (window.location.hash || '').replace('#', '').trim());
-            if (validTabs.includes(hashTab)) state.activeTab = hashTab;
-            else state.activeTab = 'jobs';
+            if (validTabs.includes(parsed.activeTab)) state.activeTab = parsed.activeTab;
+            if (['favorites', 'checklist'].includes(parsed.savedSubTab)) state.savedSubTab = parsed.savedSubTab;
           }
         }
       } catch (e) {}
@@ -1820,6 +1819,7 @@
           schemaVersion: 24,
           mode: state.mode,
           activeTab: state.activeTab,
+          savedSubTab: state.savedSubTab,
           prefScope: state.prefScope,
           profile: state.profile,
           savedIds: state.savedIds,
@@ -1979,7 +1979,12 @@
         const sec = document.getElementById('tab-' + t);
         if (sec) sec.classList.toggle('hidden', t !== state.activeTab);
       });
-      try { if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+      try {
+        if (state.activeTab !== 'jobs' || window.location.hash) {
+          const hash = '#' + state.activeTab;
+          if (window.location.hash !== hash) history.replaceState(history.state, '', window.location.pathname + window.location.search + hash);
+        }
+      } catch (_) {}
     }
 
     function getFilteredJobs() {
@@ -3642,7 +3647,7 @@
 
     document.addEventListener('click', (e) => {
       if (e.target.closest('#goToProfileFromRobotBtn') || e.target.closest('#alertGoProfileBtn')) {
-        state.activeTab = 'profile';
+        switchTab('profile');
         renderAll();
       }
       if (e.target.closest('#syncProfileEduBtn')) {
@@ -3907,6 +3912,7 @@
     document.querySelectorAll('.saved-sub-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.savedSubTab = btn.dataset.savedSub;
+        saveState();
         renderSavedAndChecklist();
       });
     });
