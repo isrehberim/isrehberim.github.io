@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isrehberim-v1.0.24';
+const CACHE_NAME = 'isrehberim-v1.0.24-profile-mobile-1';
 const SHELL = ['./','./index.html','./manifest.json','./quality.js','./storage.js','./accessibility.js',
   './assets/tailwind.css','./assets/chart.umd.min.js','./icons/icon-192.png',
   './icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon.png'];
@@ -14,7 +14,7 @@ async function fetchTimed(req) {
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(SHELL);
+    await cache.addAll(SHELL.map(url => new Request(url, {cache:'reload'})));
     await Promise.allSettled(DATA.map(async url => {
       const r = await fetchTimed(url);
       if (r.ok) await cache.put(url, r);

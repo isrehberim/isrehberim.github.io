@@ -2878,8 +2878,7 @@
         if (eduMismatch) {
           alertBox.classList.remove('hidden');
           alertBox.innerHTML = `
-            <span>ℹ️ Profilinizde <strong>${state.profile.eduLevel}</strong> kayıtlı; robot şu an yalnızca bu liste için <strong>${scopeEdu}</strong> olarak çalışır (profiliniz değişmez).</span>
-            <button id="syncProfileEduBtn" type="button" class="focus-ring px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-[11px] hover:bg-amber-700">İstersen Profili ${scopeEdu} Yap</button>
+            <span>ℹ️ Profilinizde ${escapeHtml(state.profile.eduLevel)} kayıtlı. Robot ${escapeHtml(scopeEdu)} için deneme listesi oluşturabilir. Profiliniz değişmez. Bu liste için puan ve nitelik kodlarını isterseniz aşağıdan girin.</span>
           `;
         } else if (missingDocsNote) {
           alertBox.classList.remove('hidden');
@@ -2977,8 +2976,8 @@
                         <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">${escapeHtml(job.city)}${job.district && job.district !== 'Tüm İlçeler' ? ' / ' + escapeHtml(job.district) : ''}</span>
                         ${riskBadge}
                       </div>
-                      <p class="hc-muted text-[11px] text-slate-600 break-words mt-0.5">${escapeHtml(job.institution)}${kTxt} · Taban: <strong>${cutoffTxt}</strong> · Nitelik: ${jCodes}</p>
-                      ${elig.status === 'check' ? `<p class="text-[11px] text-amber-800 font-semibold mt-0.5">⚠️ ${escapeHtml(elig.reason)}</p>` : ''}
+                      <p class="hc-muted text-[11px] text-slate-600 break-words mt-0.5">${escapeHtml(job.institution)}${kTxt} · ${escapeHtml(job.sourceLabel || 'Kaynak kontrol edilmeli')} · Taban: <strong>${cutoffTxt}</strong> · Nitelik: ${jCodes}</p>
+                      ${elig.status !== 'eligible' ? `<p class="text-[11px] text-amber-800 font-semibold mt-0.5">⚠️ ${escapeHtml(elig.reason)}</p>` : ''}
                     </div>
                   </div>
                   <span class="hidden print:inline-block w-5 h-5 border-2 border-slate-800 rounded shrink-0" aria-hidden="true"></span>
@@ -3607,7 +3606,7 @@
       const prefix = newExam === 'KPSS' ? 'kpss' : 'ekpss';
       const savedScore = state.profile.scoreByType?.[type] ?? IRQuality.profileScore(state.profile,newExam,newEdu);
       state.robotDraft = {score: savedScore || '', cities:state.profile.cities || '',
-        qualCodes:state.profile.eduLevel === newEdu ? state.profile.qualCodes : ({'Kura':'1001','Ortaöğretim':'2001','Ön Lisans':'3001','Lisans':'4001'}[newEdu] || '')};
+        qualCodes:state.profile.eduLevel === newEdu ? state.profile.qualCodes : ''};
       document.getElementById('simScoreInput').value = state.robotDraft.score;
       document.getElementById('simQualInput').value = state.robotDraft.qualCodes;
       document.getElementById('simCitiesInput').value = state.robotDraft.cities;
@@ -3624,19 +3623,6 @@
         state.robotDraft.qualCodes = kept.join(', ');
       }
       saveState();
-      const baseMap = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
-      const baseCode = baseMap[scopeEdu];
-      const qualEl = document.getElementById('simQualInput');
-      const curRaw = (qualEl ? qualEl.value : (state.robotDraft?.qualCodes ?? state.profile.qualCodes)) || '';
-      const curCodes = curRaw.split(',').map(c => c.trim()).filter(Boolean);
-      if (baseCode && !curCodes.includes(baseCode)) {
-        const cleaned = curCodes.filter(c => !['1001', '2001', '3001', '4001'].includes(c));
-        cleaned.unshift(baseCode);
-        const nextCodes = cleaned.join(', ');
-        if (qualEl) qualEl.value = nextCodes;
-        state.robotDraft = { ...(state.robotDraft || {}), qualCodes: nextCodes };
-        showToast(`Robot için ${scopeEdu} genel kodu (${baseCode}) eklendi; profiliniz değişmedi.`);
-      }
       saveState();
       renderSavedAndChecklist();
     });
@@ -3694,11 +3680,12 @@
       const trLow = (s) => String(s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().trim();
       const prefCities = String(robotProfile.cities || '').split(',').map(c => trLow(c)).filter(c => c && c !== 'tümü' && c !== 'türkiye' && c !== 'tüm türkiye');
       const userScore = IRQuality.profileScore(robotProfile, scopeExam, scopeEdu) || 0;
-      if (scopeEdu !== 'Kura' && !userScore) {
+      const simulationMode = Boolean(state.profile.eduLevel && state.profile.eduLevel !== scopeEdu);
+      if (scopeEdu !== 'Kura' && !userScore && !simulationMode) {
         showToast('Puan bazlı sıralama için bu sınav ve düzeye ait geçerli puanı girin.'); return;
       }
-      if (state.profile.eduLevel !== scopeEdu) {
-        showToast('Önce profilinizde sınava girdiğiniz öğrenim düzeyini doğrulayın.'); return;
+      if (simulationMode) {
+        showToast('Deneme listesi oluşturuluyor. Profiliniz değişmeyecek.');
       }
 
       if (strategy === 'city_first' && prefCities.length === 0) {
@@ -3723,7 +3710,7 @@
       let candidates = pubPool.filter(j => {
         if (j.exam !== scopeExam || j.eduLevel !== scopeEdu) return false;
         const elig = computeEligibility(j, robotProfile);
-        return elig.status === 'eligible';
+        return elig.status === 'eligible' || (simulationMode && (elig.status === 'check' || elig.status === 'ineligible'));
       });
 
       if (candidates.length === 0) {
@@ -3847,13 +3834,22 @@
         });
       }
 
+      if (simulationMode) {
+        // Keep the selected scope available for exploration. Conditions remain visible on each card.
+        chosen.sort((a, b) => {
+          const priority = j => ({eligible: 0, check: 1, ineligible: 2}[computeEligibility(j, robotProfile).status] ?? 1);
+          return priority(a) - priority(b);
+        });
+      }
       const chosenIds = chosen.map(j => j.id);
       const pubMap = Object.fromEntries(pubPool.map(j => [j.id, j]));
       const otherIds = state.robotIds.filter(sid => !(pubMap[sid] && pubMap[sid].exam === scopeExam && pubMap[sid].eduLevel === scopeEdu));
       state.robotIds = [...new Set([...chosenIds, ...otherIds])];
       saveState();
       renderSavedAndChecklist();
-      const msg = `Tercih Robotu ${chosenIds.length} kadroyu seçili stratejiye göre 1–${chosenIds.length} arasında sıraladı.`;
+      const msg = simulationMode
+        ? `Deneme listesi ${chosenIds.length} kadro içeriyor. Nitelik uyarılarını ve kılavuzu kontrol edin.`
+        : `Tercih Robotu ${chosenIds.length} kadroyu seçili stratejiye göre 1–${chosenIds.length} arasında sıraladı.`;
       showToast(msg);
       announceSR(msg);
     });
