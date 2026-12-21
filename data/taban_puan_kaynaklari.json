@@ -1,0 +1,137 @@
+{
+  "updatedAt": "2026-12-21",
+  "totalKadrolar": 2800,
+  "withVerifiedOfficialCutoff": 2398,
+  "matchTypeCounts": {
+    "kura": 36,
+    "exact_code": 848,
+    "unfilled": 94,
+    "institution_city_title": 981,
+    "city_title": 569,
+    "new": 272
+  },
+  "byMatchTypeAndPeriod": [
+    {
+      "matchType": "city_title",
+      "period": "KPSS-2025/2",
+      "count": 196
+    },
+    {
+      "matchType": "city_title",
+      "period": "KPSS-2026/1",
+      "count": 373
+    },
+    {
+      "matchType": "exact_code",
+      "period": "2026-EKPSS",
+      "count": 848
+    },
+    {
+      "matchType": "institution_city_title",
+      "period": "KPSS-2025/2",
+      "count": 354
+    },
+    {
+      "matchType": "institution_city_title",
+      "period": "KPSS-2026/1",
+      "count": 627
+    },
+    {
+      "matchType": "unfilled",
+      "period": "2026-EKPSS",
+      "count": 94
+    }
+  ],
+  "sourcePdfs": [
+    {
+      "file": "minmax-lisans_ekpd02022026.pdf",
+      "exam": "EKPSS",
+      "period": "2026-EKPSS",
+      "eduLevel": "Lisans",
+      "rows": 555,
+      "filledScores": 461,
+      "unfilledOrDash": 94,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "minmax-onlisans_ekpd02022026.pdf",
+      "exam": "EKPSS",
+      "period": "2026-EKPSS",
+      "eduLevel": "Ön Lisans",
+      "rows": 164,
+      "filledScores": 164,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "minmax-ortaogretim_ekpd02022026.pdf",
+      "exam": "EKPSS",
+      "period": "2026-EKPSS",
+      "eduLevel": "Ortaöğretim",
+      "rows": 223,
+      "filledScores": 223,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "kpss-20261-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-lsans-24q42vum.pdf",
+      "exam": "KPSS",
+      "period": "KPSS-2026/1",
+      "eduLevel": "Lisans",
+      "rows": 555,
+      "filledScores": 554,
+      "unfilledOrDash": 1,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "kpss-20261-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-on-lsans-24zbk8tg.pdf",
+      "exam": "KPSS",
+      "period": "KPSS-2026/1",
+      "eduLevel": "Ön Lisans",
+      "rows": 410,
+      "filledScores": 410,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "kpss-20261-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-ortaogretm-2477sk0t.pdf",
+      "exam": "KPSS",
+      "period": "KPSS-2026/1",
+      "eduLevel": "Ortaöğretim",
+      "rows": 141,
+      "filledScores": 141,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "minmaxlisans07012026.pdf",
+      "exam": "KPSS",
+      "period": "KPSS-2025/2",
+      "eduLevel": "Lisans",
+      "rows": 990,
+      "filledScores": 990,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "minmaxonl07012026.pdf",
+      "exam": "KPSS",
+      "period": "KPSS-2025/2",
+      "eduLevel": "Ön Lisans",
+      "rows": 570,
+      "filledScores": 570,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "minmaxort07012025.pdf",
+      "exam": "KPSS",
+      "period": "KPSS-2025/2",
+      "eduLevel": "Ortaöğretim",
+      "rows": 248,
+      "filledScores": 248,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    }
+  ]
+}
