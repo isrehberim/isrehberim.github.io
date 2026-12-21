@@ -1,0 +1,28 @@
+name: İşRehberim Otomatik Kontrol
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python ve Node.js hazırla
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Node.js hazırla
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Otomatik kalite ve veri kontrollerini çalıştır
+        run: python3 tests/kontrol.py
