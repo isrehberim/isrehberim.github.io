@@ -16,6 +16,6 @@ jobs:
         with:
           python-version: '3.11'
       - name: Uygulama kontrolleri
-        run: node --test tests/quality.test.cjs tests/worker.test.cjs
+        run: node --test tests/quality.test.cjs tests/worker.test.cjs tests/cutoff-references.test.cjs
       - name: Veri toplama kontrolleri
         run: python -m unittest discover -s tests -p 'test_*.py'
