@@ -31,6 +31,15 @@ jobs:
           CAREERJET_AFFID: ${{ secrets.CAREERJET_AFFID }}
         run: python3 scripts/canli_veri_cek.py
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Güncelleme sonrası kontroller
+        run: |
+          node --test tests/quality.test.cjs tests/worker.test.cjs
+          python3 -m unittest discover -s tests -p 'test_*.py'
+
       - name: Değişiklik varsa kaydet
         run: |
           git config user.name "IsRehberim Bot"
