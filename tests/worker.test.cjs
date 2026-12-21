@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname,'../sw.js'),'utf8');
+const currentCache = source.match(/const CACHE_NAME = '([^']+)'/)[1];
 function setup(fetchImpl) {
   const handlers = {}, deleted = [], store = new Map();
   const cache = {
@@ -10,7 +11,7 @@ function setup(fetchImpl) {
     put: async (key,value) => store.set(typeof key === 'string' ? key : key.url,value),
     match: async key => store.get(typeof key === 'string' ? key : key.url)
   };
-  const caches = {open:async()=>cache, keys:async()=>['isrehberim-v1.0.23','isrehberim-v1.0.24','other-app'],
+  const caches = {open:async()=>cache, keys:async()=>['isrehberim-v1.0.23',currentCache,'other-app'],
     delete:async key=>deleted.push(key)};
   const self = {location:{origin:'https://example.org'},addEventListener:(name,fn)=>handlers[name]=fn,
     clients:{claim:async()=>{}},skipWaiting:async()=>{}};
