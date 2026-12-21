@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+from urllib.parse import urlsplit
 import pdfplumber
 
 SERVICE_CLASS_MAP = {
@@ -62,7 +63,9 @@ def tr_title(text: str) -> str:
 
 
 def detect_meta(first_page_text: str):
-    t = (first_page_text or "").upper()
+    t = (first_page_text or "").replace("i", "İ").replace("ı", "I").upper()
+    if "KPSS" not in t:
+        raise ValueError("Sınav türü ilk sayfadan doğrulanamadı.")
     exam = "EKPSS" if "EKPSS" in t else "KPSS"
     if "ORTAÖĞRETİM" in t:
         edu = "Ortaöğretim"
@@ -73,37 +76,42 @@ def detect_meta(first_page_text: str):
     elif "İLKOKUL" in t or "ORTAOKUL" in t or "KURA" in t:
         edu = "Kura"
         score_type = "Sınavsız · Noter Kurası"
-    else:
+    elif "LİSANS" in t or "LISANS" in t:
         edu = "Lisans"
         score_type = "EKPSSP3" if exam == "EKPSS" else "P3"
+    else:
+        raise ValueError("Öğrenim düzeyi ilk sayfadan doğrulanamadı.")
     return exam, edu, score_type
 
 
 def load_exact_cutoff_map(prev_json_path: str) -> dict:
+    """Only explicitly reviewed, source-backed evidence may be carried forward."""
     if not prev_json_path or not os.path.exists(prev_json_path):
         return {}
     try:
-        with open(prev_json_path, "r", encoding="utf-8") as f:
-            prev_items = json.load(f)
-    except Exception:
+        with open(prev_json_path, encoding="utf-8") as f:
+            rows = json.load(f)
+    except (OSError, ValueError):
         return {}
-    cutoff_map = {}
-    for item in prev_items:
-        lc = item.get("lastCutoff")
-        if not isinstance(lc, (int, float)) or lc <= 0:
+    result = {}
+    for item in rows if isinstance(rows, list) else []:
+        if not isinstance(item, dict):
             continue
-        key = (
-            norm_key(item.get("exam", "")),
-            norm_key(item.get("eduLevel", "")),
-            norm_key(item.get("institution", "")),
-            norm_key(item.get("title", "")),
-            norm_key(item.get("city", "")),
-        )
-        # Birebir eşleşmede en güncel/düşük tabanı sakla
-        if key not in cutoff_map or lc < cutoff_map[key]:
-            cutoff_map[key] = float(lc)
-    return cutoff_map
-
+        evidence = item.get("cutoffEvidence") or {}
+        if not isinstance(evidence, dict):
+            continue
+        try:
+            source = urlsplit(evidence.get("source", ""))
+            value = float(evidence.get("score", 0))
+        except (TypeError, ValueError):
+            continue
+        if not (evidence.get("verified") is True and evidence.get("matchMethod") == "reviewed"
+                and source.scheme == "https" and (source.hostname == "osym.gov.tr" or (source.hostname or "").endswith(".osym.gov.tr"))
+                and 0 < value <= 100 and evidence.get("period") and re.fullmatch(r"\d{9}", str(evidence.get("sourceJobCode", "")))
+                and evidence.get("targetJobId") == item.get("id")):
+            continue
+        result[item["id"]] = evidence
+    return result
 
 def convert_pdf(pdf_path: str, out_json: str, prev_json_path: str = ""):
     exact_cutoffs = load_exact_cutoff_map(prev_json_path)
@@ -122,7 +130,7 @@ def convert_pdf(pdf_path: str, out_json: str, prev_json_path: str = ""):
                     if not row or not row[0]:
                         continue
                     osym_code = re.sub(r"\s+", "", str(row[0]))
-                    if not osym_code.isdigit() or len(osym_code) < 6:
+                    if not osym_code.isdigit() or len(osym_code) != 9:
                         continue
 
                     institution = tr_title(row[2] if len(row) > 2 else "")
@@ -158,14 +166,16 @@ def convert_pdf(pdf_path: str, out_json: str, prev_json_path: str = ""):
                         special_notes.append("7xxx özel şart kodlarını kılavuzdan kontrol ediniz")
 
                     is_kura = exam == "EKPSS" and edu == "Kura"
-                    exact_key = (
-                        norm_key(exam),
-                        norm_key(edu),
-                        norm_key(institution),
-                        norm_key(full_title),
-                        norm_key(city),
-                    )
-                    last_cutoff = None if is_kura else exact_cutoffs.get(exact_key)
+                    evidence = exact_cutoffs.get(f"osym-{osym_code}")
+                    # Reused code alone is insufficient. Check all current dimensions.
+                    if evidence and (evidence.get("exam") != exam or evidence.get("eduLevel") != edu
+                            or evidence.get("scoreType") != score_type
+                            or evidence.get("institution") != institution
+                            or evidence.get("title") != full_title or evidence.get("city") != city
+                            or evidence.get("district") != loc
+                            or sorted(evidence.get("qualCodes", [])) != sorted(qual_codes)):
+                        evidence = None
+                    last_cutoff = None if is_kura or not evidence else evidence.get("score")
                     if not is_kura:
                         if last_cutoff is not None:
                             matched_count += 1
@@ -189,15 +199,19 @@ def convert_pdf(pdf_path: str, out_json: str, prev_json_path: str = ""):
                         "requiresComputerCert": requires_comp,
                         "requiresManualDocCheck": False,
                         "lastCutoff": last_cutoff,
-                        "isNewOpening": (not is_kura and last_cutoff is None),
+                        "cutoffEvidence": evidence if last_cutoff is not None else None,
+                        "isNewOpening": False,
                         "deadlineDays": 10,
                         "isUpdated": False,
                         "isNew": True,
                         "officialUrl": "https://ais.osym.gov.tr/",
                     })
 
-    with open(out_json, "w", encoding="utf-8") as f:
+    if not records or len({r["id"] for r in records}) != len(records) or any(not r["qualCodes"] or not r["institution"] or not r["title"] or not r["city"] for r in records):
+        raise ValueError("Dönüşüm eksik veya yinelenen kayıt içeriyor. Önceki dosya korundu.")
+    with open(out_json + ".tmp", "w", encoding="utf-8") as f:
         json.dump(records, f, ensure_ascii=False, indent=2)
+    os.replace(out_json + ".tmp", out_json)
     print(
         f"Toplam {len(records)} ÖSYM kadrosu dönüştürüldü -> {out_json} "
         f"(Birebir önceki taban aktarılan: {matched_count}, Yeni açılan/tabansız: {new_opening_count})"
