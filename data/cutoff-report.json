@@ -1,0 +1,58 @@
+{
+  "sources": [
+    {
+      "period": "2026/1",
+      "eduLevel": "Ortaöğretim",
+      "guideCodes": 141,
+      "resultCodes": 141,
+      "matched": 27,
+      "ambiguous": 0,
+      "unmatched": 157
+    },
+    {
+      "period": "2026/1",
+      "eduLevel": "Ön Lisans",
+      "guideCodes": 410,
+      "resultCodes": 410,
+      "matched": 84,
+      "ambiguous": 1,
+      "unmatched": 571
+    },
+    {
+      "period": "2026/1",
+      "eduLevel": "Lisans",
+      "guideCodes": 555,
+      "resultCodes": 554,
+      "matched": 118,
+      "ambiguous": 1,
+      "unmatched": 863
+    },
+    {
+      "period": "2026",
+      "eduLevel": "Ortaöğretim",
+      "guideCodes": 223,
+      "resultCodes": 223,
+      "matched": 214,
+      "ambiguous": 0,
+      "unmatched": 9
+    },
+    {
+      "period": "2026",
+      "eduLevel": "Ön Lisans",
+      "guideCodes": 164,
+      "resultCodes": 164,
+      "matched": 164,
+      "ambiguous": 0,
+      "unmatched": 0
+    },
+    {
+      "period": "2026",
+      "eduLevel": "Lisans",
+      "guideCodes": 555,
+      "resultCodes": 461,
+      "matched": 409,
+      "ambiguous": 0,
+      "unmatched": 146
+    }
+  ]
+}
