@@ -24,12 +24,27 @@
     if (!expected || expected === 'Kura' || normalizeType(p[prefix + 'Type']) !== expected) return null;
     return score(p[prefix + 'Score']);
   }
+  function jobSignature(j) {
+    return JSON.stringify([j.exam,j.eduLevel,normalizeType(j.scoreType),j.title,j.institution,
+      j.city,j.district || '',[...new Set((j.qualCodes || []).map(String))].sort(),
+      [...(j.specialConditions || [])].sort()]);
+  }
+  function officialUrl(value) {
+    try {
+      const u = new URL(value);
+      return u.protocol === 'https:' && /(^|\.)osym\.gov\.tr$/i.test(u.hostname) && !u.username && !u.password;
+    } catch (_) { return false; }
+  }
   function cutoff(job) {
     const c = job.cutoffEvidence;
-    let source;
-    try { source = new URL(c?.source); } catch (_) { return null; }
-    if (!c || c.verified !== true || source.protocol !== 'https:' || !/(^|\.)osym\.gov\.tr$/i.test(source.hostname) || !c.period || !/^\d{9}$/.test(c.sourceJobCode || '') || c.targetJobId !== job.id || c.matchMethod !== 'reviewed' ||
+    if (!c || c.verified !== true || !officialUrl(c.source) || !c.period || !/^\d{9}$/.test(c.sourceJobCode || '') || c.targetJobId !== job.id ||
         c.exam !== job.exam || c.eduLevel !== job.eduLevel || normalizeType(c.scoreType) !== normalizeType(job.scoreType)) return null;
+    if (c.matchMethod === 'official-comparable' || c.matchMethod === 'same-period-code') {
+      if (!officialUrl(c.guideSource) || c.targetSignature !== jobSignature(job) ||
+          !/^\d{1,3},\d{5}$/.test(c.rawScore || '') ||
+          Math.round(Number(c.rawScore.replace(',','.')) * 100) / 100 !== c.score) return null;
+      if (c.matchMethod === 'same-period-code' && job.id !== 'osym-' + c.sourceJobCode) return null;
+    } else if (c.matchMethod !== 'reviewed') return null;
     return score(c.score);
   }
   function eligibility(j, p) {
@@ -93,5 +108,5 @@
     }
     return '';
   }
-  return {types, codes, normalizeType, score, profileScore, cutoff, eligibility, validImport};
+  return {types, codes, normalizeType, score, profileScore, jobSignature, officialUrl, cutoff, eligibility, validImport};
 });
