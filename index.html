@@ -1099,6 +1099,10 @@
           </div>
         </div>
         <p id="robotStrategyHint" class="text-[11px] leading-snug text-indigo-800 bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-2" role="status"></p>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none px-1">
+          <input id="robotBranchOnlyChk" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4" />
+          <span>Sadece bölümümle özel eşleşen kadroları göster <span class="font-normal text-slate-500">(genel 2001/3001/4001 hariç)</span></span>
+        </label>
 
         <!-- Robot İçin Temel Bilgiler (Doğrudan Buradan Düzenlenebilir) -->
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 sm:p-3.5 space-y-2.5">
@@ -1664,9 +1668,91 @@
           QUAL_CODE_CATALOG = data;
           QUAL_CODE_DICT = Object.fromEntries(data.map(x => [x.code, x.desc]));
           if (typeof renderQualFinderList === 'function') renderQualFinderList();
+          if (typeof renderAll === 'function') renderAll();
         }
       } catch (_) {}
     })();
+
+    const SHORT_BRANCH_LABELS = {
+      '2089': 'Anestezi',
+      '2101': 'Tıbbi Sekreterlik',
+      '3005': 'İlk ve Acil Yardım / Paramedik',
+      '3007': 'Anestezi',
+      '3008': 'Eczane Hizmetleri',
+      '3011': 'Ağız ve Diş Sağlığı',
+      '3013': 'Diş Protez',
+      '3017': 'Hemşirelik / Sağlık Memurluğu',
+      '3023': 'Tıbbi Laboratuvar',
+      '3025': 'Patoloji Laboratuvar',
+      '3037': 'Tıbbi Görüntüleme / Radyoloji',
+      '3041': 'Elektronörofizyoloji',
+      '3047': 'Tıbbi Dokümantasyon ve Sekreterlik',
+      '3057': 'Diyaliz',
+      '4605': 'Hemşirelik',
+    };
+
+    const GENERIC_SERVICE_PARENS = /(teknik hizmetler|sağlık hizmetleri|genel idare hizmetleri|yardımcı hizmetler|avukatlık hizmetleri|din hizmetleri)/i;
+    const SELF_EXPLANATORY_TITLES = /^(avukat|mimar|veteriner|hemşire|ebe|psikolog|diyetisyen|fizyoterapist|eczacı|şehir plancısı|imam-hatip|kuran kursu öğreticisi|müezzin|sosyal çalışmacı|çocuk gelişimcisi|hizmetli)/i;
+    const NON_BRANCH_CODES = new Set(['999', '1000', '1001', '2001', '3001', '4001', '1101', '1103']);
+
+    function formatShortBranchLabel(code) {
+      const cs = String(code || '').trim();
+      if (!cs) return '';
+      if (SHORT_BRANCH_LABELS[cs]) return SHORT_BRANCH_LABELS[cs];
+      let d = String(QUAL_CODE_DICT[cs] || '').trim();
+      if (!d) return '';
+      d = d.replace(/^(Ön Lisans|Lisans|Ortaöğretim|İlköğretim)\s*[—–-]\s*/i, '');
+      d = d.replace(/^Ortaöğretim\s+Kurumlarının\s+/i, '');
+      d = d.replace(/\s+(önlisans|ön lisans|lisans|ortaöğretim|lise)\s+(program|alan|dal|bölüm).*$/i, '');
+      d = d.replace(/\s+(alanından|dalından|bölümünden|programından|programlarının|mezun olmak|mezunu olmak).*$/i, '');
+      d = d.replace(/\s+(alanı|dalı)\s*[-—–].*$/i, '');
+      d = d.replace(/[.,;:\s]+$/g, '').trim();
+      if (!d) return '';
+      const parts = d.split(/,\s*/).map(p => p.trim()).filter(Boolean);
+      let label = parts[0] || d;
+      label = label.replace(/\s+(veya|ya da)\s+.*$/i, '').trim();
+      label = label.replace(/\s+Mühendisliği$/i, '');
+      label = label.replace(/\s+(alanı|dalı|programı|teknolojileri|teknolojisi)$/i, '').trim();
+      if (label.length > 34) label = label.slice(0, 32).trim() + '…';
+      return label;
+    }
+
+    function getJobBranchSuffix(job) {
+      if (!job || !Array.isArray(job.qualCodes)) return '';
+      const rawTitle = String(job.title || '').trim();
+      if (SELF_EXPLANATORY_TITLES.test(rawTitle)) return '';
+      const bCodes = job.qualCodes
+        .map(c => String(c || '').trim())
+        .filter(c => /^[234]\d{3}$/.test(c) && !NON_BRANCH_CODES.has(c));
+      if (bCodes.length === 0) return '';
+      const labels = [];
+      for (const c of bCodes) {
+        const lbl = formatShortBranchLabel(c);
+        if (lbl && !labels.some(x => trLower(x) === trLower(lbl))) {
+          labels.push(lbl);
+        }
+        if (labels.length >= 2) break;
+      }
+      if (labels.length === 0) return '';
+      const joined = labels.join(' / ');
+      return bCodes.length > 2 ? `${joined} +${bCodes.length - 2}` : joined;
+    }
+
+    function getDisplayJobTitle(job) {
+      const rawTitle = String((job && job.title) || '').trim();
+      if (!rawTitle) return '';
+      // Keep specific non-generic parentheticals as-is
+      const parenMatch = rawTitle.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+      if (parenMatch && !GENERIC_SERVICE_PARENS.test(parenMatch[2])) {
+        return rawTitle;
+      }
+      const suffix = getJobBranchSuffix(job);
+      if (!suffix) return rawTitle;
+      const baseTitle = parenMatch ? parenMatch[1].trim() : rawTitle;
+      // Avoid repeating if the title already contains the exact branch label
+      if (trLower(baseTitle).includes(trLower(suffix.split(' / ')[0]))) return rawTitle;
+      return `${baseTitle} (${suffix})`;
+    }
 
     function getAllJobs() {
       const base = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
@@ -2163,7 +2249,7 @@
 
         if (q) {
           const jCodes = Array.isArray(job.qualCodes) ? job.qualCodes.join(' ') : '';
-          const hay = trLower(`${job.title} ${job.institution} ${job.city} ${jCodes} ${job.scoreType}`);
+          const hay = trLower(`${getDisplayJobTitle(job)} ${job.title} ${job.institution} ${job.city} ${jCodes} ${job.scoreType}`);
           if (q.includes(',')) {
             const tokens = q.split(',').map(t => t.trim()).filter(Boolean);
             if (tokens.length > 0 && !tokens.some(t => hay.includes(t))) return false;
@@ -2245,7 +2331,7 @@
                 ${job.isUpdated ? `<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 text-xs font-bold">${escapeHtml(job.updateNote || 'Güncellendi')}</span>` : ''}
                 ${eligBadge}
               </div>
-              <h3 class="text-base sm:text-lg font-bold">${escapeHtml(job.title)}</h3>
+              <h3 class="text-base sm:text-lg font-bold">${escapeHtml(getDisplayJobTitle(job))}</h3>
               <p class="hc-muted text-sm text-slate-700 font-medium">${escapeHtml(job.institution)} · <span class="font-semibold">${escapeHtml(job.city)}</span></p>
             </div>
             <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
@@ -3091,7 +3177,7 @@
                 return `
                   <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div class="space-y-0.5">
-                      <p class="text-xs sm:text-sm font-bold">${escapeHtml(job.title)} — <span class="font-medium text-slate-600">${escapeHtml(job.institution)} (${escapeHtml(job.city)})</span></p>
+                      <p class="text-xs sm:text-sm font-bold">${escapeHtml(getDisplayJobTitle(job))} — <span class="font-medium text-slate-600">${escapeHtml(job.institution)} (${escapeHtml(job.city)})</span></p>
                       <p class="text-[11px] text-slate-500">Nitelik: ${jCodes} · Durum: <strong>${escapeHtml(elig.label)}</strong> ${cTxt}</p>
                     </div>
                     <button type="button" data-robot-id="${escapeHtml(job.id)}" class="robot-toggle-btn focus-ring shrink-0 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">
@@ -3138,7 +3224,7 @@
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-1.5">
                         <span class="font-mono text-xs font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">${escapeHtml(osymCode)}</span>
-                        <span class="text-xs sm:text-sm font-bold text-slate-900 break-words leading-snug">${escapeHtml(job.title)}</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-900 break-words leading-snug">${escapeHtml(getDisplayJobTitle(job))}</span>
                         <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">${escapeHtml(job.city)}${job.district && job.district !== 'Tüm İlçeler' ? ' / ' + escapeHtml(job.district) : ''}</span>
                         ${riskBadge}
                       </div>
@@ -3807,6 +3893,11 @@
       }
       saveState();
       updateRobotStrategyHint();
+    document.getElementById('robotBranchOnlyChk')?.addEventListener('change', () => {
+      if (state.robotIds && state.robotIds.length > 0) {
+        document.getElementById('runRobotBtn')?.click();
+      }
+    });
       if (state.robotIds.length > 0 && typeof document.getElementById('runRobotBtn')?.click === 'function') {
         document.getElementById('runRobotBtn').click();
       }
@@ -3921,11 +4012,18 @@
       };
       const getDiff = (job) => (userScore > 0 && typeof job.lastCutoff === 'number' && !Number.isNaN(job.lastCutoff)) ? (userScore - job.lastCutoff) : null;
 
+      const branchOnly = Boolean(document.getElementById('robotBranchOnlyChk')?.checked);
       let candidates = pubPool.filter(j => {
         if (j.exam !== scopeExam || j.eduLevel !== scopeEdu) return false;
         const elig = computeEligibility(j, robotProfile);
-        return elig.status === 'eligible' || elig.status === 'check';
+        if (elig.status !== 'eligible' && elig.status !== 'check') return false;
+        if (branchOnly && branchCodes.length > 0 && !hasBranchMatch(j)) return false;
+        return true;
       });
+      if (branchOnly && branchCodes.length > 0 && candidates.length === 0) {
+        showToast(`Girdiğiniz bölüm koduyla (${branchCodes.join(', ')}) özel eşleşen ${scopeExam} ${scopeEdu} kadrosu bulunamadı. Genel kadrolar için kutucuğu kaldırın.`);
+        return;
+      }
 
       if (candidates.length === 0) {
         const baseMap = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
@@ -4479,7 +4577,7 @@
         if ('speechSynthesis' in window) {
           try {
             window.speechSynthesis.cancel();
-            const text = `${job.institution}, ${job.title}, ${job.city}. Sınav türü: ${job.scoreType}. Durum: ${elig.label}. ${elig.reason}.`;
+            const text = `${job.institution}, ${getDisplayJobTitle(job)}, ${job.city}. Sınav türü: ${job.scoreType}. Durum: ${elig.label}. ${elig.reason}.`;
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'tr-TR';
             u.rate = 0.95;
