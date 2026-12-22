@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>İşRehberim — İş ve Atama Rehberim</title>
+  <title>İşRehberim — EKPSS, KPSS ve Erişilebilir İş Rehberi</title>
   <meta name="theme-color" content="#033a35" />
   <meta name="description" content="EKPSS, KPSS, Kura, Kariyer Kapısı, Engelsiz İŞKUR ve özel sektör iş ilanları için erişilebilir takip ve tercih asistanı." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -458,7 +458,7 @@
       </div>
 
       <!-- Aktif KPSS-2026/2 Tercih Dönemi Bildirimi -->
-      <div class="hc-card rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" role="status" aria-label="Aktif KPSS-2026/2 Tercih Dönemi">
+      <div id="kpssActiveBanner" class="hc-card rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" role="status" aria-label="Aktif KPSS-2026/2 Tercih Dönemi">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[11px] font-extrabold">AKTİF KILAVUZ</span>
@@ -474,7 +474,7 @@
 
       <div class="flex justify-center">
         <button id="toggleArchiveBtn" type="button" aria-expanded="false" aria-controls="osymArchiveWrap" class="focus-ring px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
-          KPSS-2026/2 & EKPSS Tüm Kadroları Göster (2.800) ▼
+          KPSS-2026/2 (1.822) & EKPSS (978) Tüm Kadroları Göster ▼
         </button>
       </div>
 
@@ -1012,7 +1012,7 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="empEmail" class="block text-xs font-semibold mb-1">Kurumsal E-posta (Teyit İçin) *</label>
+              <label for="empEmail" class="block text-xs font-semibold mb-1">E-posta (Teyit İçin) *</label>
               <input id="empEmail" type="email" required placeholder="ik@sirketiniz.com.tr" class="focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             </div>
             <div>
@@ -1176,7 +1176,7 @@
           <div class="space-y-2 text-xs sm:text-sm">
             <details class="rounded-xl border border-slate-200 p-3 bg-slate-50">
               <summary class="font-bold cursor-pointer focus-ring">1. Okulda bilgisayar dersi gördüm, 6225 sertifikası yerine geçer mi?</summary>
-              <p class="hc-muted mt-1.5 text-slate-700">Genellikle örgün eğitimde en az 2 dönem (veya kılavuzda belirtilen saat kadar) bilgisayar dersi aldığınızı transkriptle belgelediğinizde 6225 şartı sağlanmış sayılır; ancak her kılavuzun özel şartlar bölümünden teyit edilmelidir.</p>
+              <p class="hc-muted mt-1.5 text-slate-700">ÖSYM KPSS-2026/2 Tercih Kılavuzu <strong>Madde 3.9</strong>'a göre öğrenimi sırasında <strong>zorunlu, ortak veya seçmeli</strong> bilgisayar dersi alan ve bunu resmî belgeyle (transkript vb.) kanıtlayan adaylar 6225 niteliğine sahip sayılır. Güncel kılavuzun özel şartlar bölümünden mutlaka teyit edin. <a href="https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline font-semibold">Resmî KPSS-2026/2 Kılavuzu (PDF) ↗</a></p>
             </details>
             <details class="rounded-xl border border-slate-200 p-3 bg-slate-50">
               <summary class="font-bold cursor-pointer focus-ring">2. Ön lisans veya lisans mezunuyum; lise / kura kadrosu seçebilir miyim?</summary>
@@ -1193,7 +1193,8 @@
             <details class="rounded-xl border border-slate-200 p-3 bg-slate-50">
               <summary class="font-bold cursor-pointer focus-ring">5. Askerlikten muafım veya tecilliyim; askerlik şartlı kadroya başvurabilir miyim?</summary>
               <p class="hc-muted mt-1.5 text-slate-700">Kılavuzlarda genellikle "yapmış, muaf veya tecilli olmak" şartı birlikte aranır; ancak bazı özel kadrolar yalnızca "fiilen yapmış" şartı koyabildiğinden ilanın özel şartı kontrol edilmelidir.</p>
-            </details>
+                        </details>
+            <p class="text-[11px] text-slate-600 pt-1">Kesin hüküm için daima güncel resmî kılavuz esas alınır: <a href="https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline font-semibold">ÖSYM KPSS-2026/2 Genel Bilgiler (PDF) ↗</a></p>
           </div>
         </div>
       </div>
@@ -1563,6 +1564,13 @@
       return String(s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
     }
 
+    function guvenliUrl(raw) {
+      if (!raw || typeof raw !== 'string') return '#';
+      const trimmed = raw.trim();
+      if (/^https:\/\//i.test(trimmed)) return trimmed;
+      return '#';
+    }
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1808,7 +1816,17 @@
           notifRead: state.notifRead,
           notifPrefs: state.notifPrefs
         }));
-      } catch (e) {}
+      } catch (e) {
+        if (!window._saveWarnShown) {
+          window._saveWarnShown = true;
+          const warn = document.createElement('div');
+          warn.setAttribute('role', 'alert');
+          warn.className = 'fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 rounded-xl bg-amber-100 border border-amber-400 text-amber-950 px-3.5 py-2.5 text-xs font-semibold shadow-lg';
+          warn.textContent = 'Tarayıcı depolaması kapalı veya dolu olduğu için tercih listeniz bu cihazda kaydedilemedi.';
+          document.body.appendChild(warn);
+          setTimeout(() => warn.remove(), 6000);
+        }
+      }
     }
 
     function announceSR(msg) {
@@ -1830,6 +1848,8 @@
 
     function computeEligibility(job, profile) {
       const userCodes = splitQualCodes(profile.qualCodes);
+      const generalCode = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' }[profile.eduLevel];
+      if (generalCode && !userCodes.includes(generalCode)) userCodes.push(generalCode);
       const jobCodes = Array.isArray(job.qualCodes) ? job.qualCodes : [];
       const eduOrder = { 'Kura': 1, 'Ortaöğretim': 2, 'Ön Lisans': 3, 'Lisans': 4 };
       const userEduRank = eduOrder[profile.eduLevel] || 3;
@@ -2213,7 +2233,7 @@
               <button type="button" data-speak-job="${escapeHtml(job.id)}" class="speak-job-btn focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition" aria-label="${escapeHtml(job.title)} ilanını sesli dinle">
                 🔊 Dinle
               </button>
-              <a href="${escapeHtml(job.officialUrl)}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">
+              <a href="${escapeHtml(guvenliUrl(job.officialUrl))}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">
                 Resmî İlanı Aç ↗
               </a>
             </div>
@@ -2377,7 +2397,7 @@
       }
       const tl = document.getElementById('quotaTimelineStrip');
       if (tl) {
-        const rem = Math.max(0, Math.ceil((new Date('2026-12-24T23:59:59+03:00').getTime() - Date.now()) / 86400000));
+        const rem = Math.max(0, Math.ceil((new Date(window._activeGuideDeadline || '2026-12-24T23:59:59+03:00').getTime() - Date.now()) / 86400000));
         if (examSel === 'EKPSS') {
           tl.innerHTML = `📅 <strong>EKPSS Takvim &amp; Arşiv:</strong> 2026 EKPSS kılavuz verileri listeleniyor; yeni tercih dönemleri açıklandığında ÖSYM üzerinden güncellenir.`;
         } else if (examSel === 'KPSS') {
@@ -2802,7 +2822,7 @@
               <button type="button" data-save-id="${escapeHtml(item.id)}" class="save-job-btn focus-ring px-3 py-1.5 rounded-xl border text-xs font-bold transition ${isSaved ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
                 ${isSaved ? 'Kaydedildi' : '+ Kaydet'}
               </button>
-              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
+              <a href="${escapeHtml(guvenliUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
                 İlana Başvur ↗
               </a>
             </div>
@@ -2944,7 +2964,7 @@
               <div class="flex items-center gap-2 shrink-0">
                 <button type="button" data-speak-priv="${escapeHtml(item.id)}" class="speak-priv-btn focus-ring px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold">🔊 Dinle</button>
                 <button type="button" data-save-id="${escapeHtml(item.id)}" class="save-job-btn focus-ring px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Kaydedildi</button>
-                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="focus-ring px-3 py-1.5 rounded-xl bg-slate-100 text-slate-900 text-xs font-bold">Aç ↗</a>
+                <a href="${escapeHtml(guvenliUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring px-3 py-1.5 rounded-xl bg-slate-100 text-slate-900 text-xs font-bold">Aç ↗</a>
               </div>
             </article>
           `).join('');
@@ -3147,7 +3167,7 @@
           list.innerHTML = '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600">Canlı ÖSYM ve Resmî Gazete duyuruları Kamu sekmesinden yüklenir.</div>';
         } else {
           list.innerHTML = liveNotifs.slice(0, 8).map(n => `
-            <a href="${escapeHtml(n.url || 'https://osym.gov.tr/')}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition">
+            <a href="${escapeHtml(guvenliUrl(n.url || 'https://osym.gov.tr/'))}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition">
               <div class="space-y-1">
                 <span class="px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-100 text-emerald-900">${escapeHtml(n.source || 'Resmî Duyuru')}</span>
                 <p class="text-slate-700 font-medium text-xs">${escapeHtml(n.title || '')}</p>
@@ -3660,14 +3680,26 @@
       const scoreEl = document.getElementById('simScoreInput');
       const qualEl = document.getElementById('simQualInput');
       const cityEl = document.getElementById('simCitiesInput');
-      const scoreVal = scoreEl && scoreEl.value !== '' ? parseScore(scoreEl.value) : (scopeExam === 'KPSS' ? state.profile.kpssScore : state.profile.ekpssScore);
-      let qualVal = qualEl ? qualEl.value.trim() : (state.profile.qualCodes || '');
-      if (!qualVal && !state.robotDraft) {
+      const useProfile = !state.robotDraft;
+      const profScore = scopeExam === 'KPSS' ? state.profile.kpssScore : state.profile.ekpssScore;
+      const scoreVal = useProfile
+        ? (profScore > 0 ? Number(profScore) : NaN)
+        : (scoreEl && scoreEl.value !== '' ? parseScore(scoreEl.value) : profScore);
+      let qualVal = useProfile
+        ? String(state.profile.qualCodes || '').trim()
+        : (qualEl ? qualEl.value.trim() : (state.profile.qualCodes || ''));
+      if (!qualVal && useProfile) {
         const baseMap = { 'Kura': '1001', 'Ortaöğretim': '2001', 'Ön Lisans': '3001', 'Lisans': '4001' };
         qualVal = baseMap[scopeEdu] || '';
-        if (qualEl && qualVal) qualEl.value = qualVal;
       }
-      const cityVal = cityEl ? cityEl.value.trim() : (state.profile.cities || '');
+      const cityVal = useProfile
+        ? String(state.profile.cities || '').trim()
+        : (cityEl ? cityEl.value.trim() : (state.profile.cities || ''));
+      if (useProfile) {
+        if (scoreEl) scoreEl.value = (!Number.isNaN(scoreVal) && scoreVal > 0) ? String(scoreVal) : '';
+        if (qualEl) qualEl.value = qualVal;
+        if (cityEl) cityEl.value = cityVal;
+      }
       state.robotDraft = {
         score: Number.isNaN(scoreVal) ? '' : scoreVal,
         qualCodes: qualVal,
@@ -3908,14 +3940,12 @@
         addFrom(surpris, 30);
         addFrom(tabansiz, 30);
 
+        // Strateji hangi 30 kadronun seçileceğini belirler; final dizilişte yüksek tabanlılar üstte yer alır (ÖSYM üstten alta yerleştirir)
         chosen.sort((a, b) => {
-          const ba = hasBranchMatch(a) ? 1 : 0;
-          const bb = hasBranchMatch(b) ? 1 : 0;
-          if (ba !== bb) return bb - ba;
-          const ca = a.lastCutoff ?? -1;
-          const cb = b.lastCutoff ?? -1;
+          const ca = (typeof a.lastCutoff === 'number' && !Number.isNaN(a.lastCutoff)) ? a.lastCutoff : -1;
+          const cb = (typeof b.lastCutoff === 'number' && !Number.isNaN(b.lastCutoff)) ? b.lastCutoff : -1;
           if (cb !== ca) return cb - ca;
-          return 0;
+          return (hasBranchMatch(b) ? 1 : 0) - (hasBranchMatch(a) ? 1 : 0);
         });
       }
 
@@ -4109,16 +4139,6 @@
         setOnboardingStep('step3');
       }
     });
-
-    function getCurrentInputCodes() {
-      return document.getElementById('profQualCodes').value
-        .split(',').map(c => c.trim()).filter(Boolean);
-    }
-
-    function setInputCodes(codes) {
-      const unique = [...new Set(codes)];
-      document.getElementById('profQualCodes').value = unique.join(', ');
-    }
 
     let qualFinderTarget = 'profile';
 
@@ -4955,13 +4975,14 @@
             window._livePublicAnnouncements = [...workerSummary, ...items];
             renderNotifications();
             badge.textContent = (items.length + liveWorkerCount) > 0 ? `${items.length + liveWorkerCount} Güncel Kayıt` : 'Güncel Tarandı';
+            if (pubData.guide_deadline) { window._activeGuideDeadline = pubData.guide_deadline; }
             if (pubData.has_active_guide && pubData.guide_title) {
               alertBox.className = 'rounded-xl bg-emerald-50 border border-emerald-300 p-3 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2';
               alertBox.innerHTML = `<span>📢 <strong>Yeni Kılavuz / Tercih Duyurusu:</strong> ${escapeHtml(pubData.guide_title)}</span>` +
-                (pubData.guide_url ? `<a href="${escapeHtml(pubData.guide_url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">Duyuruyu Aç ↗</a>` : '');
+                (pubData.guide_url ? `<a href="${escapeHtml(guvenliUrl(pubData.guide_url))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">Duyuruyu Aç ↗</a>` : '');
             } else {
               alertBox.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700';
-          const _kpssDeadlineMs = new Date('2026-12-24T23:59:59+03:00').getTime();
+          const _kpssDeadlineMs = new Date(window._activeGuideDeadline || '2026-12-24T23:59:59+03:00').getTime();
           const _provaBanner = document.getElementById('robotProvaBanner');
           if (Date.now() <= _kpssDeadlineMs) {
             const _rem = Math.max(0, Math.ceil((_kpssDeadlineMs - Date.now()) / 86400000));
@@ -4976,7 +4997,7 @@
             }
             if (items.length > 0) {
               listEl.innerHTML = items.slice(0, 12).map(a => `
-                <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="focus-ring flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white transition">
+                <a href="${escapeHtml(guvenliUrl(a.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white transition">
                   <div class="min-w-0">
                     <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-bold">${escapeHtml(a.source)}</span>
                     <p class="text-xs font-bold text-slate-900 mt-1">${escapeHtml(a.title)}</p>
@@ -5379,6 +5400,95 @@
         document.addEventListener('DOMContentLoaded', bindScoreInputs);
       } else {
         bindScoreInputs();
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      // 1. Dynamic deadline update for the top KPSS-2026/2 banner
+      function refreshKpssBanner() {
+        const deadlineStr = window._activeGuideDeadline || '2026-12-24T23:59:59+03:00';
+        const deadlineMs = new Date(deadlineStr).getTime();
+        const banner = document.getElementById('kpssActiveBanner');
+        if (!banner || Number.isNaN(deadlineMs)) return;
+        if (Date.now() > deadlineMs) {
+          banner.className = 'hc-card rounded-2xl border-2 border-amber-400 bg-amber-50/80 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
+          const badge = banner.querySelector('span');
+          const title = banner.querySelector('h3');
+          if (badge) {
+            badge.textContent = 'ARŞİV REFERANSI';
+            badge.className = 'px-2 py-0.5 rounded-full bg-amber-700 text-white text-[11px] font-extrabold';
+          }
+          if (title) {
+            title.textContent = 'KPSS-2026/2 Tercih Süresi Sona Erdi (Arşiv Referansı)';
+            title.className = 'text-sm sm:text-base font-extrabold text-amber-950';
+          }
+        }
+      }
+
+      // 2. Escape closes feedbackModal
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          const fm = document.getElementById('feedbackModal');
+          if (fm && !fm.classList.contains('hidden')) {
+            fm.classList.add('hidden');
+          }
+        }
+      });
+
+      // 3. Focus move + trap inside legalModal
+      let lastLegalTrigger = null;
+      const legalModal = document.getElementById('legalModal');
+      const openLegalBtn = document.getElementById('openLegalBtn');
+      if (openLegalBtn && legalModal) {
+        openLegalBtn.addEventListener('click', function () {
+          lastLegalTrigger = openLegalBtn;
+          setTimeout(() => {
+            const firstFocusable = legalModal.querySelector('button, a, [tabindex]:not([tabindex="-1"])');
+            if (firstFocusable) firstFocusable.focus();
+          }, 0);
+        });
+        legalModal.addEventListener('keydown', function (e) {
+          if (e.key !== 'Tab') return;
+          const focusables = Array.from(legalModal.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+            .filter(el => !el.disabled && el.offsetParent !== null);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        });
+        const obs = new MutationObserver(() => {
+          if (legalModal.classList.contains('hidden') && lastLegalTrigger) {
+            lastLegalTrigger.focus();
+            lastLegalTrigger = null;
+          }
+        });
+        obs.observe(legalModal, { attributes: true, attributeFilter: ['class'] });
+      }
+
+      // 4. Add concise preference-order reminder in Robot section
+      function addRobotOrderHint() {
+        const strat = document.getElementById('robotStrategySelect');
+        if (!strat || document.getElementById('robotOrderHint')) return;
+        const p = document.createElement('p');
+        p.id = 'robotOrderHint';
+        p.className = 'text-[11px] font-medium text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 mt-2';
+        p.textContent = 'İpucu: ÖSYM puanınızın yettiği en üstteki tercihe yerleştirir. En çok istediğiniz kadroyu yukarı taşıyarak kendi istek sırana göre düzenleyin.';
+        strat.closest('div')?.insertAdjacentElement('afterend', p);
+      }
+
+      // 5. EKPSS & accessibility clarity in header subtitle if present
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => { refreshKpssBanner(); addRobotOrderHint(); });
+      } else {
+        refreshKpssBanner();
+        addRobotOrderHint();
       }
     })();
   </script>
