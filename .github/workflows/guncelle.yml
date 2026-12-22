@@ -36,9 +36,7 @@ jobs:
           node-version: '22'
 
       - name: Güncelleme sonrası kontroller
-        run: |
-          node --test tests/quality.test.cjs tests/worker.test.cjs
-          python3 -m unittest discover -s tests -p 'test_*.py'
+        run: python3 tests/kontrol.py
 
       - name: Değişiklik varsa kaydet
         run: |
