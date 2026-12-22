@@ -1073,6 +1073,14 @@
               <option value="city_first">Önce Tercih Ettiğim İller</option>
             </select>
           </div>
+          <div>
+            <label for="robotSortOrderSelect" class="block text-xs font-semibold mb-1">Liste Diziliş Sırası</label>
+            <select id="robotSortOrderSelect" class="hc-input focus-ring w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="cutoff_desc">Yüksek Taban Üstte (ÖSYM Mantığı — Önerilen)</option>
+              <option value="branch_first">Bölümüm Önce (Sonra 2001/3001/4001)</option>
+              <option value="city_first">İl Önceliğim Önce</option>
+            </select>
+          </div>
         </div>
 
         <!-- Robot İçin Temel Bilgiler (Doğrudan Buradan Düzenlenebilir) -->
@@ -3941,12 +3949,18 @@
         addFrom(surpris, 30);
         addFrom(tabansiz, 30);
 
-        // Strateji hangi 30 kadronun seçileceğini belirler; final dizilişte yüksek tabanlılar üstte yer alır (ÖSYM üstten alta yerleştirir)
+        const sortOrder = (document.getElementById('robotSortOrderSelect')?.value) || 'cutoff_desc';
         chosen.sort((a, b) => {
           const ca = (typeof a.lastCutoff === 'number' && !Number.isNaN(a.lastCutoff)) ? a.lastCutoff : -1;
           const cb = (typeof b.lastCutoff === 'number' && !Number.isNaN(b.lastCutoff)) ? b.lastCutoff : -1;
+          const ba = hasBranchMatch(a) ? 1 : 0;
+          const bb = hasBranchMatch(b) ? 1 : 0;
+          const pa = (typeof isPreferredCity === 'function' ? (isPreferredCity(a) ? 1 : 0) : (typeof cityScore === 'function' ? cityScore(a) : 0));
+          const pb = (typeof isPreferredCity === 'function' ? (isPreferredCity(b) ? 1 : 0) : (typeof cityScore === 'function' ? cityScore(b) : 0));
+          if (sortOrder === 'branch_first' && ba !== bb) return bb - ba;
+          if (sortOrder === 'city_first' && pa !== pb) return pb - pa;
           if (cb !== ca) return cb - ca;
-          return (hasBranchMatch(b) ? 1 : 0) - (hasBranchMatch(a) ? 1 : 0);
+          return bb - ba;
         });
       }
 

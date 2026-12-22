@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isrehberim-v1.0.27';
+const CACHE_NAME = 'isrehberim-2026-12-22b';
 const NETWORK_TIMEOUT_MS = 4500;
 const APP_SHELL = [
   './',
