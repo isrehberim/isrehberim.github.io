@@ -3184,7 +3184,12 @@
     const SAMPLE_NOTIFICATIONS = [];
 
     function renderNotifications() {
-      const liveNotifs = Array.isArray(window._livePublicAnnouncements) ? window._livePublicAnnouncements : [];
+      const _rawNotifs = Array.isArray(window._livePublicAnnouncements) ? window._livePublicAnnouncements : [];
+      const _sbActive = Date.now() <= new Date('2026-12-28T23:59:59+03:00').getTime();
+      const _sbAlready = _rawNotifs.some(n => /8\.?939|sağlık bakanlığı.*işçi/i.test(String(n.title || '')));
+      const liveNotifs = (_sbActive && !_sbAlready)
+        ? [{ source: 'Resmî Gazete · İŞKUR', title: 'Sağlık Bakanlığı 8.939 Sürekli İşçi Alımı Başladı (22–28 Aralık 2026)', url: 'https://esube.iskur.gov.tr/', date: '22 Aralık 2026' }, ..._rawNotifs]
+        : _rawNotifs;
       const badge = document.getElementById('notifUnreadBadge');
       if (badge) {
         badge.textContent = String(liveNotifs.length);
