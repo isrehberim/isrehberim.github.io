@@ -53,7 +53,7 @@
     .focus-ring:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
     .high-contrast .focus-ring:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
     @media print {
-      [role="region"][aria-label="Resmî Kurum Değildir Uyarısı"], header, nav, footer, #mobileBottomNav, #toastBanner, .move-pref-btn, .save-job-btn, .robot-toggle-btn, .speak-job-btn, .speak-priv-btn, #runRobotBtn, #copyPrefsBtn, #printPrefsBtn, .copy-code-btn, #clearRobotBtn, #robotProfileAlert, #robotBalanceRow, #simSuggestionsBox, #tab-simulator > div:first-child { display: none !important; }
+      [role="region"][aria-label="Resmî Kurum Değildir Uyarısı"], header, nav, footer, #mobileBottomNav, #toastBanner, .move-pref-btn, .save-job-btn, .robot-toggle-btn, .speak-job-btn, .speak-priv-btn, #runRobotBtn, #copyPrefsBtn, #printPrefsBtn, .copy-code-btn, #clearRobotBtn, #resetRobotBtn, #robotProfileAlert, #robotBalanceRow, #simSuggestionsBox, #tab-simulator > div:first-child { display: none !important; }
       #printPrefsHeader { display: block !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       main { padding: 0 !important; max-width: 100% !important; }
@@ -1098,6 +1098,7 @@
             </select>
           </div>
         </div>
+        <p id="robotStrategyHint" class="text-[11px] leading-snug text-indigo-800 bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-2" role="status"></p>
 
         <!-- Robot İçin Temel Bilgiler (Doğrudan Buradan Düzenlenebilir) -->
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 sm:p-3.5 space-y-2.5">
@@ -1148,6 +1149,9 @@
           </button>
           <button id="clearRobotBtn" type="button" class="focus-ring px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 transition">
             Robot Listesini Temizle
+          </button>
+          <button id="resetRobotBtn" type="button" class="focus-ring px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold hover:bg-slate-200 transition">
+            Robotu Sıfırla
           </button>
         </div>
       </div>
@@ -1783,6 +1787,10 @@
             state.profile = { ...REFERENCE_PROFILE, ...(parsed.profile || {}) };
             if (state.profile.department === 'Belirtilmedi') state.profile.department = '';
             if (String(state.profile.cities || '').trim().toLowerCase() === 'tümü') state.profile.cities = '';
+            if (state.profile.qualCodes) {
+              const _cleanQ = String(state.profile.qualCodes).split(',').map(x => x.split('—')[0].trim()).filter(x => /^\d{3,5}$/.test(x));
+              state.profile.qualCodes = [...new Set(_cleanQ)].join(', ');
+            }
             if (state.profile.highSchool === '-') state.profile.highSchool = '';
             const legacySamples = new Set(['ekpss-2026-101', 'iskur-2026-201']);
             state.savedIds = Array.isArray(parsed.savedIds) ? parsed.savedIds.filter(id => !legacySamples.has(id)) : [];
@@ -1820,6 +1828,8 @@
       if (ceSel) ceSel.value = state.cutoffFilters.exam;
       const rsSel = document.getElementById('robotStrategySelect');
       if (rsSel) rsSel.value = state.robotStrategy || 'balanced';
+      const soSel = document.getElementById('robotSortOrderSelect');
+      if (soSel) soSel.value = state.robotSortOrder || 'cutoff_desc';
       const psSel = document.getElementById('prefScopeSelect');
       if (psSel) psSel.value = state.prefScope || 'EKPSS|Ön Lisans';
     }
@@ -3767,20 +3777,50 @@
       });
     });
 
+    function updateRobotStrategyHint() {
+      const hintEl = document.getElementById('robotStrategyHint');
+      if (!hintEl) return;
+      const st = document.getElementById('robotStrategySelect')?.value || state.robotStrategy || 'balanced';
+      const so = document.getElementById('robotSortOrderSelect')?.value || state.robotSortOrder || 'cutoff_desc';
+      const stTxt = st === 'safe'
+        ? 'Havuz seçimi: Önce puanınızın yettiği güvenli kadrolar seçilir.'
+        : st === 'city_first'
+          ? 'Havuz seçimi: Önce yazdığınız öncelikli şehirlerdeki kadrolar seçilir.'
+          : 'Havuz seçimi: 8 Sürpriz + 14 Dengeli + 8 Güçlü dengeli liste kurulur.';
+      const soTxt = so === 'branch_first'
+        ? 'Diziliş: Önce bölüm kodunuzla eşleşenler, sonra genel kodlar (yüksek taban üstte).'
+        : so === 'city_first'
+          ? 'Diziliş: Önce öncelikli şehirleriniz, ardından yüksek taban üstte.'
+          : 'Diziliş: Yüksek taban üstte (ÖSYM yerleştirme mantığına en uygun sıra).';
+      hintEl.textContent = `${stTxt} ${soTxt}`;
+    }
+
     document.getElementById('robotStrategySelect').addEventListener('change', (e) => {
       state.robotStrategy = e.target.value || 'balanced';
+      const soSel = document.getElementById('robotSortOrderSelect');
+      if (state.robotStrategy === 'city_first' && soSel && soSel.value !== 'city_first') {
+        state.robotSortOrder = 'city_first';
+        soSel.value = 'city_first';
+      } else if (state.robotStrategy === 'balanced' && soSel && soSel.value !== 'cutoff_desc') {
+        state.robotSortOrder = 'cutoff_desc';
+        soSel.value = 'cutoff_desc';
+      }
       saveState();
+      updateRobotStrategyHint();
+      if (state.robotIds.length > 0 && typeof document.getElementById('runRobotBtn')?.click === 'function') {
+        document.getElementById('runRobotBtn').click();
+      }
     });
 
     document.getElementById('robotSortOrderSelect')?.addEventListener('change', (e) => {
       state.robotSortOrder = e.target.value || 'cutoff_desc';
       saveState();
-      const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
-      const hasList = state.robotIds.length > 0;
-      if (hasList && typeof document.getElementById('runRobotBtn')?.click === 'function') {
+      updateRobotStrategyHint();
+      if (state.robotIds.length > 0 && typeof document.getElementById('runRobotBtn')?.click === 'function') {
         document.getElementById('runRobotBtn').click();
       }
     });
+    updateRobotStrategyHint();
 
     document.getElementById('prefScopeSelect').addEventListener('change', (e) => {
       state.prefScope = e.target.value || 'EKPSS|Ön Lisans';
@@ -3894,12 +3934,15 @@
         return;
       }
 
+      const sortOrder = (document.getElementById('robotSortOrderSelect')?.value) || state.robotSortOrder || 'cutoff_desc';
+      state.robotSortOrder = sortOrder;
       let chosen = [];
       if (scopeEdu === 'Kura' || scopeExam === 'SINAVSIZ') {
         chosen = [...candidates].sort((a, b) => {
           const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
-          if (pa !== pb) return pb - pa;
           const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
+          if (sortOrder === 'branch_first' && ba !== bb) return bb - ba;
+          if (pa !== pb) return pb - pa;
           return bb - ba;
         }).slice(0, 30);
       } else if (strategy === 'safe') {
@@ -3915,9 +3958,13 @@
           const ta = tierOf(a), tb = tierOf(b);
           if (ta !== tb) return ta - tb;
           const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
-          if (ba !== bb) return bb - ba;
           const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
-          if (pa !== pb) return pb - pa;
+          if (sortOrder === 'branch_first' && ba !== bb) return bb - ba;
+          if (sortOrder === 'city_first' && pa !== pb) return pb - pa;
+          if (sortOrder !== 'cutoff_desc') {
+            if (ba !== bb) return bb - ba;
+            if (pa !== pb) return pb - pa;
+          }
           const da = getDiff(a), db = getDiff(b);
           if (ta <= 1 && da !== null && db !== null) return (b.lastCutoff ?? 0) - (a.lastCutoff ?? 0);
           if (da !== null && db !== null) return db - da;
@@ -3932,15 +3979,25 @@
         };
         chosen = [...candidates].sort((a, b) => {
           const pa = isPrefCity(a) ? 1 : 0, pb = isPrefCity(b) ? 1 : 0;
-          if (pa !== pb) return pb - pa;
           const ba = hasBranchMatch(a) ? 1 : 0, bb = hasBranchMatch(b) ? 1 : 0;
-          if (ba !== bb) return bb - ba;
-          const ra = reachRank(a), rb = reachRank(b);
-          if (ra !== rb) return ra - rb;
+          // Havuz seçimi için önce öncelikli şehirleri al
+          if (sortOrder === 'branch_first') {
+            if (pa !== pb) return pb - pa;
+            if (ba !== bb) return bb - ba;
+          } else if (sortOrder === 'cutoff_desc') {
+            if (pa !== pb) return pb - pa;
+            const ca = (typeof a.lastCutoff === 'number' && !Number.isNaN(a.lastCutoff)) ? a.lastCutoff : -1;
+            const cb = (typeof b.lastCutoff === 'number' && !Number.isNaN(b.lastCutoff)) ? b.lastCutoff : -1;
+            if (cb !== ca) return cb - ca;
+          } else {
+            if (pa !== pb) return pb - pa;
+            if (ba !== bb) return bb - ba;
+            const ra = reachRank(a), rb = reachRank(b);
+            if (ra !== rb) return ra - rb;
+          }
           const da = getDiff(a), db = getDiff(b);
-          if (ra === 0 && da !== null && db !== null) return Math.abs(da) - Math.abs(db);
           if (da !== null && db !== null) return db - da;
-          return 0;
+          return (b.lastCutoff ?? 0) - (a.lastCutoff ?? 0);
         }).slice(0, 30);
       } else {
         // balanced: Gerçek Dengeli Dağılım (8 Sürpriz/Hedef + 14 Dengeli + 8 Güçlü) + öncelikli şehir desteği
@@ -3997,7 +4054,7 @@
         addFrom(surpris, 30);
         addFrom(tabansiz, 30);
 
-        const sortOrder = (document.getElementById('robotSortOrderSelect')?.value) || 'cutoff_desc';
+        // sortOrder yukarıda okundu
         chosen.sort((a, b) => {
           const ca = (typeof a.lastCutoff === 'number' && !Number.isNaN(a.lastCutoff)) ? a.lastCutoff : -1;
           const cb = (typeof b.lastCutoff === 'number' && !Number.isNaN(b.lastCutoff)) ? b.lastCutoff : -1;
@@ -4107,6 +4164,30 @@
       saveState();
       renderSavedAndChecklist();
       showToast(`${scopeExam} (${scopeEdu}) robot tercih listesi temizlendi.`);
+    });
+
+    attachTwoStepClear('resetRobotBtn', 'Robotu Sıfırla', () => {
+      const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
+      const pubPool = getAllJobs();
+      const pubMap = Object.fromEntries(pubPool.map(j => [j.id, j]));
+      state.robotIds = state.robotIds.filter(sid => !(pubMap[sid] && pubMap[sid].exam === scopeExam && pubMap[sid].eduLevel === scopeEdu));
+      state.robotDraft = { score: '', qualCodes: '', cities: '' };
+      state.robotStrategy = 'balanced';
+      state.robotSortOrder = 'cutoff_desc';
+      const sInp = document.getElementById('simScoreInput');
+      const qInp = document.getElementById('simQualInput');
+      const cInp = document.getElementById('simCitiesInput');
+      const rsSel = document.getElementById('robotStrategySelect');
+      const soSel = document.getElementById('robotSortOrderSelect');
+      if (sInp) sInp.value = '';
+      if (qInp) qInp.value = '';
+      if (cInp) cInp.value = '';
+      if (rsSel) rsSel.value = 'balanced';
+      if (soSel) soSel.value = 'cutoff_desc';
+      if (typeof updateRobotStrategyHint === 'function') updateRobotStrategyHint();
+      saveState();
+      renderSavedAndChecklist();
+      showToast('Robot ayarları ve tercih listesi sıfırlandı.');
     });
 
     document.addEventListener('click', (e) => {
@@ -5158,7 +5239,7 @@
     const CITY_ALL_OPTIONS = [...TURKIYE_81_ILLER];
     const CITY_EMP_OPTIONS = [...TURKIYE_81_ILLER, 'Uzaktan', 'İstanbul / Uzaktan', 'Ankara / Hibrit', 'İzmir / Hibrit'];
 
-    function attachAutocomplete(inputId, { mode = 'single', getOptions, onPick } = {}) {
+    function attachAutocomplete(inputId, { mode = 'single', getOptions, onPick, transformChoice } = {}) {
       const input = document.getElementById(inputId);
       if (!input || input.dataset.acAttached === '1') return;
       input.dataset.acAttached = '1';
@@ -5204,23 +5285,24 @@
       }
 
       function applyChoice(val) {
+        const chosenVal = (typeof transformChoice === 'function') ? transformChoice(val) : val;
         if (mode === 'multi') {
-          if (asciiFoldTr(val) === 'tumu') {
+          if (asciiFoldTr(chosenVal) === 'tumu') {
             input.value = 'Tümü';
           } else {
             const parts = (input.value || '').split(',');
             parts.pop();
-            const cleaned = parts.map(s => s.trim()).filter(s => s && asciiFoldTr(s) !== 'tumu');
-            if (!cleaned.some(s => asciiFoldTr(s) === asciiFoldTr(val))) cleaned.push(val);
-            input.value = cleaned.join(', ') + ', ';
+            const cleaned = parts.map(s => (typeof transformChoice === 'function' ? transformChoice(s) : s.trim())).filter(s => s && asciiFoldTr(s) !== 'tumu');
+            if (!cleaned.some(s => asciiFoldTr(s) === asciiFoldTr(chosenVal))) cleaned.push(chosenVal);
+            input.value = cleaned.join(', ');
           }
         } else {
-          input.value = val;
+          input.value = chosenVal;
         }
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
         closeList();
-        if (typeof onPick === 'function') onPick(val);
+        if (typeof onPick === 'function') onPick(chosenVal);
         if (mode === 'multi') input.focus();
       }
 
@@ -5233,7 +5315,8 @@
         const effFolded = folded === 'tumu' ? '' : folded;
         let matches = allOpts.filter(opt => {
           const fo = asciiFoldTr(opt);
-          if (mode === 'multi' && existing.slice(0, -1).includes(fo)) return false;
+          const fKey = asciiFoldTr(typeof transformChoice === 'function' ? transformChoice(opt) : opt);
+          if (mode === 'multi' && existing.includes(fKey)) return false;
           if (!effFolded) return true;
           return (typeof searchMatchTr === 'function') ? searchMatchTr(opt, effFolded) : fo.includes(effFolded);
         });
@@ -5348,15 +5431,18 @@
       mode: 'single',
       getOptions: () => getDepartmentNamesByLevel('Ortaöğretim')
     });
+    const extractOnlyQualCode = (v) => String(v || '').split('—')[0].trim();
     attachAutocomplete('profQualCodes', {
       mode: 'multi',
       getOptions: () => getQualOptionsByLevel(document.getElementById('profEduLevel')?.value || '', true),
+      transformChoice: extractOnlyQualCode,
       onPick: () => {
         const inp = document.getElementById('profQualCodes');
         if (inp) {
-          const cleaned = inp.value.split(',').map(s => s.split('—')[0].trim()).filter(Boolean);
-          inp.value = [...new Set(cleaned)].join(', ') + ', ';
-          state.profile.qualCodes = [...new Set(cleaned)].join(', ');
+          const cleaned = inp.value.split(',').map(extractOnlyQualCode).filter(x => /^\d{3,5}$/.test(x));
+          const uniq = [...new Set(cleaned)].join(', ');
+          inp.value = uniq;
+          state.profile.qualCodes = uniq;
           if (typeof saveState === 'function') saveState();
         }
       }
@@ -5364,12 +5450,16 @@
     attachAutocomplete('simQualInput', {
       mode: 'multi',
       getOptions: () => getQualOptionsByLevel((document.getElementById('prefScopeSelect')?.value || '').split('|')[1] || '', true),
+      transformChoice: extractOnlyQualCode,
       onPick: () => {
         const inp = document.getElementById('simQualInput');
         if (inp) {
-          const cleaned = inp.value.split(',').map(s => s.split('—')[0].trim()).filter(Boolean);
-          inp.value = [...new Set(cleaned)].join(', ') + ', ';
-          inp.dispatchEvent(new Event('change', { bubbles: true }));
+          const cleaned = inp.value.split(',').map(extractOnlyQualCode).filter(x => /^\d{3,5}$/.test(x));
+          const uniq = [...new Set(cleaned)].join(', ');
+          inp.value = uniq;
+          state.profile.qualCodes = uniq;
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderSavedAndChecklist === 'function') renderSavedAndChecklist();
         }
       }
     });
