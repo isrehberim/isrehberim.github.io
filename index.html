@@ -1754,6 +1754,53 @@
       return `${baseTitle} (${suffix})`;
     }
 
+    const PLAIN_CODE_LABELS = {
+      '999': 'Engelli Kura Şartı',
+      '1000': 'Kura Koşulu',
+      '1001': 'Genel İlkokul/Ortaokul (Kura)',
+      '2001': 'Genel Lise (Ortaöğretim)',
+      '3001': 'Genel Ön Lisans',
+      '4001': 'Genel Lisans',
+      '1101': 'Yalnızca Erkek',
+      '1103': 'Yalnızca Kadın',
+      '6225': 'Bilgisayar İşletmenliği Sertifikası',
+      '6506': 'B Sınıfı Ehliyet',
+      '6510': 'C Sınıfı Ehliyet',
+      '6514': 'E Sınıfı Ehliyet',
+      '6551': 'Özel Güvenlik Kimlik Kartı',
+      '7300': 'Vardiya Sistemi',
+      '7257': 'Seyahat/Arazi Uygunluğu',
+    };
+
+    function formatSingleCodePlain(code) {
+      const cs = String(code || '').trim();
+      if (!cs) return '';
+      if (PLAIN_CODE_LABELS[cs]) return `${cs}: ${PLAIN_CODE_LABELS[cs]}`;
+      if (SHORT_BRANCH_LABELS[cs]) return `${cs}: ${SHORT_BRANCH_LABELS[cs]}`;
+      let d = String(QUAL_CODE_DICT[cs] || '').trim();
+      if (!d) return '';
+      d = d.replace(/^Bakınız:\s*/i, '');
+      d = d.replace(/^(Ön Lisans|Lisans|Ortaöğretim|İlköğretim)\s*[—–-]\s*/i, '');
+      d = d.replace(/\s+(önlisans|ön lisans|lisans|ortaöğretim|lise)\s+(program|alan|dal|bölüm).*$/i, '');
+      d = d.replace(/\s+(mezun olmak|mezunu olmak).*$/i, '');
+      d = d.replace(/[.,;:\s]+$/g, '').trim();
+      if (d.length > 52) d = d.slice(0, 50).trim() + '…';
+      return d ? `${cs}: ${d}` : '';
+    }
+
+    function formatQualCodesPlain(job) {
+      if (!job || !Array.isArray(job.qualCodes) || job.qualCodes.length === 0) return '';
+      const items = [];
+      for (const c of job.qualCodes) {
+        const txt = formatSingleCodePlain(c);
+        if (txt && !items.includes(txt)) items.push(txt);
+        if (items.length >= 4) break;
+      }
+      if (items.length === 0) return '';
+      const more = job.qualCodes.length > 4 ? ` (+${job.qualCodes.length - 4})` : '';
+      return items.join(' · ') + more;
+    }
+
     function getAllJobs() {
       const base = Array.isArray(state.customJobs) ? state.customJobs : SAMPLE_JOBS;
       const live = Array.isArray(state.livePublicJobs) ? state.livePublicJobs : [];
@@ -3179,6 +3226,7 @@
                     <div class="space-y-0.5">
                       <p class="text-xs sm:text-sm font-bold">${escapeHtml(getDisplayJobTitle(job))} — <span class="font-medium text-slate-600">${escapeHtml(job.institution)} (${escapeHtml(job.city)})</span></p>
                       <p class="text-[11px] text-slate-500">Nitelik: ${jCodes} · Durum: <strong>${escapeHtml(elig.label)}</strong> ${cTxt}</p>
+                      ${formatQualCodesPlain(job) ? `<p class="text-[11px] text-slate-500 leading-snug">📌 ${escapeHtml(formatQualCodesPlain(job))}</p>` : ''}
                     </div>
                     <button type="button" data-robot-id="${escapeHtml(job.id)}" class="robot-toggle-btn focus-ring shrink-0 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">
                       + Tercihe Ekle
@@ -3229,6 +3277,7 @@
                         ${riskBadge}
                       </div>
                       <p class="hc-muted text-[11px] text-slate-600 break-words mt-0.5">${escapeHtml(job.institution)}${kTxt} · Taban: <strong>${cutoffTxt}</strong> · Nitelik: ${jCodes}</p>
+                      ${formatQualCodesPlain(job) ? `<p class="text-[11px] text-teal-800 bg-teal-50/70 rounded-lg px-2 py-1 mt-1 leading-snug">📌 ${escapeHtml(formatQualCodesPlain(job))}</p>` : ''}
                       ${elig.status === 'check' ? `<p class="text-[11px] text-amber-800 font-semibold mt-0.5">⚠️ ${escapeHtml(elig.reason)}</p>` : ''}
                     </div>
                   </div>
@@ -4198,7 +4247,7 @@
       const text = `[${scopeExam} - ${scopeEdu} Tercih Listesi]\n` + savedInScope.map((j, i) => {
         const cTxt = (typeof j.lastCutoff === 'number' && !Number.isNaN(j.lastCutoff)) ? j.lastCutoff.toFixed(2) : 'Tabansız / Kura';
         const qTxt = Array.isArray(j.qualCodes) && j.qualCodes.length > 0 ? j.qualCodes.join(', ') : 'İlan Şartlı';
-        return `${i + 1}. ${String(j.id).replace(/^osym-/i, '')} — ${j.institution} · ${j.title} (${j.city}) | Taban: ${cTxt} | Nitelik: ${qTxt}`;
+        return `${i + 1}. ${String(j.id).replace(/^osym-/i, '')} — ${j.institution} · ${getDisplayJobTitle(j)} (${j.city}) | Taban: ${cTxt} | Nitelik: ${qTxt}`;
       }).join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast('Tercih listeniz panoya kopyalandı.')).catch(() => fallbackCopy(text));
