@@ -472,6 +472,22 @@
         </div>
       </div>
 
+
+      <!-- Sağlık Bakanlığı 8.939 Sürekli İşçi Alımı (22–28 Aralık 2026) -->
+      <div id="saglikIsciBanner" class="hc-card rounded-2xl border-2 border-sky-500 bg-sky-50/75 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" role="status" aria-label="Sağlık Bakanlığı 8.939 sürekli işçi alımı">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-sky-700 text-white text-[11px] font-extrabold">YENİ · İŞKUR</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-sky-950">Sağlık Bakanlığı 8.939 Sürekli İşçi Alımı (22–28 Aralık 2026)</h3>
+          </div>
+          <p class="text-xs text-sky-950">7.209 temizlik görevlisi, 874 silahsız güvenlik görevlisi ve 856 klinik destek elemanı. Başvurular <strong>28 Aralık 2026</strong>'ya kadar İŞKUR e-Şube üzerinden alınır.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="https://esube.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">İŞKUR e-Şube ↗</a>
+          <a href="https://yhgm.saglik.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl border border-sky-700 bg-white hover:bg-sky-100 text-sky-900 text-xs font-bold transition">YHGM Duyurular ↗</a>
+        </div>
+      </div>
+
       <div class="flex justify-center">
         <button id="toggleArchiveBtn" type="button" aria-expanded="false" aria-controls="osymArchiveWrap" class="focus-ring px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
           KPSS-2026/2 (1.822) & EKPSS (978) Tüm Kadroları Göster ▼
@@ -1774,6 +1790,9 @@
             if (['balanced', 'safe', 'city_first'].includes(parsed.robotStrategy)) {
               state.robotStrategy = parsed.robotStrategy;
             }
+            if (['cutoff_desc', 'branch_first', 'city_first'].includes(parsed.robotSortOrder)) {
+              state.robotSortOrder = parsed.robotSortOrder;
+            }
             state.checkedChecklistIds = Array.isArray(parsed.checkedChecklistIds) ? parsed.checkedChecklistIds : [];
             state.highContrast = Boolean(parsed.highContrast);
             state.largeText = Boolean(parsed.largeText);
@@ -1789,8 +1808,7 @@
             const validTabs = ['jobs', 'private', 'cutoffs', 'simulator', 'profile', 'saved'];
             const hashTab = ((window.location.hash || '').replace('#', '').trim() === 'robot' ? 'simulator' : (window.location.hash || '').replace('#', '').trim());
             if (validTabs.includes(hashTab)) state.activeTab = hashTab;
-            else if (validTabs.includes(parsed.activeTab)) state.activeTab = parsed.activeTab;
-            else state.activeTab = 'jobs';
+            else { try { const _st = sessionStorage.getItem('isrehberim_active_tab'); state.activeTab = validTabs.includes(_st) ? _st : 'jobs'; } catch (e) { state.activeTab = 'jobs'; } }
           }
         }
       } catch (e) {}
@@ -1807,15 +1825,16 @@
     }
 
     function saveState() {
+      try { sessionStorage.setItem('isrehberim_active_tab', state.activeTab || 'jobs'); } catch (e) {}
       try {
         localStorage.setItem('ekpss_kpss_app_v1', JSON.stringify({
           mode: state.mode,
-          activeTab: state.activeTab,
           prefScope: state.prefScope,
           profile: state.profile,
           savedIds: state.savedIds,
           robotIds: state.robotIds,
           robotStrategy: state.robotStrategy,
+          robotSortOrder: state.robotSortOrder || 'cutoff_desc',
           checkedChecklistIds: state.checkedChecklistIds,
           highContrast: state.highContrast,
           largeText: state.largeText,
@@ -3748,6 +3767,16 @@
       saveState();
     });
 
+    document.getElementById('robotSortOrderSelect')?.addEventListener('change', (e) => {
+      state.robotSortOrder = e.target.value || 'cutoff_desc';
+      saveState();
+      const [scopeExam, scopeEdu] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
+      const hasList = state.robotIds.length > 0;
+      if (hasList && typeof document.getElementById('runRobotBtn')?.click === 'function') {
+        document.getElementById('runRobotBtn').click();
+      }
+    });
+
     document.getElementById('prefScopeSelect').addEventListener('change', (e) => {
       state.prefScope = e.target.value || 'EKPSS|Ön Lisans';
       state.simSuggestionsLimit = 10;
@@ -3969,8 +3998,8 @@
           const cb = (typeof b.lastCutoff === 'number' && !Number.isNaN(b.lastCutoff)) ? b.lastCutoff : -1;
           const ba = hasBranchMatch(a) ? 1 : 0;
           const bb = hasBranchMatch(b) ? 1 : 0;
-          const pa = (typeof isPreferredCity === 'function' ? (isPreferredCity(a) ? 1 : 0) : (typeof cityScore === 'function' ? cityScore(a) : 0));
-          const pb = (typeof isPreferredCity === 'function' ? (isPreferredCity(b) ? 1 : 0) : (typeof cityScore === 'function' ? cityScore(b) : 0));
+          const pa = isPrefCity(a) ? 1 : 0;
+          const pb = isPrefCity(b) ? 1 : 0;
           if (sortOrder === 'branch_first' && ba !== bb) return bb - ba;
           if (sortOrder === 'city_first' && pa !== pb) return pb - pa;
           if (cb !== ca) return cb - ca;
@@ -5490,6 +5519,14 @@
         }
       }
 
+      function refreshSaglikBanner() {
+        const sb = document.getElementById('saglikIsciBanner');
+        if (!sb) return;
+        const sbEnd = new Date('2026-12-28T23:59:59+03:00').getTime();
+        if (Date.now() > sbEnd) sb.classList.add('hidden');
+      }
+      refreshSaglikBanner();
+
       // 2. Escape closes feedbackModal
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
@@ -5537,6 +5574,9 @@
       }
 
       // 4. Add concise preference-order reminder in Robot section
+      const _soSel = document.getElementById('robotSortOrderSelect');
+      if (_soSel && state.robotSortOrder) _soSel.value = state.robotSortOrder;
+
       function addRobotOrderHint() {
         const strat = document.getElementById('robotStrategySelect');
         if (!strat || document.getElementById('robotOrderHint')) return;
