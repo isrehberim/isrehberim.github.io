@@ -1766,6 +1766,7 @@
             state.mode = parsed.mode || 'both';
             state.profile = { ...REFERENCE_PROFILE, ...(parsed.profile || {}) };
             if (state.profile.department === 'Belirtilmedi') state.profile.department = '';
+            if (String(state.profile.cities || '').trim().toLowerCase() === 'tümü') state.profile.cities = '';
             if (state.profile.highSchool === '-') state.profile.highSchool = '';
             const legacySamples = new Set(['ekpss-2026-101', 'iskur-2026-201']);
             state.savedIds = Array.isArray(parsed.savedIds) ? parsed.savedIds.filter(id => !legacySamples.has(id)) : [];
@@ -3726,7 +3727,20 @@
 
     ['simScoreInput', 'simQualInput', 'simCitiesInput'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('change', () => { getRobotDraftProfile(); renderSavedAndChecklist(); });
+      if (el) el.addEventListener('change', () => {
+        const draftProf = getRobotDraftProfile();
+        const [scopeExam] = (state.prefScope || 'EKPSS|Ön Lisans').split('|');
+        if (id === 'simScoreInput') {
+          if (scopeExam === 'KPSS') state.profile.kpssScore = draftProf.kpssScore;
+          else state.profile.ekpssScore = draftProf.ekpssScore;
+        } else if (id === 'simQualInput') {
+          state.profile.qualCodes = draftProf.qualCodes;
+        } else if (id === 'simCitiesInput') {
+          state.profile.cities = draftProf.cities;
+        }
+        saveState();
+        renderSavedAndChecklist();
+      });
     });
 
     document.getElementById('robotStrategySelect').addEventListener('change', (e) => {
