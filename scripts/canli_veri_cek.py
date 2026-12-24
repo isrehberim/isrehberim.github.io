@@ -635,8 +635,12 @@ def fetch_public_announcements_and_jobs():
         complete = False
         print(f"[ÖSYM Duyuru] hata: {e}")
 
-    # 2) Resmî Gazete Son 7 Gün Çeşitli İlanlar (-4.htm + PDF içerik taraması)
+    # 2) Resmî Gazete Son 7 Gün Çeşitli İlanlar (-4.htm + paralel PDF tarama + önbellek + süre limiti)
+    import time
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
     existing_live_path = os.path.join(DATA_DIR, "canli_kamu_ilanlari.json")
+    scanned_cache_path = os.path.join(DATA_DIR, "rg_taranan_pdfler.json")
     existing_live = []
     try:
         with open(existing_live_path, encoding="utf-8") as f:
@@ -646,23 +650,41 @@ def fetch_public_announcements_and_jobs():
     except (OSError, ValueError):
         existing_live = []
 
+    scanned_urls = set()
+    try:
+        with open(scanned_cache_path, encoding="utf-8") as f:
+            sc_tmp = json.load(f)
+            if isinstance(sc_tmp, list):
+                scanned_urls = set(sc_tmp)
+    except (OSError, ValueError):
+        scanned_urls = set()
+
     known_urls = {it.get("officialUrl"): it for it in existing_live if it.get("officialUrl")}
+    for ku in known_urls:
+        scanned_urls.add(ku)
+
     tr_now = datetime.now(timezone(timedelta(hours=3)))
     rg_days_checked = 0
-    new_pdf_parsed = 0
+    rg_start = time.monotonic()
+    RG_TIME_BUDGET = 120  # saniye — iş akışı asla zaman aşımına düşmesin
 
+    # Önce son 7 günün indeks sayfalarını çekip taranmamış PDF adaylarını topla
+    candidates = []
     for days_ago in range(0, 7):
+        if time.monotonic() - rg_start > RG_TIME_BUDGET:
+            break
         dt = tr_now - timedelta(days=days_ago)
         pub_iso = dt.strftime("%Y-%m-%d")
         archive_url = f"https://www.resmigazete.gov.tr/ilanlar/eskiilanlar/{dt.year}/{dt.month:02d}/{dt.strftime('%Y%m%d')}-4.htm"
         try:
-            raw_bytes = http_get_bytes(archive_url, timeout=14)
+            raw_bytes = http_get_bytes(archive_url, timeout=8, retries=2)
             try:
                 page_html = raw_bytes.decode("utf-8")
             except UnicodeDecodeError:
                 page_html = raw_bytes.decode("windows-1254", errors="replace")
             rg_days_checked += 1
-        except Exception:
+        except Exception as e:
+            print(f"[RG {pub_iso}] indeks atlandı: {e}", flush=True)
             continue
 
         links = re.findall(r"""<a[^>]+href=["']([^"']+\.pdf)["'][^>]*>(.*?)</a>""", page_html, re.I | re.S)
@@ -670,103 +692,124 @@ def fetch_public_announcements_and_jobs():
             full_url = urllib.parse.urljoin(archive_url, href)
             if not full_url.lower().startswith("https://"):
                 continue
-            # Zaten daha önce işlenmişse tekrar PDF indirme
             if full_url in known_urls:
                 prev_it = known_urls[full_url]
                 if prev_it.get("title") and prev_it["title"] not in seen_titles:
                     seen_titles.add(prev_it["title"])
                     announcements.append({"source": "Resmî Gazete", "title": prev_it["title"], "url": full_url})
                 continue
-            # İlk çalıştırmada aşırı yavaşlamaması için en fazla 60 yeni PDF tara
-            if new_pdf_parsed >= 150:
-                break
-
-            inst_raw = clean_text(raw_text)
-            inst_clean = clean_institution_heading(inst_raw)
-            try:
-                pdf_bytes = http_get_bytes(full_url, timeout=15)
-                pdf_text = extract_rg_pdf_summary(pdf_bytes)
-                new_pdf_parsed += 1
-            except Exception:
+            if full_url in scanned_urls:
                 continue
+            inst_clean = clean_institution_heading(clean_text(raw_text))
+            candidates.append((dt, pub_iso, full_url, inst_clean))
 
-            if not is_recruitment_pdf(inst_clean, pdf_text):
-                continue
+    candidates = candidates[:90]
+    print(f"[RG] {rg_days_checked} gün okundu, {len(candidates)} yeni PDF taranacak.", flush=True)
 
-            title = build_rg_headline(inst_clean, pdf_text)
-            if title in seen_titles:
-                continue
-            seen_titles.add(title)
+    def _fetch_and_parse(cand):
+        dt, pub_iso, full_url, inst_clean = cand
+        try:
+            pdf_bytes = http_get_bytes(full_url, timeout=6, retries=1)
+            pdf_text = extract_rg_pdf_summary(pdf_bytes)
+            return cand, pdf_text, True
+        except Exception:
+            return cand, "", False
 
-            low_all = tr_lower(title + " " + pdf_text)
-            is_worker = any(k in low_all for k in ("sürekli işçi", "işçi alım", "kamu işçisi", "işçi alınacak"))
-            is_kpss = ("kpss" in low_all) and not is_worker
-            is_ekpss = "ekpss" in low_all
-            is_iskur = ("işkur" in low_all) or ("iskur" in low_all) or ("esube.iskur" in low_all)
-            exam_tag = "EKPSS" if is_ekpss else ("KPSS" if is_kpss else "SINAVSIZ")
+    newly_scanned = []
+    if candidates:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futs = [pool.submit(_fetch_and_parse, c) for c in candidates]
+            for fut in as_completed(futs):
+                if time.monotonic() - rg_start > RG_TIME_BUDGET:
+                    break
+                cand, pdf_text, ok = fut.result()
+                dt, pub_iso, full_url, inst_clean = cand
+                if ok:
+                    newly_scanned.append(full_url)
+                if not ok or not is_recruitment_pdf(inst_clean, pdf_text):
+                    continue
 
-            dl_label, dl_end_iso = parse_tr_date_range(pdf_text)
-            if not dl_label:
-                dl_label = f"Resmî Gazete ({dt.strftime('%d.%m.%Y')})"
+                title = build_rg_headline(inst_clean, pdf_text)
+                if title in seen_titles:
+                    continue
+                seen_titles.add(title)
 
-            # Son başvuru tarihi geçmişse ekleme
-            if dl_end_iso:
-                try:
-                    if datetime.fromisoformat(dl_end_iso).date() < tr_now.date():
-                        continue
-                except ValueError:
-                    pass
+                low_all = tr_lower(title + " " + pdf_text)
+                is_worker = any(k in low_all for k in ("sürekli işçi", "işçi alım", "kamu işçisi", "işçi alınacak"))
+                is_kpss = ("kpss" in low_all) and not is_worker
+                is_ekpss = "ekpss" in low_all
+                is_iskur = ("işkur" in low_all) or ("iskur" in low_all) or ("esube.iskur" in low_all)
+                exam_tag = "EKPSS" if is_ekpss else ("KPSS" if is_kpss else "SINAVSIZ")
 
-            # Kalan gün hesabı
-            rem_days = 7
-            if dl_end_iso:
-                try:
-                    rem_days = max(0, (datetime.fromisoformat(dl_end_iso).date() - tr_now.date()).days)
-                except ValueError:
-                    rem_days = 7
+                dl_label, dl_end_iso = parse_tr_date_range(pdf_text)
+                if not dl_label:
+                    dl_label = f"Resmî Gazete ({dt.strftime('%d.%m.%Y')})"
 
-            conds = [
-                f"Resmî Gazete ({dt.strftime('%d.%m.%Y')}) tarihli canlı kamu alım ilanı",
-            ]
-            if is_iskur:
-                conds.append("Başvurular İŞKUR e-Şube (esube.iskur.gov.tr) üzerinden alınmaktadır")
-            if dl_label and "Resmî Gazete" not in dl_label:
-                conds.append(f"Başvuru tarihleri: {dl_label}")
+                if dl_end_iso:
+                    try:
+                        if datetime.fromisoformat(dl_end_iso).date() < tr_now.date():
+                            continue
+                    except ValueError:
+                        pass
 
-            city = detect_city_from_title(inst_clean + " " + title)
-            job_id = "rg-" + hashlib.md5((full_url + title).encode("utf-8")).hexdigest()[:10]
-            item = {
-                "id": job_id,
-                "exam": exam_tag,
-                "isScoreExempt": not is_kpss and not is_ekpss,
-                "sourceLabel": "Resmî Gazete · İŞKUR" if is_iskur else "Resmî Gazete · Canlı Alım",
-                "title": title,
-                "institution": inst_clean,
-                "city": city,
-                "district": "",
-                "eduLevel": "Tüm Düzeyler",
-                "scoreType": "Sürekli İşçi / İŞKUR" if is_worker else ("KPSS Puanlı / Sözleşmeli" if is_kpss else "İlan Şartlı / Canlı Alım"),
-                "qualCodes": [],
-                "specialConditions": conds,
-                "requiresDriverLicense": False,
-                "requiresComputerCert": False,
-                "requiresManualDocCheck": True,
-                "lastCutoff": None,
-                "deadlineDays": rem_days,
-                "deadlineText": dl_label,
-                "publishedDate": pub_iso,
-                "applicationEndDate": dl_end_iso,
-                "isUpdated": False,
-                "isNew": True,
-                "isLivePublic": True,
-                "officialUrl": full_url,
-            }
-            live_public_jobs.append(item)
-            announcements.append({"source": "Resmî Gazete", "title": title, "url": full_url})
+                rem_days = 7
+                if dl_end_iso:
+                    try:
+                        rem_days = max(0, (datetime.fromisoformat(dl_end_iso).date() - tr_now.date()).days)
+                    except ValueError:
+                        rem_days = 7
+
+                conds = [f"Resmî Gazete ({dt.strftime('%d.%m.%Y')}) tarihli canlı kamu alım ilanı"]
+                if is_iskur:
+                    conds.append("Başvurular İŞKUR e-Şube (esube.iskur.gov.tr) üzerinden alınmaktadır")
+                if dl_label and "Resmî Gazete" not in dl_label:
+                    conds.append(f"Başvuru tarihleri: {dl_label}")
+
+                city = detect_city_from_title(inst_clean + " " + title)
+                job_id = "rg-" + hashlib.md5((full_url + title).encode("utf-8")).hexdigest()[:10]
+                item = {
+                    "id": job_id,
+                    "exam": exam_tag,
+                    "isScoreExempt": not is_kpss and not is_ekpss,
+                    "sourceLabel": "Resmî Gazete · İŞKUR" if is_iskur else "Resmî Gazete · Canlı Alım",
+                    "title": title,
+                    "institution": inst_clean,
+                    "city": city,
+                    "district": "",
+                    "eduLevel": "Tüm Düzeyler",
+                    "scoreType": "Sürekli İşçi / İŞKUR" if is_worker else ("KPSS Puanlı / Sözleşmeli" if is_kpss else "İlan Şartlı / Canlı Alım"),
+                    "qualCodes": [],
+                    "specialConditions": conds,
+                    "requiresDriverLicense": False,
+                    "requiresComputerCert": False,
+                    "requiresManualDocCheck": True,
+                    "lastCutoff": None,
+                    "deadlineDays": rem_days,
+                    "deadlineText": dl_label,
+                    "publishedDate": pub_iso,
+                    "applicationEndDate": dl_end_iso,
+                    "isUpdated": False,
+                    "isNew": True,
+                    "isLivePublic": True,
+                    "officialUrl": full_url,
+                }
+                live_public_jobs.append(item)
+                announcements.append({"source": "Resmî Gazete", "title": title, "url": full_url})
+
+    if newly_scanned:
+        scanned_urls.update(newly_scanned)
+        # Son 600 taranmış URL'yi sakla (hafif kalsın)
+        cache_list = sorted(scanned_urls)[-600:]
+        try:
+            with open(scanned_cache_path, "w", encoding="utf-8") as f:
+                json.dump(cache_list, f, ensure_ascii=False, separators=(",", ":"))
+        except OSError:
+            pass
 
     if rg_days_checked == 0:
         complete = False
     live_public_jobs = merge_live_public_pool(live_public_jobs, existing_live, max_days=14, max_items=80)
+    print(f"[RG] Bitti ({time.monotonic() - rg_start:.1f}s): {len(live_public_jobs)} aktif canlı ilan.", flush=True)
 
     today_iso = datetime.now(timezone.utc).date().isoformat()
     for it in live_public_jobs:
