@@ -11,10 +11,11 @@
   <meta name="apple-mobile-web-app-title" content="İşRehberim" />
   <meta property="og:title" content="İşRehberim — İş ve Atama Rehberim" />
   <meta property="og:description" content="EKPSS, KPSS, Kura, Kariyer Kapısı, Engelsiz İŞKUR ve özel sektör iş ilanları için erişilebilir takip ve tercih asistanı." />
-  <meta property="og:image" content="https://isrehberim.github.io/icons/icon-512.png" />
+  <meta property="og:url" content="https://isrehberim.tr/" />
+  <meta property="og:image" content="https://isrehberim.tr/icons/icon-512.png" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
-  <link rel="canonical" href="https://isrehberim.github.io/" />
+  <link rel="canonical" href="https://isrehberim.tr/" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icons/favicon.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
@@ -1845,7 +1846,7 @@
 
     // İŞVEREN İLAN AYARLARI (İsteğe bağlı: Google Form ve Google E-Tablo CSV linkini buraya yapıştırabilirsiniz)
     const EMPLOYER_CONFIG = {
-      adminEmail: 'salcanyusuf21@gmail.com',
+      adminEmail: 'iletisim@isrehberim.tr',
       googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdQ2kKxYF2KT6ctUuD-G1DUNWqrPvtd_b4vN7c0cuegYZbT0Q/viewform',
       approvedSheetCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQq7D0pfziQNLy4ey8z_YQD-6BzgBNS7YuJx-yNCeTvo5bmBZxI1NGD5cNS--XJx7wt_LJd_ODJAZIC/pub?output=csv'
     };
@@ -5492,12 +5493,48 @@
         input.setAttribute('aria-expanded', 'true');
       }
 
+      let acStartX = 0;
+      let acStartY = 0;
+      let acMoved = false;
+      let acDownIdx = -1;
+
       list.addEventListener('pointerdown', (e) => {
         const li = e.target.closest('li[data-ac-idx]');
-        if (!li) return;
-        e.preventDefault();
-        const idx = Number(li.dataset.acIdx);
-        if (currentItems[idx]) applyChoice(currentItems[idx]);
+        if (!li) {
+          acDownIdx = -1;
+          return;
+        }
+        acStartX = e.clientX;
+        acStartY = e.clientY;
+        acMoved = false;
+        acDownIdx = Number(li.dataset.acIdx);
+        if (e.pointerType === 'mouse') {
+          e.preventDefault();
+        }
+      });
+
+      list.addEventListener('pointermove', (e) => {
+        if (acDownIdx < 0) return;
+        if (Math.abs(e.clientY - acStartY) > 8 || Math.abs(e.clientX - acStartX) > 8) {
+          acMoved = true;
+        }
+      });
+
+      list.addEventListener('pointercancel', () => {
+        acDownIdx = -1;
+        acMoved = true;
+      });
+
+      list.addEventListener('pointerup', (e) => {
+        const li = e.target.closest('li[data-ac-idx]');
+        if (acDownIdx >= 0 && !acMoved && li && Number(li.dataset.acIdx) === acDownIdx) {
+          if (currentItems[acDownIdx]) {
+            e.preventDefault();
+            applyChoice(currentItems[acDownIdx]);
+          }
+        }
+        acDownIdx = -1;
+        acMoved = false;
       });
 
       input.addEventListener('focus', () => renderList());
@@ -5653,11 +5690,14 @@
         <button id="closeFeedbackModalBtn" type="button" class="focus-ring px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-100">Kapat ✕</button>
       </div>
       <div class="space-y-2.5">
-        <a href="mailto:salcanyusuf21@gmail.com?subject=IsRehberim%20-%20%C3%96neri%20%2F%20%C5%9Eik%C3%A2yet" class="focus-ring w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 transition">
-          E-posta Gönder (salcanyusuf21@gmail.com)
+        <a href="mailto:iletisim@isrehberim.tr?subject=IsRehberim%20-%20%C3%96neri%20%2F%20%C5%9Eik%C3%A2yet" class="focus-ring w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 transition">
+          E-posta Gönder (iletisim@isrehberim.tr)
         </a>
-        <a href="mailto:salcanyusuf21@gmail.com?subject=IsRehberim%20-%20Hata%20%2F%20Veri%20D%C3%BCzeltme%20Bildirimi" class="focus-ring w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-100 transition">
+        <a href="mailto:iletisim@isrehberim.tr?subject=IsRehberim%20-%20Hata%20%2F%20Veri%20D%C3%BCzeltme%20Bildirimi" class="focus-ring w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-100 transition">
           Hatalı İlan / Veri Bildir
+        </a>
+        <a href="https://www.instagram.com/isrehberim.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
+          Instagram (@isrehberim.tr)
         </a>
       </div>
     </div>
