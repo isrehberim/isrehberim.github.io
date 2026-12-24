@@ -399,6 +399,21 @@ def deduplicate(items):
     return unique
 
 
+def resolve_ozel_city(item):
+    cur = (item.get("city") or "").strip()
+    if cur and cur != "Türkiye":
+        return cur
+    detected = detect_city_from_title(f"{item.get('title', '')} {item.get('note', '')} {item.get('company', '')}")
+    return detected if detected and detected != "Türkiye Geneli" else "Türkiye"
+
+def ozel_sort_key(item):
+    # 0 = Türkçe yerel / engelli / TR uzaktan, 1 = Global İngilizce (Remote OK / Remotive)
+    src_name = (item.get("source") or "").lower()
+    is_global = item.get("category") == "Uzaktan (Global)" or src_name in ("remote ok", "remotive")
+    is_disabled = 0 if item.get("category") == "Engelli" else 1
+    dt = str(item.get("fetched_at") or "")
+    return (1 if is_global else 0, is_disabled, -int(dt.replace("-", "")[:8]) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", dt[:10]) else 0)
+
 def merge_with_7day_pool(new_items, existing_path):
     today = datetime.now(timezone.utc).date().isoformat()
     cutoff = (datetime.now(timezone.utc).date() - timedelta(days=7)).isoformat()
@@ -592,6 +607,9 @@ def merge_live_public_pool(new_items, existing_items, max_days=14, max_items=80)
         by_url[url] = it
     merged = list(by_url.values())
     merged.sort(key=lambda x: (x.get("publishedDate") or x.get("fetched_at") or ""), reverse=True)
+    for it in merged:
+        it['city'] = resolve_ozel_city(it)
+    merged.sort(key=ozel_sort_key)
     return merged[:max_items]
 
 
