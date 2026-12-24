@@ -2,7 +2,7 @@ name: İşRehberim Canlı İlan Güncellemesi
 
 on:
   schedule:
-    - cron: '0 5,11,17 * * *'
+    - cron: '0 4,7,10,13,16,19 * * *'
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: PDF okuyucu kurulumu
+        run: pip install -q pypdf
 
       - name: Canlı verileri ve ilanları çek
         env:
