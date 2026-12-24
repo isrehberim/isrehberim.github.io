@@ -15,7 +15,7 @@ concurrency:
 jobs:
   update-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
         env:
           JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
           CAREERJET_AFFID: ${{ secrets.CAREERJET_AFFID }}
-        run: python3 scripts/canli_veri_cek.py
+        run: python3 -u scripts/canli_veri_cek.py
 
       - uses: actions/setup-node@v4
         with:
@@ -45,7 +45,7 @@ jobs:
         run: |
           git config user.name "IsRehberim Bot"
           git config user.email "bot@isrehberim.github.io"
-          git add data/kaynak_durumu.json data/ozel_ilanlar.json data/kamu_duyurulari.json data/canli_kamu_ilanlari.json
+          git add data/kaynak_durumu.json data/ozel_ilanlar.json data/kamu_duyurulari.json data/canli_kamu_ilanlari.json data/rg_taranan_pdfler.json
           if git diff --staged --quiet; then
             echo "Yeni değişiklik yok."
           else
