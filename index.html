@@ -458,36 +458,14 @@
         </button>
       </div>
 
-      <!-- Aktif KPSS-2026/2 Tercih Dönemi Bildirimi -->
-      <div id="kpssActiveBanner" class="hc-card rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" role="status" aria-label="Aktif KPSS-2026/2 Tercih Dönemi">
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[11px] font-extrabold">AKTİF KILAVUZ</span>
-            <h3 class="text-sm sm:text-base font-extrabold text-emerald-950">KPSS-2026/2 Tercihleri Açık (17–24 Aralık 2026)</h3>
-          </div>
-          <p class="text-xs text-emerald-900">1.822 kadro (3.778 kontenjan) ve 1.226 nitelik kodu uygulamaya yüklendi. Son tercih tarihi <strong>24 Aralık 2026 saat 23:59</strong>.</p>
+      <!-- Otomatik Öne Çıkan Kamu Alımları (KPSS / EKPSS / Büyük Bakanlık Alımları) -->
+      <section id="featuredPublicSection" class="hidden space-y-2.5" aria-label="Öne çıkan güncel kamu alımları">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-600">Öne Çıkan Alımlar</h3>
+          <span class="text-[11px] font-semibold text-slate-500">Otomatik güncellenir</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="kpssBannerRobotBtn" type="button" class="focus-ring px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">Robotta Dene</button>
-          <a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl border border-emerald-700 bg-white hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition">ÖSYM AİS ↗</a>
-        </div>
-      </div>
-
-
-      <!-- Sağlık Bakanlığı 8.939 Sürekli İşçi Alımı (22–28 Aralık 2026) -->
-      <div id="saglikIsciBanner" class="hc-card rounded-2xl border-2 border-sky-500 bg-sky-50/75 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" role="status" aria-label="Sağlık Bakanlığı 8.939 sürekli işçi alımı">
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2 py-0.5 rounded-full bg-sky-700 text-white text-[11px] font-extrabold">YENİ · İŞKUR</span>
-            <h3 class="text-sm sm:text-base font-extrabold text-sky-950">Sağlık Bakanlığı 8.939 Sürekli İşçi Alımı (22–28 Aralık 2026)</h3>
-          </div>
-          <p class="text-xs text-sky-950">7.209 temizlik görevlisi, 874 silahsız güvenlik görevlisi ve 856 klinik destek elemanı. Başvurular <strong>28 Aralık 2026</strong>'ya kadar İŞKUR e-Şube üzerinden alınır.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <a href="https://esube.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">İŞKUR e-Şube ↗</a>
-          <a href="https://yhgm.saglik.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl border border-sky-700 bg-white hover:bg-sky-100 text-sky-900 text-xs font-bold transition">YHGM Duyurular ↗</a>
-        </div>
-      </div>
+        <div id="featuredPublicCards" class="grid grid-cols-1 gap-3"></div>
+      </section>
 
       <div class="flex justify-center">
         <button id="toggleArchiveBtn" type="button" aria-expanded="false" aria-controls="osymArchiveWrap" class="focus-ring px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
@@ -5164,6 +5142,141 @@
         });
       }
 
+        function scorePublicImportance(item) {
+        const title = String(item.title || '');
+        const extra = Array.isArray(item.specialConditions) ? item.specialConditions.join(' ') : '';
+        const low = trLower(title + ' ' + String(item.institution || '') + ' ' + extra);
+        let score = 0;
+        const isKpss = item.exam === 'KPSS' || /\bkpss\b|tercih kılavuz/.test(low);
+        const isEkpss = item.exam === 'EKPSS' || /\bekpss\b/.test(low);
+        if (isEkpss) score += 120;
+        if (isKpss) score += 100;
+        const mNum = (title + ' ' + extra).match(/(\d{1,3}(?:\.\d{3})+|\d{3,5})\s*(?:sürekli işçi|işçi|sözleşmeli personel|personel|memur|kadro|kontenjan)/i);
+        if (mNum) {
+          const n = parseInt(mNum[1].replace(/\./g, ''), 10);
+          if (n >= 1000) score += 90;
+          else if (n >= 500) score += 75;
+          else if (n >= 100) score += 35;
+        }
+        if (/sağlık bakanlığı|milli eğitim bakanlığı|içişleri bakanlığı|adalet bakanlığı|tarım ve orman bakanlığı|gençlik ve spor bakanlığı|aile ve sosyal hizmetler/.test(low)) {
+          score += 45;
+        }
+        if (/işkur|iskur|sürekli işçi/.test(low)) score += 25;
+        return score;
+      }
+
+      function renderFeaturedPublicCards(liveJobs, announcements) {
+        const sec = document.getElementById('featuredPublicSection');
+        const wrap = document.getElementById('featuredPublicCards');
+        if (!sec || !wrap) return new Set();
+
+        const todayIso = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+        const pool = [];
+        for (const j of (Array.isArray(liveJobs) ? liveJobs : [])) {
+          if (j.applicationEndDate && String(j.applicationEndDate) < todayIso) continue;
+          const sc = scorePublicImportance(j);
+          if (sc >= 45) {
+            pool.push({
+              score: sc,
+              title: j.title,
+              url: j.officialUrl,
+              exam: j.exam,
+              sourceLabel: j.sourceLabel || 'Resmî Gazete',
+              deadlineText: j.deadlineText || '',
+              city: j.city || '',
+              conditions: Array.isArray(j.specialConditions) ? j.specialConditions : [],
+              isIskur: /işkur|iskur/i.test((j.sourceLabel || '') + ' ' + (j.specialConditions || []).join(' ')),
+            });
+          }
+        }
+
+        // Eğer aktif KPSS/EKPSS kılavuzu JSON duyurularında varsa onu da öne çıkar
+        for (const a of (Array.isArray(announcements) ? announcements : [])) {
+          const low = trLower(String(a.title || ''));
+          if (/tercihlerin alınması|tercih kılavuz/.test(low) && /kpss|ekpss/.test(low)) {
+            pool.push({
+              score: low.includes('ekpss') ? 130 : 115,
+              title: a.title,
+              url: a.url,
+              exam: low.includes('ekpss') ? 'EKPSS' : 'KPSS',
+              sourceLabel: a.source || 'ÖSYM Duyuru',
+              deadlineText: 'Aktif ÖSYM Duyurusu',
+              city: 'Türkiye Geneli',
+              conditions: ['Güncel ÖSYM kılavuz ve tercih duyurusu'],
+              isIskur: false,
+            });
+          }
+        }
+
+        const seen = new Set();
+        const unique = [];
+        pool.sort((a, b) => b.score - a.score);
+        for (const p of pool) {
+          const key = String(p.url || p.title);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          unique.push(p);
+          if (unique.length >= 2) break;
+        }
+
+        if (unique.length === 0) {
+          sec.classList.add('hidden');
+          wrap.innerHTML = '';
+          return new Set();
+        }
+
+        const featuredUrls = new Set(unique.map(u => String(u.url || '')));
+        wrap.innerHTML = unique.map(item => {
+          const isExam = item.exam === 'KPSS' || item.exam === 'EKPSS';
+          const boxCls = isExam
+            ? 'border-emerald-500 bg-emerald-50/75 text-emerald-950'
+            : 'border-sky-500 bg-sky-50/75 text-sky-950';
+          const pillCls = isExam
+            ? 'bg-emerald-700 text-white'
+            : 'bg-sky-700 text-white';
+          const btnPrimaryCls = isExam
+            ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
+            : 'bg-sky-700 hover:bg-sky-800 text-white';
+          const btnSecondaryCls = isExam
+            ? 'border-emerald-700 text-emerald-900 hover:bg-emerald-100'
+            : 'border-sky-700 text-sky-900 hover:bg-sky-100';
+          const badgeText = isExam
+            ? `ÖNE ÇIKAN · ${item.exam}`
+            : (item.isIskur ? 'ÖNE ÇIKAN · İŞKUR' : 'ÖNE ÇIKAN · KAMU');
+          const subLine = [
+            item.deadlineText ? `Başvuru: ${escapeHtml(item.deadlineText)}` : '',
+            item.city ? escapeHtml(item.city) : '',
+          ].filter(Boolean).join(' • ');
+          const extraNote = item.conditions.find(c => /kadro|sürekli işçi|esube|tercih/i.test(c) && !/Resmî Gazete \(/.test(c)) || '';
+
+          return `
+            <article class="hc-card rounded-2xl border-2 ${boxCls} p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full ${pillCls} text-[11px] font-extrabold tracking-wide">${badgeText}</span>
+                  ${subLine ? `<span class="text-[11px] font-bold opacity-85">${subLine}</span>` : ''}
+                </div>
+                <h4 class="text-sm sm:text-base font-extrabold leading-snug">${escapeHtml(item.title)}</h4>
+                ${extraNote ? `<p class="text-xs opacity-90">${escapeHtml(extraNote)}</p>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                ${isExam ? `<button type="button" data-go-robot="1" class="featured-robot-btn focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">Robotta Dene</button>` : ''}
+                ${item.isIskur ? `<a href="https://esube.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">İŞKUR e-Şube ↗</a>` : ''}
+                ${item.url ? `<a href="${escapeHtml(guvenliUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl border bg-white ${btnSecondaryCls} text-xs font-bold transition">İlanı Aç ↗</a>` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        wrap.querySelectorAll('.featured-robot-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab('simulator'));
+        });
+
+        sec.classList.remove('hidden');
+        return featuredUrls;
+      }
+
+
       // Canlı veri dosyaları varsa otomatik yükle (özel kullanıcı yüklemesi yoksa)
       const splashEl = document.getElementById('appSplash');
       const sysReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5173,7 +5286,7 @@
       const hideSplashWhenReady = (dataPromise) => {
         if (!splashEl) return;
         Promise.race([
-          Promise.all([splashMinDone, dataPromise]),
+        Promise.all([splashMinDone, dataPromise]),
           splashSafetyDone
         ]).then(() => {
           splashEl.classList.add('splash-hide');
@@ -5322,8 +5435,10 @@
             if (_provaBanner) _provaBanner.classList.remove('hidden');
           }
             }
-            if (items.length > 0) {
-              listEl.innerHTML = items.slice(0, 12).map(a => `
+            const featuredUrls = renderFeaturedPublicCards(state.livePublicJobs, items);
+            const listItems = items.filter(a => !featuredUrls.has(String(a.url || '')));
+            if (listItems.length > 0) {
+              listEl.innerHTML = listItems.slice(0, 12).map(a => `
                 <a href="${escapeHtml(guvenliUrl(a.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white transition">
                   <div class="min-w-0">
                     <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-bold">${escapeHtml(a.source)}</span>
@@ -5342,8 +5457,6 @@
       const kamuGoRobotBtn = document.getElementById('kamuGoRobotBtn');
       const kamuGoCutoffsBtn = document.getElementById('kamuGoCutoffsBtn');
       if (kamuGoRobotBtn) kamuGoRobotBtn.addEventListener('click', () => switchTab('simulator'));
-      const kpssBannerRobotBtn = document.getElementById('kpssBannerRobotBtn');
-      if (kpssBannerRobotBtn) kpssBannerRobotBtn.addEventListener('click', () => switchTab('simulator'));
       if (kamuGoCutoffsBtn) kamuGoCutoffsBtn.addEventListener('click', () => switchTab('cutoffs'));
       const toggleArchiveBtn = document.getElementById('toggleArchiveBtn');
       const osymArchiveWrap = document.getElementById('osymArchiveWrap');
