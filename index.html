@@ -437,7 +437,11 @@
           </a>
         </div>
 
+        <div id="livePublicFilterBar" class="hidden flex flex-wrap items-center gap-1.5 pb-1" role="group" aria-label="Canlı kamu ilanları filtresi"></div>
         <div id="livePublicAnnouncementsList" class="space-y-2"></div>
+        <div id="livePublicMoreWrap" class="hidden pt-1 text-center">
+          <button id="livePublicMoreBtn" type="button" class="focus-ring px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">Daha fazla göster</button>
+        </div>
       </div>
 
       <!-- Tercih Robotu & Puan Kıyasla Hızlı Geçiş -->
@@ -5436,18 +5440,162 @@
           }
             }
             const featuredUrls = renderFeaturedPublicCards(state.livePublicJobs, items);
-            const listItems = items.filter(a => !featuredUrls.has(String(a.url || '')));
-            if (listItems.length > 0) {
-              listEl.innerHTML = listItems.slice(0, 12).map(a => `
-                <a href="${escapeHtml(guvenliUrl(a.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white transition">
-                  <div class="min-w-0">
-                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-bold">${escapeHtml(a.source)}</span>
-                    <p class="text-xs font-bold text-slate-900 mt-1">${escapeHtml(a.title)}</p>
-                  </div>
-                  <span class="shrink-0 text-xs font-bold text-indigo-700">Aç ↗</span>
-                </a>
-              `).join('');
+
+            // Canlı kamu ilanlarını kategorize et ve son günü yaklaşanları öne al
+            const todayStr = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+            const todayMs = new Date(todayStr + 'T00:00:00Z').getTime();
+            const classifyLive = (obj) => {
+              const txt = trLower((obj.title || '') + ' ' + (obj.source || obj.sourceLabel || '') + ' ' + (obj.institution || ''));
+              const isAcad = /öğretim üyesi|öğretim görevlisi|öğretim elemanı|araştırma görevlisi|akademik personel|2547 sayılı|yükseltilme ve atanma/.test(txt);
+              const isWorker = /sürekli işçi|işçi alım|işçi|işkur|iskur/.test(txt) && !isAcad;
+              const isOsym = /ösym|osym/.test(txt) && !isAcad && !isWorker;
+              const cat = isAcad ? 'akademik' : (isWorker ? 'isci' : (isOsym ? 'osym' : 'memur'));
+              let daysLeft = null;
+              if (obj.applicationEndDate && /^\d{4}-\d{2}-\d{2}/.test(String(obj.applicationEndDate))) {
+                const endMs = new Date(String(obj.applicationEndDate).slice(0, 10) + 'T00:00:00Z').getTime();
+                daysLeft = Math.round((endMs - todayMs) / 86400000);
+              }
+              return { cat, daysLeft };
+            };
+
+            const seenLiveUrl = new Set();
+            const unified = [];
+            for (const j of (Array.isArray(state.livePublicJobs) ? state.livePublicJobs : [])) {
+              const u = String(j.officialUrl || '');
+              if (!u || featuredUrls.has(u) || seenLiveUrl.has(u)) continue;
+              const { cat, daysLeft } = classifyLive(j);
+              if (daysLeft !== null && daysLeft < 0) continue;
+              seenLiveUrl.add(u);
+              unified.push({
+                title: j.title,
+                url: u,
+                source: j.sourceLabel || 'Resmî Gazete',
+                dateLabel: j.deadlineText || (j.publishedDate || ''),
+                sortDate: String(j.publishedDate || j.fetched_at || ''),
+                cat,
+                daysLeft,
+              });
             }
+            for (const a of items) {
+              const u = String(a.url || '');
+              if (!u || featuredUrls.has(u) || seenLiveUrl.has(u)) continue;
+              const { cat, daysLeft } = classifyLive(a);
+              seenLiveUrl.add(u);
+              unified.push({
+                title: a.title,
+                url: u,
+                source: a.source || 'Resmî Duyuru',
+                dateLabel: '',
+                sortDate: '',
+                cat,
+                daysLeft,
+              });
+            }
+
+            // Sıralama: Önce son 0-3 gün kalanlar, sonra İşçi & Memur/4B & ÖSYM, en sonda Akademik
+            const catRank = { osym: 0, isci: 1, memur: 2, akademik: 3 };
+            unified.sort((a, b) => {
+              const aUrg = (a.daysLeft !== null && a.daysLeft <= 3) ? 0 : 1;
+              const bUrg = (b.daysLeft !== null && b.daysLeft <= 3) ? 0 : 1;
+              if (aUrg !== bUrg) return aUrg - bUrg;
+              if (aUrg === 0 && a.daysLeft !== b.daysLeft) return a.daysLeft - b.daysLeft;
+              if (catRank[a.cat] !== catRank[b.cat]) return catRank[a.cat] - catRank[b.cat];
+              return b.sortDate.localeCompare(a.sortDate);
+            });
+
+            const filterBar = document.getElementById('livePublicFilterBar');
+            const moreWrap = document.getElementById('livePublicMoreWrap');
+            const moreBtn = document.getElementById('livePublicMoreBtn');
+            let activeFilter = 'all';
+            let showLimit = 8;
+
+            const counts = {
+              all: unified.length,
+              urgent: unified.filter(x => x.daysLeft !== null && x.daysLeft <= 3).length,
+              isci: unified.filter(x => x.cat === 'isci').length,
+              memur: unified.filter(x => x.cat === 'memur' || x.cat === 'osym').length,
+              akademik: unified.filter(x => x.cat === 'akademik').length,
+            };
+
+            const catMeta = {
+              osym: { lbl: 'ÖSYM', cls: 'bg-emerald-50 text-emerald-800' },
+              isci: { lbl: 'İşçi · İŞKUR', cls: 'bg-sky-50 text-sky-800' },
+              memur: { lbl: 'Memur / 4/B', cls: 'bg-indigo-50 text-indigo-800' },
+              akademik: { lbl: 'Akademik', cls: 'bg-slate-100 text-slate-700' },
+            };
+
+            const drawUnified = () => {
+              const filtered = unified.filter(x => {
+                if (activeFilter === 'urgent') return x.daysLeft !== null && x.daysLeft <= 3;
+                if (activeFilter === 'isci') return x.cat === 'isci';
+                if (activeFilter === 'memur') return x.cat === 'memur' || x.cat === 'osym';
+                if (activeFilter === 'akademik') return x.cat === 'akademik';
+                return true;
+              });
+
+              if (filterBar && unified.length > 0) {
+                const defs = [
+                  ['all', `Tümü (${counts.all})`],
+                  ...(counts.urgent > 0 ? [['urgent', `Son Günler (${counts.urgent})`]] : []),
+                  ...(counts.isci > 0 ? [['isci', `İşçi & İŞKUR (${counts.isci})`]] : []),
+                  ...(counts.memur > 0 ? [['memur', `Memur & 4/B (${counts.memur})`]] : []),
+                  ...(counts.akademik > 0 ? [['akademik', `Akademik (${counts.akademik})`]] : []),
+                ];
+                filterBar.className = 'flex flex-wrap items-center gap-1.5 pb-1';
+                filterBar.innerHTML = defs.map(([k, lbl]) => {
+                  const on = activeFilter === k;
+                  const cls = on
+                    ? 'bg-indigo-700 text-white border-indigo-700'
+                    : (k === 'urgent' ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+                  return `<button type="button" data-live-filter="${k}" aria-pressed="${on}" class="focus-ring px-2.5 py-1 rounded-full border text-[11px] font-bold transition">${escapeHtml(lbl)}</button>`.replace('class="focus-ring', `class="focus-ring ${cls}`);
+                }).join('');
+                filterBar.querySelectorAll('[data-live-filter]').forEach(btn => {
+                  btn.addEventListener('click', () => {
+                    activeFilter = btn.getAttribute('data-live-filter');
+                    showLimit = 8;
+                    drawUnified();
+                  });
+                });
+              }
+
+              if (filtered.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">Bu filtrede aktif ilan bulunmuyor.</p>`;
+              } else {
+                listEl.innerHTML = filtered.slice(0, showLimit).map(a => {
+                  const cm = catMeta[a.cat] || catMeta.memur;
+                  let urgBadge = '';
+                  if (a.daysLeft === 0) urgBadge = `<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">SON GÜN</span>`;
+                  else if (a.daysLeft !== null && a.daysLeft <= 3) urgBadge = `<span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold">Son ${a.daysLeft} gün</span>`;
+                  return `
+                    <a href="${escapeHtml(guvenliUrl(a.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring flex items-center justify-between gap-3 p-2.5 rounded-xl border ${a.daysLeft === 0 ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200 bg-white'} hover:border-indigo-400 transition">
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded ${cm.cls} text-[10px] font-bold">${cm.lbl}</span>
+                          ${urgBadge}
+                          ${a.dateLabel ? `<span class="text-[10px] font-semibold text-slate-500">${escapeHtml(a.dateLabel)}</span>` : ''}
+                        </div>
+                        <p class="text-xs font-bold text-slate-900 mt-1">${escapeHtml(a.title)}</p>
+                      </div>
+                      <span class="shrink-0 text-xs font-bold text-indigo-700">Aç ↗</span>
+                    </a>
+                  `;
+                }).join('');
+              }
+
+              if (moreWrap && moreBtn) {
+                if (filtered.length > showLimit) {
+                  moreWrap.classList.remove('hidden');
+                  moreBtn.textContent = `Daha fazla göster (${filtered.length - showLimit} ilan daha)`;
+                } else {
+                  moreWrap.classList.add('hidden');
+                }
+              }
+            };
+
+            if (moreBtn) {
+              moreBtn.onclick = () => { showLimit += 12; drawUnified(); };
+            }
+            drawUnified();
           })
           .catch(() => {});
       } else {
