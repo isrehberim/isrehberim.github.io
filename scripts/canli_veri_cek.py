@@ -650,8 +650,8 @@ def _kk_norm_key(inst, title):
     return " ".join(w for w in base.split() if len(w) > 2)[:80]
 
 
-def _kk_fetch_html_playwright(url, timeout_ms=25000):
-    """Playwright (headless Chromium) ile JS tabanli Kariyer Kapisi sayfasini render eder."""
+def _kk_fetch_html_playwright(url, timeout_ms=30000):
+    """Playwright (headless Chromium) ile JS tabanli Kariyer Kapisi sayfasini render eder ve teshis logu uretir."""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -662,21 +662,64 @@ def _kk_fetch_html_playwright(url, timeout_ms=25000):
             browser = p.chromium.launch(headless=True)
             context = browser.new_context(
                 locale="tr-TR",
+                viewport={"width": 1366, "height": 900},
                 user_agent=(
                     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
                 ),
             )
             page = context.new_page()
-            page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
-            # Ilan kartlari / tablo satirlarinin JS ile dolmasini bekle
+            api_hits = []
+
+            def on_response(resp):
+                try:
+                    rt = resp.request.resource_type
+                    ct = (resp.headers.get("content-type") or "").lower()
+                    if rt in ("xhr", "fetch") or "json" in ct:
+                        if len(api_hits) < 12:
+                            api_hits.append(f"{resp.status} {resp.url[:110]}")
+                except Exception:
+                    pass
+
+            page.on("response", on_response)
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+            http_status = resp.status if resp else 0
+            final_url = page.url
+
             try:
-                page.wait_for_selector("a[href*='IlanDetay'], table tbody tr", timeout=15000)
+                page.wait_for_selector(
+                    "a[href*='IlanDetay'], table tbody tr, a:has-text('Başvur'), button:has-text('Başvur'), a:has-text('İlana Git')",
+                    timeout=18000,
+                )
             except Exception:
                 pass
-            page.wait_for_timeout(3000)
+            page.wait_for_timeout(4000)
+
             rendered = page.content()
-            # DOM'dan dogrudan satirlari cikar (linkli veya linksiz)
+            diag = page.evaluate("""() => {
+                const title = document.title || '';
+                const bodyText = (document.body && document.body.innerText || '').replace(/\s+/g, ' ').trim();
+                return {
+                    title,
+                    snippet: bodyText.slice(0, 260),
+                    aCount: document.querySelectorAll('a').length,
+                    trCount: document.querySelectorAll('tr').length,
+                    btnCount: document.querySelectorAll('button').length,
+                    hasBasvur: /başvur|ilana git/i.test(bodyText),
+                    hasAktif: /aktif ilan/i.test(bodyText),
+                };
+            }""")
+            print(
+                f"[KK] Teşhis: HTTP={http_status}, URL={final_url[:80]}, "
+                f"title={diag.get('title','')[:60]!r}, a={diag.get('aCount')}, "
+                f"tr={diag.get('trCount')}, btn={diag.get('btnCount')}, "
+                f"hasBasvur={diag.get('hasBasvur')}, hasAktif={diag.get('hasAktif')}",
+                flush=True,
+            )
+            print(f"[KK] Metin özeti: {diag.get('snippet','')!r}", flush=True)
+            if api_hits:
+                print(f"[KK] XHR/API ({len(api_hits)}): " + " | ".join(api_hits[:6]), flush=True)
+
             dom_rows = page.evaluate("""() => {
                 const out = [];
                 const seen = new Set();
@@ -699,13 +742,34 @@ def _kk_fetch_html_playwright(url, timeout_ms=25000):
                         }
                     });
                 }
+                if (out.length === 0) {
+                    const els = Array.from(document.querySelectorAll('a, button'));
+                    els.forEach(el => {
+                        const label = (el.innerText || '').trim().toLowerCase();
+                        if (label !== 'başvur' && label !== 'ilana git') return;
+                        let box = el.parentElement;
+                        for (let i = 0; i < 6 && box; i++) {
+                            const t = (box.innerText || '').trim();
+                            if (t.length >= 40 && t.length <= 1200 && /202\d/.test(t)) {
+                                const a = el.tagName === 'A' ? el : box.querySelector('a[href]');
+                                const href = a ? (a.href || a.getAttribute('href') || '') : '';
+                                const key = t.slice(0, 100);
+                                if (!seen.has(key)) {
+                                    seen.add(key);
+                                    out.push({href, text: t});
+                                }
+                                break;
+                            }
+                            box = box.parentElement;
+                        }
+                    });
+                }
                 return out;
             }""")
             browser.close()
             return (rendered, dom_rows), "ok"
     except Exception as exc:
         return None, str(exc)
-
 
 def fetch_kariyer_kapisi_listings():
     """Kariyer Kapisi ana sayfasindaki aktif ilanlari (once Playwright, olmazsa HTTP) okur."""
