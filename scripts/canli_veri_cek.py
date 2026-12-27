@@ -613,6 +613,203 @@ def merge_live_public_pool(new_items, existing_items, max_days=14, max_items=80)
     return merged[:max_items]
 
 
+
+
+def _parse_tr_single_date(text):
+    """'05 Ocak 2027' veya '05.01.2027' formatini ISO tarihine cevirir."""
+    if not text:
+        return ""
+    months = {
+        "ocak": 1, "subat": 2, "şubat": 2, "mart": 3, "nisan": 4,
+        "mayis": 5, "mayıs": 5, "haziran": 6, "temmuz": 7, "agustos": 8, "ağustos": 8,
+        "eylul": 9, "eylül": 9, "ekim": 10, "kasim": 11, "kasım": 11, "aralik": 12, "aralık": 12,
+    }
+    t = tr_lower(clean_text(text))
+    m = re.search(r"(\d{1,2})\s+(ocak|subat|şubat|mart|nisan|mayis|mayıs|haziran|temmuz|agustos|ağustos|eylul|eylül|ekim|kasim|kasım|aralik|aralık)\s+(20\d{2})", t)
+    if m:
+        d, mo_s, y = int(m.group(1)), m.group(2), int(m.group(3))
+        mo = months.get(mo_s)
+        if mo:
+            try:
+                return datetime(y, mo, d).date().isoformat()
+            except ValueError:
+                return ""
+    m2 = re.search(r"(\d{1,2})[./](\d{1,2})[./](20\d{2})", t)
+    if m2:
+        d, mo, y = int(m2.group(1)), int(m2.group(2)), int(m2.group(3))
+        try:
+            return datetime(y, mo, d).date().isoformat()
+        except ValueError:
+            return ""
+    return ""
+
+
+def _kk_norm_key(inst, title):
+    base = ascii_fold(f"{inst} {title}")
+    base = re.sub(r"[^a-z0-9]+", " ", base)
+    return " ".join(w for w in base.split() if len(w) > 2)[:80]
+
+
+def fetch_kariyer_kapisi_listings():
+    """Kariyer Kapisi ana sayfasindaki aktif ilanlari guvenli sekilde okur.
+    Erisim engeli/zaman asimi olursa hata firlatmadan bos liste doner."""
+    url = "https://kariyerkapisi.gov.tr/isealim"
+    today = datetime.now(timezone.utc).date()
+    try:
+        html = http_get_text(url, timeout=15)
+    except Exception as exc:
+        print(f"[KK] Atlandı (erişim/zaman aşımı): {exc}", flush=True)
+        return []
+
+    if not html or "IlanDetay" not in html:
+        print("[KK] Atlandı (IlanDetay kartı bulunamadı — JS/bot koruması olabilir).", flush=True)
+        return []
+
+    items = []
+    seen_ids = set()
+    # IlanDetay?i=<uuid> baglantilarini ve cevrelerindeki metin bloklarini yakala
+    matches = list(re.finditer(r'href=["\']([^"\']*IlanDetay\?i=([0-9a-fA-F-]{8,})[^"\']*)["\']', html, re.I))
+    for m in matches:
+        rel_url, uid = m.group(1), m.group(2).lower()
+        if uid in seen_ids:
+            continue
+        seen_ids.add(uid)
+
+        full_url = rel_url if rel_url.startswith("http") else ("https://kariyerkapisi.gov.tr/" + rel_url.lstrip("/"))
+        # Baglantinin etrafindaki kart blogunu al
+        ctx_start = max(0, m.start() - 900)
+        ctx_end = min(len(html), m.end() + 450)
+        block_html = html[ctx_start:ctx_end]
+        # Satir/hucre ayrimlarini koruyarak duz metin cikar
+        block_txt = re.sub(r"</?(?:tr|div|p|li|td|br|h[1-6])[^>]*>", "\n", block_html, flags=re.I)
+        block_txt = strip_html(block_txt)
+        lines = [clean_text(ln) for ln in block_txt.splitlines() if clean_text(ln)]
+        if not lines:
+            continue
+
+        end_iso = _parse_tr_single_date(block_txt)
+        if end_iso:
+            try:
+                end_d = datetime.fromisoformat(end_iso).date()
+                if end_d < today:
+                    continue  # Suresi gecmis ilani ekleme
+                rem_days = max(0, (end_d - today).days)
+                dl_label = f"Son gün: {end_d.strftime('%d.%m.%Y')}"
+            except ValueError:
+                rem_days = 7
+                dl_label = "Kariyer Kapısı · Canlı Alım"
+                end_iso = ""
+        else:
+            rem_days = 7
+            dl_label = "Kariyer Kapısı · Canlı Alım"
+
+        # Baslik satirini bul (en bilgilendirici, tarih/buton olmayan satir)
+        skip_words = {"başvur", "ilana git", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi", "pazar"}
+        cand_lines = [ln for ln in lines if len(ln) >= 12 and tr_lower(ln) not in skip_words and not re.fullmatch(r"\d{1,2}\s+\w+\s+20\d{2}", ln)]
+        raw_title = max(cand_lines, key=len) if cand_lines else ""
+        if not raw_title or len(raw_title) < 12:
+            continue
+        raw_title = raw_title[:220]
+
+        if " - " in raw_title:
+            parts = raw_title.split(" - ", 1)
+            inst_clean = tr_title(parts[0].strip())
+            headline = tr_title(parts[1].strip())
+            title = f"{inst_clean} — {headline}"
+        else:
+            inst_clean = extract_institution_from_title(raw_title) or "Kamu Kurumu"
+            title = tr_title(raw_title)
+
+        tl = tr_lower(title)
+        is_worker = any(k in tl for k in ("işçi", "isci", "işkur", "iskur"))
+        is_kpss = any(k in tl for k in ("kpss", "4/b", "sözleşmeli", "memur", "uzman yardımcısı", "müfettiş yardımcısı", "arff"))
+        city = detect_city_from_title(title) or "Türkiye Geneli"
+
+        item_id = "kk-" + hashlib.md5(uid.encode("utf-8")).hexdigest()[:10]
+        items.append({
+            "id": item_id,
+            "exam": "KPSS" if is_kpss and not is_worker else "SINAVSIZ",
+            "isScoreExempt": not is_kpss or is_worker,
+            "sourceLabel": "Kariyer Kapısı · Canlı Alım",
+            "title": title,
+            "institution": inst_clean,
+            "city": city,
+            "district": "",
+            "eduLevel": "Tüm Düzeyler",
+            "scoreType": "Sürekli İşçi / İŞKUR" if is_worker else ("KPSS Puanlı / Sözleşmeli" if is_kpss else "İlan Şartlı / Canlı Alım"),
+            "qualCodes": [],
+            "specialConditions": ["Kariyer Kapısı üzerinden güncel alım — kesin şartlar ve başvuru için resmî ilanı kontrol ediniz."],
+            "requiresDriverLicense": False,
+            "requiresComputerCert": False,
+            "requiresManualDocCheck": True,
+            "lastCutoff": None,
+            "deadlineDays": rem_days,
+            "deadlineText": dl_label,
+            "publishedDate": today.isoformat(),
+            "applicationEndDate": end_iso,
+            "isUpdated": False,
+            "isNew": True,
+            "isLivePublic": True,
+            "officialUrl": full_url,
+        })
+
+    print(f"[KK] Tamamlandı: {len(items)} aktif Kariyer Kapısı ilanı okundu.", flush=True)
+    return items
+
+
+def merge_kariyer_kapisi_into_pool(rg_items, kk_items):
+    """Kariyer Kapisi ilanlarini Resmî Gazete havuzuyla cift kayit olusturmadan birlestirir."""
+    if not kk_items:
+        return rg_items
+    merged = list(rg_items)
+    # Mevcut RG ogelerinin kurum/anahtar haritasi (bitis tarihi eksik olanlari tamamlamak icin)
+    idx_by_key = {}
+    idx_by_inst = {}
+    for i, it in enumerate(merged):
+        k = _kk_norm_key(it.get("institution", ""), it.get("title", ""))
+        if k:
+            idx_by_key[k] = i
+        ik = ascii_fold(it.get("institution", "")).strip()
+        if len(ik) >= 8:
+            idx_by_inst.setdefault(ik, []).append(i)
+
+    added = 0
+    enriched = 0
+    for kk in kk_items:
+        k_key = _kk_norm_key(kk.get("institution", ""), kk.get("title", ""))
+        if k_key in idx_by_key:
+            tgt = merged[idx_by_key[k_key]]
+            if not tgt.get("applicationEndDate") and kk.get("applicationEndDate"):
+                tgt["applicationEndDate"] = kk["applicationEndDate"]
+                tgt["deadlineDays"] = kk["deadlineDays"]
+                tgt["deadlineText"] = kk["deadlineText"]
+                enriched += 1
+            continue
+        # Aynı kurum + cok benzer ilk kelime eşleşmesi varsa tarih/bilgi zenginlestir
+        ik = ascii_fold(kk.get("institution", "")).strip()
+        matched_idx = None
+        if ik in idx_by_inst:
+            kk_words = set(w for w in ascii_fold(kk.get("title", "")).split() if len(w) > 3)
+            for ci in idx_by_inst[ik]:
+                rg_words = set(w for w in ascii_fold(merged[ci].get("title", "")).split() if len(w) > 3)
+                if len(kk_words & rg_words) >= 3:
+                    matched_idx = ci
+                    break
+        if matched_idx is not None:
+            tgt = merged[matched_idx]
+            if not tgt.get("applicationEndDate") and kk.get("applicationEndDate"):
+                tgt["applicationEndDate"] = kk["applicationEndDate"]
+                tgt["deadlineDays"] = kk["deadlineDays"]
+                tgt["deadlineText"] = kk["deadlineText"]
+                enriched += 1
+            continue
+        merged.append(kk)
+        added += 1
+
+    print(f"[KK] Birleştirme: +{added} yeni ilan, {enriched} mevcut RG ilanına bitiş tarihi eklendi.", flush=True)
+    return merged
+
+
 def fetch_public_announcements_and_jobs():
     announcements = []
     live_public_jobs = []
@@ -826,7 +1023,14 @@ def fetch_public_announcements_and_jobs():
 
     if rg_days_checked == 0:
         complete = False
-    live_public_jobs = merge_live_public_pool(live_public_jobs, existing_live, max_days=14, max_items=80)
+    live_public_jobs = merge_live_public_pool(live_public_jobs, existing_live, max_days=14, max_items=120)
+    try:
+        kk_items = fetch_kariyer_kapisi_listings()
+        if kk_items:
+            live_public_jobs = merge_kariyer_kapisi_into_pool(live_public_jobs, kk_items)
+            live_public_jobs = live_public_jobs[:120]
+    except Exception as exc:
+        print(f"[KK] Güvenli atlama: {exc}", flush=True)
     print(f"[RG] Bitti ({time.monotonic() - rg_start:.1f}s): {len(live_public_jobs)} aktif canlı ilan.", flush=True)
 
     today_iso = datetime.now(timezone.utc).date().isoformat()
