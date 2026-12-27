@@ -28,6 +28,12 @@ jobs:
       - name: PDF okuyucu kurulumu
         run: pip install -q pypdf
 
+      - name: Kariyer Kapısı tarayıcı kurulumu (Playwright)
+        continue-on-error: true
+        run: |
+          pip install -q playwright
+          playwright install chromium
+
       - name: Canlı verileri ve ilanları çek
         env:
           JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
