@@ -650,40 +650,102 @@ def _kk_norm_key(inst, title):
     return " ".join(w for w in base.split() if len(w) > 2)[:80]
 
 
+def _kk_fetch_html_playwright(url, timeout_ms=25000):
+    """Playwright (headless Chromium) ile JS tabanli Kariyer Kapisi sayfasini render eder."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return None, "playwright_missing"
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(
+                locale="tr-TR",
+                user_agent=(
+                    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+                ),
+            )
+            page = context.new_page()
+            page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+            # Ilan kartlari / tablo satirlarinin JS ile dolmasini bekle
+            try:
+                page.wait_for_selector("a[href*='IlanDetay'], table tbody tr", timeout=15000)
+            except Exception:
+                pass
+            page.wait_for_timeout(3000)
+            rendered = page.content()
+            # DOM'dan dogrudan satirlari cikar (linkli veya linksiz)
+            dom_rows = page.evaluate("""() => {
+                const out = [];
+                const seen = new Set();
+                document.querySelectorAll('a[href*="IlanDetay"]').forEach(a => {
+                    const href = a.href || a.getAttribute('href') || '';
+                    const row = a.closest('tr, li, .card, .ilan, div');
+                    const txt = row ? row.innerText : a.innerText;
+                    const key = href + '|' + (txt || '').slice(0, 80);
+                    if (href && !seen.has(key)) {
+                        seen.add(key);
+                        out.push({href, text: txt || ''});
+                    }
+                });
+                if (out.length === 0) {
+                    document.querySelectorAll('table tbody tr').forEach(tr => {
+                        const a = tr.querySelector('a[href]');
+                        const txt = tr.innerText || '';
+                        if (txt.trim().length > 20) {
+                            out.push({href: a ? a.href : '', text: txt});
+                        }
+                    });
+                }
+                return out;
+            }""")
+            browser.close()
+            return (rendered, dom_rows), "ok"
+    except Exception as exc:
+        return None, str(exc)
+
+
 def fetch_kariyer_kapisi_listings():
-    """Kariyer Kapisi ana sayfasindaki aktif ilanlari guvenli sekilde okur.
-    Erisim engeli/zaman asimi olursa hata firlatmadan bos liste doner."""
+    """Kariyer Kapisi ana sayfasindaki aktif ilanlari (once Playwright, olmazsa HTTP) okur."""
     url = "https://kariyerkapisi.gov.tr/isealim"
     today = datetime.now(timezone.utc).date()
-    try:
-        html = http_get_text(url, timeout=15)
-    except Exception as exc:
-        print(f"[KK] Atlandı (erişim/zaman aşımı): {exc}", flush=True)
-        return []
 
-    if not html or "IlanDetay" not in html:
-        print("[KK] Atlandı (IlanDetay kartı bulunamadı — JS/bot koruması olabilir).", flush=True)
+    dom_rows = []
+    html = ""
+    pw_res, pw_status = _kk_fetch_html_playwright(url)
+    if pw_status == "ok" and pw_res:
+        html, dom_rows = pw_res
+        print(f"[KK] Playwright yüklendi: HTML={len(html)} byte, DOM satırı={len(dom_rows)}", flush=True)
+    else:
+        print(f"[KK] Playwright kullanılamadı ({pw_status}), düz HTTP deneniyor.", flush=True)
+        try:
+            html = http_get_text(url, timeout=15)
+        except Exception as exc:
+            print(f"[KK] Atlandı (erişim/zaman aşımı): {exc}", flush=True)
+            return []
+
+    raw_entries = []
+    if dom_rows:
+        for r in dom_rows:
+            raw_entries.append((r.get("href") or "", r.get("text") or ""))
+    elif html and "IlanDetay" in html:
+        for m in re.finditer(r'href=["\']([^"\']*IlanDetay\?i=([0-9a-fA-F-]{8,})[^"\']*)["\']', html, re.I):
+            rel_url = m.group(1)
+            ctx = html[max(0, m.start() - 900):min(len(html), m.end() + 450)]
+            ctx_txt = re.sub(r"</?(?:tr|div|p|li|td|br|h[1-6])[^>]*>", "\n", ctx, flags=re.I)
+            raw_entries.append((rel_url, strip_html(ctx_txt)))
+    else:
+        print("[KK] Atlandı (IlanDetay veya tablo satırı bulunamadı).", flush=True)
         return []
 
     items = []
-    seen_ids = set()
-    # IlanDetay?i=<uuid> baglantilarini ve cevrelerindeki metin bloklarini yakala
-    matches = list(re.finditer(r'href=["\']([^"\']*IlanDetay\?i=([0-9a-fA-F-]{8,})[^"\']*)["\']', html, re.I))
-    for m in matches:
-        rel_url, uid = m.group(1), m.group(2).lower()
-        if uid in seen_ids:
-            continue
-        seen_ids.add(uid)
+    seen_keys = set()
+    skip_words = {"başvur", "ilana git", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi", "pazar", "aktif ilanlar", "bitiş tarihi", "kurum/birim"}
 
-        full_url = rel_url if rel_url.startswith("http") else ("https://kariyerkapisi.gov.tr/" + rel_url.lstrip("/"))
-        # Baglantinin etrafindaki kart blogunu al
-        ctx_start = max(0, m.start() - 900)
-        ctx_end = min(len(html), m.end() + 450)
-        block_html = html[ctx_start:ctx_end]
-        # Satir/hucre ayrimlarini koruyarak duz metin cikar
-        block_txt = re.sub(r"</?(?:tr|div|p|li|td|br|h[1-6])[^>]*>", "\n", block_html, flags=re.I)
-        block_txt = strip_html(block_txt)
-        lines = [clean_text(ln) for ln in block_txt.splitlines() if clean_text(ln)]
+    for rel_url, block_txt in raw_entries:
+        lines = [clean_text(ln) for ln in (block_txt or "").splitlines() if clean_text(ln)]
         if not lines:
             continue
 
@@ -692,24 +754,23 @@ def fetch_kariyer_kapisi_listings():
             try:
                 end_d = datetime.fromisoformat(end_iso).date()
                 if end_d < today:
-                    continue  # Suresi gecmis ilani ekleme
+                    continue
                 rem_days = max(0, (end_d - today).days)
                 dl_label = f"Son gün: {end_d.strftime('%d.%m.%Y')}"
             except ValueError:
-                rem_days = 7
-                dl_label = "Kariyer Kapısı · Canlı Alım"
-                end_iso = ""
+                rem_days, dl_label, end_iso = 7, "Kariyer Kapısı · Canlı Alım", ""
         else:
-            rem_days = 7
-            dl_label = "Kariyer Kapısı · Canlı Alım"
+            rem_days, dl_label = 7, "Kariyer Kapısı · Canlı Alım"
 
-        # Baslik satirini bul (en bilgilendirici, tarih/buton olmayan satir)
-        skip_words = {"başvur", "ilana git", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi", "pazar"}
-        cand_lines = [ln for ln in lines if len(ln) >= 12 and tr_lower(ln) not in skip_words and not re.fullmatch(r"\d{1,2}\s+\w+\s+20\d{2}", ln)]
-        raw_title = max(cand_lines, key=len) if cand_lines else ""
-        if not raw_title or len(raw_title) < 12:
+        cand_lines = [
+            ln for ln in lines
+            if len(ln) >= 12
+            and tr_lower(ln) not in skip_words
+            and not re.fullmatch(r"\d{1,2}\s+\w+\s+20\d{2}", ln)
+        ]
+        if not cand_lines:
             continue
-        raw_title = raw_title[:220]
+        raw_title = max(cand_lines, key=len)[:220]
 
         if " - " in raw_title:
             parts = raw_title.split(" - ", 1)
@@ -717,15 +778,25 @@ def fetch_kariyer_kapisi_listings():
             headline = tr_title(parts[1].strip())
             title = f"{inst_clean} — {headline}"
         else:
-            inst_clean = extract_institution_from_title(raw_title) or "Kamu Kurumu"
+            inst_clean = extract_institution_from_title(raw_title) or (tr_title(cand_lines[0][:90]) if len(cand_lines) > 1 else "Kamu Kurumu")
             title = tr_title(raw_title)
+
+        uid_key = ascii_fold(f"{rel_url}|{inst_clean}|{title}")[:120]
+        if uid_key in seen_keys:
+            continue
+        seen_keys.add(uid_key)
+
+        if rel_url:
+            full_url = rel_url if rel_url.startswith("http") else ("https://kariyerkapisi.gov.tr/" + rel_url.lstrip("/"))
+        else:
+            full_url = url
 
         tl = tr_lower(title)
         is_worker = any(k in tl for k in ("işçi", "isci", "işkur", "iskur"))
         is_kpss = any(k in tl for k in ("kpss", "4/b", "sözleşmeli", "memur", "uzman yardımcısı", "müfettiş yardımcısı", "arff"))
         city = detect_city_from_title(title) or "Türkiye Geneli"
 
-        item_id = "kk-" + hashlib.md5(uid.encode("utf-8")).hexdigest()[:10]
+        item_id = "kk-" + hashlib.md5(uid_key.encode("utf-8")).hexdigest()[:10]
         items.append({
             "id": item_id,
             "exam": "KPSS" if is_kpss and not is_worker else "SINAVSIZ",
