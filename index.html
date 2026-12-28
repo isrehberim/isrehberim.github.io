@@ -927,6 +927,8 @@
         <!-- Hızlı Meslek Hapları -->
         <div id="privQuickRolePills" class="flex flex-nowrap overflow-x-auto sm:flex-wrap gap-1.5 pb-1" role="group" aria-label="Hızlı meslek filtresi">
           <button type="button" data-priv-role="ALL" class="priv-role-pill shrink-0 whitespace-nowrap focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-slate-800 text-white border-slate-800">Tümü</button>
+          <button type="button" data-priv-role="kurumsal" class="priv-role-pill shrink-0 whitespace-nowrap focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-sky-800 border-sky-300 hover:bg-sky-50">Kurumsal (Çok İlli)</button>
+          <button type="button" id="privRoleEskiBtn" data-priv-role="eski_hukumlu" class="hidden priv-role-pill shrink-0 whitespace-nowrap focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50">Eski Hükümlü</button>
           <button type="button" data-priv-role="temizlik" class="priv-role-pill shrink-0 whitespace-nowrap focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Temizlik / Hizmet</button>
           <button type="button" data-priv-role="buro" class="priv-role-pill shrink-0 whitespace-nowrap focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Büro / Muhasebe</button>
           <button type="button" data-priv-role="tekniker" class="priv-role-pill shrink-0 whitespace-nowrap focus-ring px-3 py-1.5 rounded-xl text-[11px] font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Tekniker / Usta</button>
@@ -948,6 +950,24 @@
           </a>
         </div>
       </div>
+
+      <!-- Öne Çıkan Özel Sektör, Engelli ve Kurumsal Alımlar -->
+      <section id="privSpotlightSection" class="hidden hc-card bg-gradient-to-br from-sky-50/90 via-white to-emerald-50/70 rounded-2xl border border-sky-200 p-4 sm:p-5 shadow-sm space-y-3" aria-label="Öne çıkan özel sektör ilanları">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Öne Çıkan Özel Sektör Fırsatları</h3>
+              <span id="privSpotlightMeta" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">Otomatik seçildi</span>
+            </div>
+            <p class="hc-muted text-[11px] sm:text-xs text-slate-600 mt-0.5">Binlerce ilan içinde kaybolmaman için kurumsal, çok illi ve engelli kadrolarından öne çıkanlar.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="privSpotlightCopyBtn" class="focus-ring px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold transition">Özeti Kopyala</button>
+            <button type="button" id="privSpotlightToggleBtn" aria-expanded="true" class="focus-ring px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold transition">Gizle</button>
+          </div>
+        </div>
+        <div id="privSpotlightGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </section>
 
       <div id="privateJobsList" class="space-y-3"></div>
     </section>
@@ -2824,6 +2844,23 @@
       return s;
     }
 
+    const PRIV_ANON_COMPANIES = ['jooble işvereni', 'şirket bilgileri gizli', 'belirtilmemiş', 'gizli', 'işveren', ''];
+    function isAnonPrivCompany(comp) {
+      const c = trLower(comp || '').trim();
+      return !c || PRIV_ANON_COMPANIES.includes(c) || c.startsWith('jooble ');
+    }
+    function normPrivCompanyKey(comp) {
+      return trLower(comp || '')
+        .replace(/\b(a\.?ş\.?|anonim şirketi|ltd\.?|şti\.?|limited şirketi|san\.?|tic\.?|ve|hizmetleri)\b/g, ' ')
+        .replace(/[^a-z0-9çğıöşü]+/gi, ' ')
+        .trim();
+    }
+    function isItemEskiHukumlu(item) {
+      const hay = trLower(`${item.category || ''} ${item.title || ''} ${item.note || ''}`);
+      return hay.includes('eski hükümlü') || hay.includes('eski hukumlu');
+    }
+    let privSpotlightCollapsed = false;
+
     function renderPrivateJobs() {
       const pf = state.privateFilters;
       const q = trLower(pf.search).trim();
@@ -2846,6 +2883,122 @@
         if (cat === 'Engelli') return !isGlobal && isEng;
         return !isGlobal && !isItemRemote(item) && !isEng;
       };
+
+      const companyCounts = {};
+      const companyCities = {};
+      PRIVATE_JOBS.forEach(it => {
+        if (isAnonPrivCompany(it.company)) return;
+        const k = normPrivCompanyKey(it.company);
+        if (!k) return;
+        companyCounts[k] = (companyCounts[k] || 0) + 1;
+        if (!companyCities[k]) companyCities[k] = new Set();
+        const nc = normalizeTrCityName(it.city);
+        if (nc && nc !== 'Türkiye') companyCities[k].add(nc);
+      });
+      const isCorporateJob = (it) => {
+        if (it.isEmployerVerified) return true;
+        if (isAnonPrivCompany(it.company)) return false;
+        const k = normPrivCompanyKey(it.company);
+        return (companyCounts[k] || 0) >= 3;
+      };
+      const eskiTotalCount = PRIVATE_JOBS.filter(isItemEskiHukumlu).length;
+      const eskiBtn = document.getElementById('privRoleEskiBtn');
+      if (eskiBtn) {
+        eskiBtn.classList.toggle('hidden', eskiTotalCount === 0);
+        if (eskiTotalCount > 0) eskiBtn.textContent = `Eski Hükümlü (${eskiTotalCount})`;
+      }
+
+      // Curated Top Spotlight (max 6 distinct companies: Engelli + Eski Hükümlü + Kurumsal/Çok İlli)
+      const spotSec = document.getElementById('privSpotlightSection');
+      const spotGrid = document.getElementById('privSpotlightGrid');
+      const spotMeta = document.getElementById('privSpotlightMeta');
+      if (spotSec && spotGrid) {
+        const picked = [];
+        const usedIds = new Set();
+        const usedComps = new Set();
+        const tryPick = (cand, badge, badgeCls) => {
+          if (picked.length >= 6 || !cand || usedIds.has(cand.id)) return false;
+          const ck = normPrivCompanyKey(cand.company);
+          if (ck && usedComps.has(ck)) return false;
+          usedIds.add(cand.id);
+          if (ck) usedComps.add(ck);
+          picked.push({ item: cand, badge, badgeCls });
+          return true;
+        };
+        const namedEng = PRIVATE_JOBS.filter(it => it.category !== 'Uzaktan (Global)' && isItemEngelli(it) && !isAnonPrivCompany(it.company));
+        namedEng.sort((a, b) => (companyCounts[normPrivCompanyKey(b.company)] || 0) - (companyCounts[normPrivCompanyKey(a.company)] || 0));
+        namedEng.forEach(it => { if (picked.length < 2) tryPick(it, 'Engelli Kadrosu', 'bg-amber-100 text-amber-900 border-amber-200'); });
+
+        const namedEski = PRIVATE_JOBS.filter(it => isItemEskiHukumlu(it) && !isAnonPrivCompany(it.company));
+        namedEski.forEach(it => { if (picked.filter(x => x.badge === 'Eski Hükümlü').length < 1) tryPick(it, 'Eski Hükümlü', 'bg-indigo-100 text-indigo-900 border-indigo-200'); });
+
+        const corpPool = PRIVATE_JOBS.filter(it => it.category !== 'Uzaktan (Global)' && !isItemEngelli(it) && !isAnonPrivCompany(it.company) && isCorporateJob(it));
+        corpPool.sort((a, b) => {
+          const av = a.isEmployerVerified ? 1 : 0;
+          const bv = b.isEmployerVerified ? 1 : 0;
+          if (av !== bv) return bv - av;
+          const ac = (companyCities[normPrivCompanyKey(a.company)]?.size || 0);
+          const bc = (companyCities[normPrivCompanyKey(b.company)]?.size || 0);
+          if (ac !== bc) return bc - ac;
+          return (companyCounts[normPrivCompanyKey(b.company)] || 0) - (companyCounts[normPrivCompanyKey(a.company)] || 0);
+        });
+        for (const it of corpPool) {
+          if (picked.length >= 6) break;
+          const cnt = companyCounts[normPrivCompanyKey(it.company)] || 1;
+          tryPick(it, cnt >= 3 ? `Kurumsal · ${cnt} İlan` : 'Öne Çıkan', 'bg-sky-100 text-sky-900 border-sky-200');
+        }
+        window.__PRIV_SPOTLIGHT_ITEMS__ = picked;
+        if (picked.length > 0) {
+          spotSec.classList.remove('hidden');
+          if (spotMeta) spotMeta.textContent = `${picked.length} öne çıkan ilan`;
+          spotGrid.classList.toggle('hidden', privSpotlightCollapsed);
+          spotGrid.innerHTML = picked.map(({ item, badge, badgeCls }) => {
+            const rawUrl = String(item.url || '').trim();
+            const safeUrl = /^https?:\/\//i.test(rawUrl) ? escapeHtml(rawUrl) : '';
+            return `<article class="bg-white rounded-xl border border-slate-200/90 hover:border-sky-300 p-3 flex flex-col justify-between gap-2 transition shadow-xs">
+              <div>
+                <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(badge)}</span>
+                  <span class="text-[10px] font-semibold text-slate-500 truncate">${escapeHtml(normalizeTrCityName(item.city) || item.city || 'Türkiye')}</span>
+                </div>
+                <h4 class="text-xs sm:text-[13px] font-extrabold text-slate-900 leading-snug line-clamp-2">${escapeHtml(item.title || '')}</h4>
+                <p class="text-[11px] text-slate-600 font-medium truncate mt-0.5">${escapeHtml(item.company || '')}</p>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                <span class="text-[10px] text-slate-400 truncate">${escapeHtml(item.workType || 'Tam Zamanlı')}</span>
+                ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="focus-ring text-[11px] font-bold text-sky-700 hover:text-sky-900 whitespace-nowrap">İncele ↗</a>` : ''}
+              </div>
+            </article>`;
+          }).join('');
+        } else {
+          spotSec.classList.add('hidden');
+        }
+        const togBtn = document.getElementById('privSpotlightToggleBtn');
+        if (togBtn && !togBtn.dataset.bound) {
+          togBtn.dataset.bound = '1';
+          togBtn.addEventListener('click', () => {
+            privSpotlightCollapsed = !privSpotlightCollapsed;
+            spotGrid.classList.toggle('hidden', privSpotlightCollapsed);
+            togBtn.textContent = privSpotlightCollapsed ? 'Göster' : 'Gizle';
+            togBtn.setAttribute('aria-expanded', privSpotlightCollapsed ? 'false' : 'true');
+          });
+        }
+        const copyBtn = document.getElementById('privSpotlightCopyBtn');
+        if (copyBtn && !copyBtn.dataset.bound) {
+          copyBtn.dataset.bound = '1';
+          copyBtn.addEventListener('click', () => {
+            const list = (window.__PRIV_SPOTLIGHT_ITEMS__ || []).map((x, i) => `${i + 1}. [${x.badge}] ${x.item.company} — ${x.item.title} (${normalizeTrCityName(x.item.city) || 'Türkiye'})`).join('\n');
+            if (!list) return;
+            const txt = `Öne Çıkan Özel Sektör & Engelli İlanları (isrehberim.tr):\n${list}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).then(() => {
+                copyBtn.textContent = 'Kopyalandı ✓';
+                setTimeout(() => { copyBtn.textContent = 'Özeti Kopyala'; }, 1800);
+              }).catch(() => {});
+            }
+          });
+        }
+      }
 
       const roleKeywords = {
         temizlik: ['temizlik', 'hizmetli', 'kat görevlisi', 'bulaşık', 'meydancı', 'çaycı', 'garson', 'mutfak'],
@@ -2887,7 +3040,11 @@
       });
 
       const matchPrivRoleAndSearch = (item) => {
-        if (pf.quickRole && pf.quickRole !== 'ALL') {
+        if (pf.quickRole === 'kurumsal') {
+          if (!isCorporateJob(item)) return false;
+        } else if (pf.quickRole === 'eski_hukumlu') {
+          if (!isItemEskiHukumlu(item)) return false;
+        } else if (pf.quickRole && pf.quickRole !== 'ALL') {
           const kws = roleKeywords[pf.quickRole] || [];
           const roleHay = `${item.title || ''} ${item.note || ''}`.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
           if (!kws.some(kw => roleHay.includes(kw))) return false;
@@ -2949,6 +3106,12 @@
           const bc = profCities.includes(normalizeTrCityName(b.city)) ? 1 : 0;
           if (ac !== bc) return bc - ac;
         }
+        const aa = isAnonPrivCompany(a.company) ? 0 : 1;
+        const ba = isAnonPrivCompany(b.company) ? 0 : 1;
+        if (aa !== ba) return ba - aa;
+        const acorp = isCorporateJob(a) ? 1 : 0;
+        const bcorp = isCorporateJob(b) ? 1 : 0;
+        if (acorp !== bcorp) return bcorp - acorp;
         return 0;
       });
 
