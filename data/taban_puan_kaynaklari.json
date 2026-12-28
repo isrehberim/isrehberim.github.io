@@ -1,40 +1,25 @@
 {
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-28",
   "totalKadrolar": 2800,
-  "withVerifiedOfficialCutoff": 2398,
+  "withVerifiedOfficialCutoff": 2670,
   "matchTypeCounts": {
     "kura": 36,
-    "exact_code": 848,
+    "exact_code": 2670,
     "unfilled": 94,
-    "institution_city_title": 981,
-    "city_title": 569,
-    "new": 272
+    "institution_city_title": 0,
+    "city_title": 0,
+    "new": 0
   },
   "byMatchTypeAndPeriod": [
     {
-      "matchType": "city_title",
-      "period": "KPSS-2025/2",
-      "count": 196
-    },
-    {
-      "matchType": "city_title",
-      "period": "KPSS-2026/1",
-      "count": 373
+      "matchType": "exact_code",
+      "period": "KPSS-2026/2",
+      "count": 1822
     },
     {
       "matchType": "exact_code",
       "period": "2026-EKPSS",
       "count": 848
-    },
-    {
-      "matchType": "institution_city_title",
-      "period": "KPSS-2025/2",
-      "count": 354
-    },
-    {
-      "matchType": "institution_city_title",
-      "period": "KPSS-2026/1",
-      "count": 627
     },
     {
       "matchType": "unfilled",
@@ -43,6 +28,36 @@
     }
   ],
   "sourcePdfs": [
+    {
+      "file": "kpss-20262-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-lsans-nt8sc0-28144809.pdf",
+      "exam": "KPSS",
+      "period": "KPSS-2026/2",
+      "eduLevel": "Lisans",
+      "rows": 982,
+      "filledScores": 982,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "kpss-20262-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-on-lsans-umua41-28144603.pdf",
+      "exam": "KPSS",
+      "period": "KPSS-2026/2",
+      "eduLevel": "Ön Lisans",
+      "rows": 656,
+      "filledScores": 656,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    },
+    {
+      "file": "kpss-20262-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-ortaogretm-hq2x5c-28144603.pdf",
+      "exam": "KPSS",
+      "period": "KPSS-2026/2",
+      "eduLevel": "Ortaöğretim",
+      "rows": 184,
+      "filledScores": 184,
+      "unfilledOrDash": 0,
+      "skippedNonCodeRows": 0
+    },
     {
       "file": "minmax-lisans_ekpd02022026.pdf",
       "exam": "EKPSS",
