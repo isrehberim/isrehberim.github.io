@@ -771,6 +771,23 @@ def _kk_fetch_html_playwright(url, timeout_ms=30000):
     except Exception as exc:
         return None, str(exc)
 
+
+def probe_extra_public_sources():
+    """SBB ve ilan.gov.tr kaynaklarina salt-okunur erisim testi yapar (mevcut havuzu degistirmez)."""
+    targets = [
+        ("SBB", "https://kamuilan.sbb.gov.tr/"),
+        ("ILAN", "https://www.ilan.gov.tr/ilan/kategori/12/kamu-akademik-personel"),
+    ]
+    for tag, u in targets:
+        try:
+            body = http_get_text(u, timeout=15)
+            has_ilan = any(k in body.lower() for k in ("ilan", "personel", "alim", "alım", "başvuru", "basvuru"))
+            links = body.lower().count('href=')
+            print(f"[{tag}] Erişim OK: {len(body)} byte, href={links}, ilan_kelimesi={has_ilan}", flush=True)
+        except Exception as exc:
+            print(f"[{tag}] Atlandı (erişim/engel): {exc}", flush=True)
+
+
 def fetch_kariyer_kapisi_listings():
     """Kariyer Kapisi ana sayfasindaki aktif ilanlari (once Playwright, olmazsa HTTP) okur."""
     url = "https://kariyerkapisi.gov.tr/isealim"
@@ -1161,6 +1178,10 @@ def fetch_public_announcements_and_jobs():
     live_public_jobs = merge_live_public_pool(live_public_jobs, existing_live, max_days=14, max_items=120)
     try:
         kk_items = fetch_kariyer_kapisi_listings()
+        try:
+            probe_extra_public_sources()
+        except Exception as _pe:
+            print(f'[PROBE] Atlandı: {_pe}', flush=True)
         if kk_items:
             live_public_jobs = merge_kariyer_kapisi_into_pool(live_public_jobs, kk_items)
             live_public_jobs = live_public_jobs[:120]
