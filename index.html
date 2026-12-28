@@ -2855,6 +2855,18 @@
         .replace(/[^a-z0-9çğıöşü]+/gi, ' ')
         .trim();
     }
+    const PRIV_EN_WORDS_RE = /\b(the|and|with|for|our|your|will|you|are|we|responsibilities|requirements|experience|summary|duties|qualifications|skills|manager|agent|engineer|developer|seeking|looking|team|about|whether|applying|including|strong|ability|preferred|bachelor|degree|years|working|environment)\b/gi;
+    const PRIV_TR_CHARS_RE = /[çğıöşüÇĞİÖŞÜ]/g;
+    function isMostlyEnglishPriv(item) {
+      const txt = `${item.title || ''} ${item.note || ''}`;
+      const trCnt = (txt.match(PRIV_TR_CHARS_RE) || []).length;
+      const enCnt = (txt.match(PRIV_EN_WORDS_RE) || []).length;
+      return enCnt >= 3 && trCnt <= 2;
+    }
+    function isSpecificTrCity(city) {
+      const nc = normalizeTrCityName(city || '');
+      return Boolean(nc && nc !== 'Türkiye' && nc !== 'Belirtilmemiş');
+    }
     function isItemEskiHukumlu(item) {
       const hay = trLower(`${item.category || ''} ${item.title || ''} ${item.note || ''}`);
       return hay.includes('eski hükümlü') || hay.includes('eski hukumlu');
@@ -2925,18 +2937,21 @@
           picked.push({ item: cand, badge, badgeCls });
           return true;
         };
-        const namedEng = PRIVATE_JOBS.filter(it => it.category !== 'Uzaktan (Global)' && isItemEngelli(it) && !isAnonPrivCompany(it.company));
+        const namedEng = PRIVATE_JOBS.filter(it => it.category !== 'Uzaktan (Global)' && isItemEngelli(it) && !isAnonPrivCompany(it.company) && !isMostlyEnglishPriv(it));
         namedEng.sort((a, b) => (companyCounts[normPrivCompanyKey(b.company)] || 0) - (companyCounts[normPrivCompanyKey(a.company)] || 0));
         namedEng.forEach(it => { if (picked.length < 2) tryPick(it, 'Engelli Kadrosu', 'bg-amber-100 text-amber-900 border-amber-200'); });
 
         const namedEski = PRIVATE_JOBS.filter(it => isItemEskiHukumlu(it) && !isAnonPrivCompany(it.company));
         namedEski.forEach(it => { if (picked.filter(x => x.badge === 'Eski Hükümlü').length < 1) tryPick(it, 'Eski Hükümlü', 'bg-indigo-100 text-indigo-900 border-indigo-200'); });
 
-        const corpPool = PRIVATE_JOBS.filter(it => it.category !== 'Uzaktan (Global)' && !isItemEngelli(it) && !isAnonPrivCompany(it.company) && isCorporateJob(it));
+        const corpPool = PRIVATE_JOBS.filter(it => it.category !== 'Uzaktan (Global)' && !isItemEngelli(it) && !isAnonPrivCompany(it.company) && !isMostlyEnglishPriv(it) && isCorporateJob(it));
         corpPool.sort((a, b) => {
           const av = a.isEmployerVerified ? 1 : 0;
           const bv = b.isEmployerVerified ? 1 : 0;
           if (av !== bv) return bv - av;
+          const aspc = isSpecificTrCity(a.city) ? 1 : 0;
+          const bspc = isSpecificTrCity(b.city) ? 1 : 0;
+          if (aspc !== bspc) return bspc - aspc;
           const ac = (companyCities[normPrivCompanyKey(a.company)]?.size || 0);
           const bc = (companyCities[normPrivCompanyKey(b.company)]?.size || 0);
           if (ac !== bc) return bc - ac;
@@ -3105,6 +3120,14 @@
           const ac = profCities.includes(normalizeTrCityName(a.city)) ? 1 : 0;
           const bc = profCities.includes(normalizeTrCityName(b.city)) ? 1 : 0;
           if (ac !== bc) return bc - ac;
+        }
+        if (pf.type !== 'Uzaktan (Global)') {
+          const atr = isMostlyEnglishPriv(a) ? 0 : 1;
+          const btr = isMostlyEnglishPriv(b) ? 0 : 1;
+          if (atr !== btr) return btr - atr;
+          const aspc = isSpecificTrCity(a.city) ? 1 : 0;
+          const bspc = isSpecificTrCity(b.city) ? 1 : 0;
+          if (aspc !== bspc) return bspc - aspc;
         }
         const aa = isAnonPrivCompany(a.company) ? 0 : 1;
         const ba = isAnonPrivCompany(b.company) ? 0 : 1;
