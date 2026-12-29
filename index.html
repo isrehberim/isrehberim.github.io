@@ -401,8 +401,35 @@
       </button>
     </nav>
 
+    <!-- Geçici KPSS-2026/3 Sağlık Bakanlığı Tercih Robotu Duyuru Bandı (7 Ocak 2027 23:59 sonrası otomatik gizlenir) -->
+      <div id="saglikRobotPromoBanner" role="region" aria-label="KPSS-2026/3 Sağlık Bakanlığı Tercih Robotu" class="rounded-2xl p-4 sm:p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background:linear-gradient(135deg,#033a35 0%,#0f6268 60%,#0f766e 100%);">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 border border-white/25 text-emerald-50">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              Geçici Modül · Son: 7 Ocak 2027
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/25 border border-amber-300/40 text-amber-100">29.061 Kadro</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-extrabold leading-snug">KPSS-2026/3 Sağlık Bakanlığı Tercih Robotu</h2>
+          <p class="text-xs sm:text-sm text-teal-100/95">Ortaöğretim, Ön Lisans ve Lisans tüm kadroları arayın; <strong>Oto Liste</strong> ve <strong>Yedek Havuzu</strong> ile 1–30 tercih listenizi hemen hazırlayın.</p>
+        </div>
+        <a href="./saglik-tercih-robotu.html" class="focus-ring shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-sm font-extrabold shadow-sm transition whitespace-nowrap">
+          <span>Robotu Aç →</span>
+        </a>
+      </div>
+      <script>
+        (function(){
+          if (Date.now() > new Date("2027-01-07T23:59:59+03:00").getTime()) {
+            var el = document.getElementById("saglikRobotPromoBanner");
+            if (el) el.style.display = "none";
+          }
+        })();
+      </script>
+
     <!-- SEKME 1: İLANLAR & KADROLAR -->
     <section id="tab-jobs" class="space-y-5">
+
       <!-- Otomatik Öne Çıkan Kamu Alımları (KPSS / EKPSS / Büyük Bakanlık Alımları) -->
       <section id="featuredPublicSection" class="hidden space-y-2.5" aria-label="Öne çıkan güncel kamu alımları">
         <div class="flex items-center justify-between gap-2 px-0.5">
