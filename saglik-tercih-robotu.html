@@ -189,34 +189,6 @@
           </button>
         </div>
 
-        <!-- KPSS Puanım Karşılaştırma Çubuğu -->
-        <div class="rounded-xl border border-teal-200 bg-teal-50/60 p-3">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-            <div class="sm:col-span-4 lg:col-span-3">
-              <label for="filter-my-score" class="block text-xs font-bold text-teal-900 mb-1">KPSS Puanım</label>
-              <div class="relative">
-                <input id="filter-my-score" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn: 82,50" class="w-full pl-3 pr-8 py-2 text-sm font-semibold tabular-nums rounded-xl border border-teal-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600" />
-                <button id="btn-clear-score" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" title="Puanı temizle">
-                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
-            <div class="sm:col-span-8 lg:col-span-5">
-              <label for="filter-score-mode" class="block text-xs font-bold text-teal-900 mb-1">Puan Eşleşmesi</label>
-              <select id="filter-score-mode" class="w-full px-3 py-2 text-sm rounded-xl border border-teal-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600">
-                <option value="all">Tüm kadroları göster (puan farkını işaretle)</option>
-                <option value="fit">Puanıma yakın kadrolar (±2,00 puan)</option>
-                <option value="safe">2025/5 tabanından yüksek/eşit (puanım ≥ taban)</option>
-              </select>
-            </div>
-            <div class="sm:col-span-12 lg:col-span-4">
-              <p id="my-score-hint" class="text-[11px] leading-snug text-teal-900/80 bg-white/70 border border-teal-200/70 rounded-lg px-2.5 py-2">
-                KPSS puanınızı yazarsanız her kadroda 2025/5 taban puanıyla farkı ve uygunluk etiketini görebilirsiniz.
-              </p>
-            </div>
-          </div>
-        </div>
-
         <!-- Arama ve Filtre Alanları -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
           <div class="lg:col-span-4">
@@ -319,6 +291,62 @@
           <button type="button" data-chip="Toplum Sağlığı" class="quick-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-800 border border-slate-200 transition cursor-pointer">Toplum Sağlığı</button>
         </div>
       </div>
+
+      <!-- KPSS Puanım Oto-Liste Kartı (Liste Üstü Öne Çıkan Alan) -->
+      <section id="my-score-card" class="rounded-2xl border-2 border-teal-500/70 bg-gradient-to-br from-teal-700 via-teal-600 to-emerald-600 shadow-lg shadow-teal-900/10 p-3.5 sm:p-4 text-white">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white/15 border border-white/25 shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i>
+            </span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-sm sm:text-[15px] font-extrabold tracking-tight text-white">Puanına Göre Oto-Liste</h2>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-300 text-teal-950">Otomatik</span>
+              </div>
+              <p class="text-[11px] text-teal-50/90 leading-snug">KPSS puanını yaz, 2025/5 tabanına göre puanının yettiği kadrolar hemen süzülsün.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-3 text-slate-900 shadow-sm space-y-2.5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
+            <div class="lg:col-span-4">
+              <label for="filter-my-score" class="block text-xs font-bold text-teal-900 mb-1">KPSS Puanım</label>
+              <div class="relative">
+                <input id="filter-my-score" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn: 82,50" class="w-full pl-3.5 pr-9 py-2.5 text-base font-extrabold tabular-nums rounded-xl border-2 border-teal-400 bg-teal-50/40 text-slate-900 placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 focus:bg-white transition" />
+                <button id="btn-clear-score" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" title="Puanı temizle">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8">
+              <span class="block text-xs font-bold text-teal-900 mb-1">Liste Modu</span>
+              <div id="score-mode-pills" class="grid grid-cols-3 gap-1.5" role="group" aria-label="Puan Eşleşmesi">
+                <button type="button" data-score-mode="safe" class="score-mode-btn px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 transition cursor-pointer leading-tight">
+                  Yetenler<span class="hidden sm:inline"> (≥ taban)</span>
+                </button>
+                <button type="button" data-score-mode="fit" class="score-mode-btn px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 transition cursor-pointer leading-tight">
+                  Yakın (±2)
+                </button>
+                <button type="button" data-score-mode="all" class="score-mode-btn px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 transition cursor-pointer leading-tight">
+                  Tümü
+                </button>
+              </div>
+              <select id="filter-score-mode" class="sr-only" aria-hidden="true" tabindex="-1">
+                <option value="all">Tüm kadroları göster (puan farkını işaretle)</option>
+                <option value="fit">Puanıma yakın kadrolar (±2,00 puan)</option>
+                <option value="safe">2025/5 tabanından yüksek/eşit (puanım ≥ taban)</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="my-score-hint" class="text-[11px] leading-snug text-teal-900/85 bg-teal-50/70 border border-teal-200/80 rounded-lg px-2.5 py-2">
+            Puanını yazdığında otomatik olarak <strong>Yetenler (≥ 2025/5 taban)</strong> kadroları listelenir. İstersen <strong>Yakın (±2)</strong> veya <strong>Tümü</strong> butonuna geçebilirsin.
+          </p>
+        </div>
+      </section>
 
       <!-- Sonuç Özeti Çubuğu -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
@@ -643,23 +671,44 @@
       } catch (e) {}
     }
 
+    function syncScoreModePills() {
+      const sel = document.getElementById("filter-score-mode");
+      if (sel && sel.value !== state.scoreMode) sel.value = state.scoreMode;
+      document.querySelectorAll(".score-mode-btn").forEach(btn => {
+        const active = btn.dataset.scoreMode === state.scoreMode;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        if (active) {
+          btn.className = "score-mode-btn px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold border-2 border-teal-600 bg-teal-600 text-white shadow-sm transition cursor-pointer leading-tight";
+        } else {
+          btn.className = "score-mode-btn px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 hover:bg-teal-50/60 transition cursor-pointer leading-tight";
+        }
+      });
+    }
+
     function updateMyScoreUI() {
       const input = document.getElementById("filter-my-score");
       const clearBtn = document.getElementById("btn-clear-score");
       const hint = document.getElementById("my-score-hint");
       if (!input || !clearBtn || !hint) return;
+      syncScoreModePills();
       const raw = input.value.trim();
       clearBtn.classList.toggle("hidden", !raw);
       const parsed = parseMyScore(raw);
       if (!raw) {
-        hint.className = "text-[11px] leading-snug text-teal-900/80 bg-white/70 border border-teal-200/70 rounded-lg px-2.5 py-2";
-        hint.textContent = "KPSS puanınızı yazarsanız her kadroda 2025/5 taban puanıyla farkı ve uygunluk etiketini görebilirsiniz.";
+        hint.className = "text-[11px] leading-snug text-teal-900/85 bg-teal-50/70 border border-teal-200/80 rounded-lg px-2.5 py-2";
+        hint.innerHTML = 'Puanını yazdığında otomatik olarak <strong>Yetenler (≥ 2025/5 taban)</strong> kadroları listelenir. İstersen <strong>Yakın (±2)</strong> veya <strong>Tümü</strong> butonuna geçebilirsin.';
       } else if (Number.isNaN(parsed)) {
         hint.className = "text-[11px] leading-snug text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2 font-medium";
         hint.textContent = "Lütfen 40,00 ile 100,00 arasında geçerli bir puan yazın (örn: 82,50).";
       } else {
-        hint.className = "text-[11px] leading-snug text-teal-950 bg-white/90 border border-teal-300 rounded-lg px-2.5 py-2";
-        hint.innerHTML = `<span class="font-bold tabular-nums">${fmtScore(parsed)}</span> puanla karşılaştırılıyor · <span class="text-emerald-800 font-semibold">Uygun</span> (≥ taban), <span class="text-amber-800 font-semibold">Sınırda</span> (−2 puan), <span class="text-rose-800 font-semibold">Zor</span> (&lt; −2).`;
+        const modeText =
+          state.scoreMode === "safe"
+            ? '<span class="text-emerald-800 font-bold">Yetenler süzüldü (≥ taban)</span> · diğerleri için <strong>Yakın (±2)</strong> veya <strong>Tümü</strong> seç.'
+            : state.scoreMode === "fit"
+            ? '<span class="text-amber-800 font-bold">Yakın kadrolar süzüldü (±2 puan)</span>.'
+            : 'Tüm kadrolarda puan farkı ve uygunluk etiketi gösteriliyor.';
+        hint.className = "text-[11px] leading-snug text-teal-950 bg-emerald-50/70 border border-emerald-300 rounded-lg px-2.5 py-2";
+        hint.innerHTML = `<span class="font-extrabold tabular-nums">${fmtScore(parsed)}</span> puanla karşılaştırılıyor · ${modeText}`;
       }
     }
 
@@ -1632,6 +1681,7 @@
       const myScoreMode = document.getElementById("filter-score-mode");
       if (state.myScore !== null) {
         myScoreInput.value = fmtScore(state.myScore);
+        if (state.scoreMode === "all") state.scoreMode = "safe";
       }
       updateMyScoreUI();
       let scoreTimer = null;
@@ -1639,10 +1689,17 @@
         updateMyScoreUI();
         clearTimeout(scoreTimer);
         scoreTimer = setTimeout(() => {
+          const prev = state.myScore;
           const parsed = parseMyScore(myScoreInput.value);
           const next = Number.isFinite(parsed) ? parsed : null;
           state.myScore = next;
+          if (next !== null && prev === null && state.scoreMode === "all") {
+            state.scoreMode = "safe";
+          } else if (next === null) {
+            state.scoreMode = "all";
+          }
           saveMyScore(next);
+          updateMyScoreUI();
           state.page = 1;
           applyFilters();
         }, 150);
@@ -1650,6 +1707,7 @@
       document.getElementById("btn-clear-score").addEventListener("click", () => {
         myScoreInput.value = "";
         state.myScore = null;
+        state.scoreMode = "all";
         saveMyScore(null);
         updateMyScoreUI();
         state.page = 1;
@@ -1657,8 +1715,17 @@
       });
       myScoreMode.addEventListener("change", e => {
         state.scoreMode = e.target.value;
+        updateMyScoreUI();
         state.page = 1;
         applyFilters();
+      });
+      document.querySelectorAll(".score-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scoreMode = btn.dataset.scoreMode;
+          updateMyScoreUI();
+          state.page = 1;
+          applyFilters();
+        });
       });
       document.getElementById("filter-sort").addEventListener("change", e => {
         state.sort = e.target.value;
