@@ -5543,7 +5543,6 @@
                 ${extraNote ? `<p class="text-xs opacity-90">${escapeHtml(extraNote)}</p>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                ${isExam ? `<button type="button" data-go-robot="1" class="featured-robot-btn focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">Robotta Dene</button>` : ''}
                 ${item.isIskur ? `<a href="https://esube.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">İŞKUR e-Şube ↗</a>` : ''}
                 ${item.url ? `<a href="${escapeHtml(guvenliUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl border bg-white ${btnSecondaryCls} text-xs font-bold transition">İlanı Aç ↗</a>` : ''}
               </div>
@@ -5551,9 +5550,6 @@
           `;
         }).join('');
 
-        wrap.querySelectorAll('.featured-robot-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchTab('simulator'));
-        });
 
         sec.classList.remove('hidden');
         return featuredUrls;
