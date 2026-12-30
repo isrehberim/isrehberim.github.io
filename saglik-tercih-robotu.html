@@ -189,6 +189,34 @@
           </button>
         </div>
 
+        <!-- KPSS Puanım Karşılaştırma Çubuğu -->
+        <div class="rounded-xl border border-teal-200 bg-teal-50/60 p-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-4 lg:col-span-3">
+              <label for="filter-my-score" class="block text-xs font-bold text-teal-900 mb-1">KPSS Puanım</label>
+              <div class="relative">
+                <input id="filter-my-score" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn: 82,50" class="w-full pl-3 pr-8 py-2 text-sm font-semibold tabular-nums rounded-xl border border-teal-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600" />
+                <button id="btn-clear-score" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" title="Puanı temizle">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div class="sm:col-span-8 lg:col-span-5">
+              <label for="filter-score-mode" class="block text-xs font-bold text-teal-900 mb-1">Puan Eşleşmesi</label>
+              <select id="filter-score-mode" class="w-full px-3 py-2 text-sm rounded-xl border border-teal-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600">
+                <option value="all">Tüm kadroları göster (puan farkını işaretle)</option>
+                <option value="fit">Puanıma yakın kadrolar (±2,00 puan)</option>
+                <option value="safe">2025/5 tabanından yüksek/eşit (puanım ≥ taban)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-12 lg:col-span-4">
+              <p id="my-score-hint" class="text-[11px] leading-snug text-teal-900/80 bg-white/70 border border-teal-200/70 rounded-lg px-2.5 py-2">
+                KPSS puanınızı yazarsanız her kadroda 2025/5 taban puanıyla farkı ve uygunluk etiketini görebilirsiniz.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <!-- Arama ve Filtre Alanları -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
           <div class="lg:col-span-4">
@@ -526,6 +554,7 @@
     const MAX_PREFS = 30;
     const STORAGE_KEY = "kpss_2026_3_saglik_prefs_v1";
     const BACKUP_KEY = "kpss_2026_3_saglik_backup_v1";
+    const MY_SCORE_KEY = "kpss_2026_3_my_score";
 
     // Precompute lowercase search text for fast Turkish search
     const ROW_BY_CODE = new Map();
@@ -557,6 +586,8 @@
       nit: "",
       tesk: "",
       acik: "",
+      myScore: loadMyScore(),
+      scoreMode: "all",
       sort: "il_asc",
       pageSize: 30,
       page: 1,
@@ -584,6 +615,52 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.prefs));
       } catch (e) {}
+    }
+
+    function parseMyScore(raw) {
+      if (raw == null) return null;
+      const cleaned = String(raw).trim().replace(",", ".");
+      if (!cleaned) return null;
+      if (!/^\d{1,3}(\.\d+)?$/.test(cleaned)) return NaN;
+      const num = parseFloat(cleaned);
+      if (!Number.isFinite(num) || num < 40 || num > 100) return NaN;
+      return Math.round(num * 100) / 100;
+    }
+
+    function loadMyScore() {
+      try {
+        const parsed = parseMyScore(localStorage.getItem(MY_SCORE_KEY));
+        return Number.isFinite(parsed) ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveMyScore(val) {
+      try {
+        if (val === null) localStorage.removeItem(MY_SCORE_KEY);
+        else localStorage.setItem(MY_SCORE_KEY, val.toFixed(2));
+      } catch (e) {}
+    }
+
+    function updateMyScoreUI() {
+      const input = document.getElementById("filter-my-score");
+      const clearBtn = document.getElementById("btn-clear-score");
+      const hint = document.getElementById("my-score-hint");
+      if (!input || !clearBtn || !hint) return;
+      const raw = input.value.trim();
+      clearBtn.classList.toggle("hidden", !raw);
+      const parsed = parseMyScore(raw);
+      if (!raw) {
+        hint.className = "text-[11px] leading-snug text-teal-900/80 bg-white/70 border border-teal-200/70 rounded-lg px-2.5 py-2";
+        hint.textContent = "KPSS puanınızı yazarsanız her kadroda 2025/5 taban puanıyla farkı ve uygunluk etiketini görebilirsiniz.";
+      } else if (Number.isNaN(parsed)) {
+        hint.className = "text-[11px] leading-snug text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2 font-medium";
+        hint.textContent = "Lütfen 40,00 ile 100,00 arasında geçerli bir puan yazın (örn: 82,50).";
+      } else {
+        hint.className = "text-[11px] leading-snug text-teal-950 bg-white/90 border border-teal-300 rounded-lg px-2.5 py-2";
+        hint.innerHTML = `<span class="font-bold tabular-nums">${fmtScore(parsed)}</span> puanla karşılaştırılıyor · <span class="text-emerald-800 font-semibold">Uygun</span> (≥ taban), <span class="text-amber-800 font-semibold">Sınırda</span> (−2 puan), <span class="text-rose-800 font-semibold">Zor</span> (&lt; −2).`;
+      }
     }
 
     function loadBackups() {
@@ -800,6 +877,13 @@
         if (state.acik === "2" && r.a !== 2) continue;
         if (state.acik === "opening" && r.a < 3) continue;
         if (q && !r.search.includes(q)) continue;
+        if (state.myScore !== null && state.scoreMode !== "all") {
+          const rs = getRefScore(r);
+          if (!rs) continue;
+          const diff = state.myScore - rs[0];
+          if (state.scoreMode === "safe" && diff < 0) continue;
+          if (state.scoreMode === "fit" && Math.abs(diff) > 2) continue;
+        }
         list.push(r);
       }
 
@@ -847,13 +931,27 @@
       if (!s) return "";
       const [mn, mx, tier] = s;
       const rangeStr = (mx != null && Math.abs(mx - mn) > 0.004) ? `${fmtScore(mn)}–${fmtScore(mx)}` : fmtScore(mn);
+      let refHtml = "";
       if (tier === "K") {
-        return `<div class="mt-1"><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200 text-[10px] font-semibold tabular-nums" title="KPSS-2025/5 ÖSYM resmî sonuçlarına göre bu kurumun aynı unvandaki taban–tavan puanı">2025/5 Kurum: ${rangeStr}</span></div>`;
+        refHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200 text-[10px] font-semibold tabular-nums" title="KPSS-2025/5 ÖSYM resmî sonuçlarına göre bu kurumun aynı unvandaki taban–tavan puanı">2025/5 Kurum: ${rangeStr}</span>`;
+      } else if (tier === "I") {
+        refHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200 text-[10px] font-semibold tabular-nums" title="KPSS-2025/5 ÖSYM resmî sonuçlarına göre bu ilde aynı unvanın taban–tavan aralığı">2025/5 İl: ${rangeStr}</span>`;
+      } else {
+        refHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-semibold tabular-nums" title="KPSS-2025/5 ÖSYM resmî sonuçlarına göre Türkiye geneli bu unvanın taban–tavan aralığı">2025/5 TR: ${rangeStr}</span>`;
       }
-      if (tier === "I") {
-        return `<div class="mt-1"><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200 text-[10px] font-semibold tabular-nums" title="KPSS-2025/5 ÖSYM resmî sonuçlarına göre bu ilde aynı unvanın taban–tavan aralığı">2025/5 İl: ${rangeStr}</span></div>`;
+      let chanceHtml = "";
+      if (state.myScore !== null) {
+        const diff = state.myScore - mn;
+        const absStr = fmtScore(Math.abs(diff));
+        if (diff >= 0) {
+          chanceHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold tabular-nums" title="Puanınız 2025/5 taban puanından ${absStr} puan yüksek/eşit">✓ Uygun (+${absStr})</span>`;
+        } else if (diff >= -2) {
+          chanceHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold tabular-nums" title="Puanınız 2025/5 taban puanının ${absStr} puan altında (sınırda)">~ Sınırda (-${absStr})</span>`;
+        } else {
+          chanceHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-bold tabular-nums" title="Puanınız 2025/5 taban puanının ${absStr} puan altında">! Zor (-${absStr})</span>`;
+        }
       }
-      return `<div class="mt-1"><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-semibold tabular-nums" title="KPSS-2025/5 ÖSYM resmî sonuçlarına göre Türkiye geneli bu unvanın taban–tavan aralığı">2025/5 TR: ${rangeStr}</span></div>`;
+      return `<div class="mt-1 flex flex-wrap items-center gap-1">${refHtml}${chanceHtml}</div>`;
     }
 
     function renderAcikBadge(a) {
@@ -1530,6 +1628,38 @@
         state.page = 1;
         applyFilters();
       });
+      const myScoreInput = document.getElementById("filter-my-score");
+      const myScoreMode = document.getElementById("filter-score-mode");
+      if (state.myScore !== null) {
+        myScoreInput.value = fmtScore(state.myScore);
+      }
+      updateMyScoreUI();
+      let scoreTimer = null;
+      myScoreInput.addEventListener("input", () => {
+        updateMyScoreUI();
+        clearTimeout(scoreTimer);
+        scoreTimer = setTimeout(() => {
+          const parsed = parseMyScore(myScoreInput.value);
+          const next = Number.isFinite(parsed) ? parsed : null;
+          state.myScore = next;
+          saveMyScore(next);
+          state.page = 1;
+          applyFilters();
+        }, 150);
+      });
+      document.getElementById("btn-clear-score").addEventListener("click", () => {
+        myScoreInput.value = "";
+        state.myScore = null;
+        saveMyScore(null);
+        updateMyScoreUI();
+        state.page = 1;
+        applyFilters();
+      });
+      myScoreMode.addEventListener("change", e => {
+        state.scoreMode = e.target.value;
+        state.page = 1;
+        applyFilters();
+      });
       document.getElementById("filter-sort").addEventListener("change", e => {
         state.sort = e.target.value;
         state.page = 1;
@@ -1548,6 +1678,9 @@
         state.nit = "";
         state.tesk = "";
         state.acik = "";
+        state.myScore = null;
+        state.scoreMode = "all";
+        saveMyScore(null);
         state.sort = "il_asc";
         state.page = 1;
         document.getElementById("filter-query").value = "";
@@ -1562,6 +1695,9 @@
         document.getElementById("nit-suggestions").classList.add("hidden");
         document.getElementById("filter-tesk").value = "";
         document.getElementById("filter-acik").value = "";
+        document.getElementById("filter-my-score").value = "";
+        document.getElementById("filter-score-mode").value = "all";
+        updateMyScoreUI();
         document.getElementById("filter-sort").value = "il_asc";
         updateQueryUI();
         document.getElementById("search-suggestions").classList.add("hidden");
