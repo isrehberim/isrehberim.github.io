@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isrehberim-2026-12-31b';
+const CACHE_NAME = 'isrehberim-2026-12-31c';
 const NETWORK_TIMEOUT_MS = 4500;
 const APP_SHELL = [
   './',

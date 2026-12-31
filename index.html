@@ -473,6 +473,10 @@
           </a>
         </div>
 
+        <div class="relative pb-1">
+          <input id="livePublicSearch" type="search" autocomplete="off" placeholder="Kurum veya ilan ara (örn: Sağlık, Sanayi, Kültür, Ankara)..." class="focus-ring w-full pl-3.5 pr-9 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 transition" />
+          <button id="livePublicSearchClear" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md text-xs font-bold text-slate-500 hover:text-slate-900 hover:bg-slate-100" aria-label="Aramayı temizle">×</button>
+        </div>
         <div id="livePublicFilterBar" class="hidden flex flex-wrap items-center gap-1.5 pb-1" role="group" aria-label="Canlı kamu ilanları filtresi"></div>
         <div id="livePublicAnnouncementsList" class="space-y-2"></div>
         <div id="livePublicMoreWrap" class="hidden pt-1 text-center">
@@ -5895,6 +5899,9 @@
             const moreBtn = document.getElementById('livePublicMoreBtn');
             let activeFilter = 'memur';
             let showLimit = 8;
+            let liveSearchQ = '';
+            const liveSearchEl = document.getElementById('livePublicSearch');
+            const liveClearEl = document.getElementById('livePublicSearchClear');
 
             const counts = {
               all: unified.length,
@@ -5912,7 +5919,12 @@
             };
 
             const drawUnified = () => {
+              const qNorm = trLower(liveSearchQ).trim();
               const filtered = unified.filter(x => {
+                if (qNorm) {
+                  const hay = trLower((x.title || '') + ' ' + (x.source || '') + ' ' + (x.dateLabel || ''));
+                  return hay.includes(qNorm);
+                }
                 if (activeFilter === 'urgent') return x.daysLeft !== null && x.daysLeft <= 3;
                 if (activeFilter === 'isci') return x.cat === 'isci';
                 if (activeFilter === 'memur') return x.cat === 'memur' || x.cat === 'osym';
@@ -6007,6 +6019,27 @@
                 }
               }
             };
+
+            if (liveSearchEl && !liveSearchEl.dataset.bound) {
+              liveSearchEl.dataset.bound = '1';
+              liveSearchEl.addEventListener('input', () => {
+                liveSearchQ = liveSearchEl.value || '';
+                if (liveClearEl) liveClearEl.classList.toggle('hidden', !liveSearchQ.trim());
+                showLimit = liveSearchQ.trim() ? 30 : 8;
+                drawUnified();
+              });
+            }
+            if (liveClearEl && !liveClearEl.dataset.bound) {
+              liveClearEl.dataset.bound = '1';
+              liveClearEl.addEventListener('click', () => {
+                liveSearchQ = '';
+                if (liveSearchEl) liveSearchEl.value = '';
+                liveClearEl.classList.add('hidden');
+                showLimit = 8;
+                drawUnified();
+                if (liveSearchEl) liveSearchEl.focus();
+              });
+            }
 
             if (moreBtn) {
               moreBtn.onclick = () => { showLimit += 12; drawUnified(); };
