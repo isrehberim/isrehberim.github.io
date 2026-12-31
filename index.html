@@ -2353,7 +2353,7 @@
       const pdfUrl = escapeHtml(guvenliUrl(job.officialUrl));
       if (cat === 'saglik') {
         return `
-          <a href="./saglik-tercih-robotu.html" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold transition">Tercih Robotu</a>
+          ${Date.now() <= new Date('2027-01-07T23:59:59+03:00').getTime() ? '<a href="./saglik-tercih-robotu.html" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold transition">Tercih Robotu</a>' : ''}
           <a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition">ÖSYM AİS ↗</a>
           <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">Resmî PDF ↗</a>
         `;
@@ -5656,7 +5656,7 @@
                 ${item.isIskur
                   ? `<a href="https://esube.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">İŞKUR e-Şube ↗</a>`
                   : (/sağlık bakanlığı/i.test(item.title || '') && /sözleşmeli/i.test(item.title || '')
-                    ? `<a href="./saglik-tercih-robotu.html" class="focus-ring px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">Tercih Robotu</a><a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">ÖSYM AİS ↗</a>`
+                    ? `${Date.now() <= new Date('2027-01-07T23:59:59+03:00').getTime() ? '<a href="./saglik-tercih-robotu.html" class="focus-ring px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">Tercih Robotu</a>' : ''}<a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">ÖSYM AİS ↗</a>`
                     : (!/öğretim üyesi|öğretim görevlisi|öğretim elemanı|araştırma görevlisi/i.test(item.title || '')
                       ? `<a href="https://kariyerkapisi.gov.tr/isealim" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">Kariyer Kapısı ↗</a>`
                       : ''))}
@@ -5970,7 +5970,7 @@
                   let actionBtns = '';
                   if (isSaglikSoz) {
                     actionBtns = `
-                      <a href="./saglik-tercih-robotu.html" class="focus-ring px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold transition">Tercih Robotu</a>
+                      ${Date.now() <= new Date('2027-01-07T23:59:59+03:00').getTime() ? '<a href="./saglik-tercih-robotu.html" class="focus-ring px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold transition">Tercih Robotu</a>' : ''}
                       <a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition">ÖSYM AİS ↗</a>
                       <a href="${safePdf}" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition">PDF ↗</a>
                     `;
