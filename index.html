@@ -5893,7 +5893,7 @@
             const filterBar = document.getElementById('livePublicFilterBar');
             const moreWrap = document.getElementById('livePublicMoreWrap');
             const moreBtn = document.getElementById('livePublicMoreBtn');
-            let activeFilter = 'all';
+            let activeFilter = 'memur';
             let showLimit = 8;
 
             const counts = {
@@ -5922,11 +5922,11 @@
 
               if (filterBar && unified.length > 0) {
                 const defs = [
-                  ['all', `Tümü (${counts.all})`],
+                  ...(counts.memur > 0 ? [['memur', `Memur & 4/B (${counts.memur})`]] : []),
                   ...(counts.urgent > 0 ? [['urgent', `Son Günler (${counts.urgent})`]] : []),
                   ...(counts.isci > 0 ? [['isci', `İşçi & İŞKUR (${counts.isci})`]] : []),
-                  ...(counts.memur > 0 ? [['memur', `Memur & 4/B (${counts.memur})`]] : []),
                   ...(counts.akademik > 0 ? [['akademik', `Akademik (${counts.akademik})`]] : []),
+                  ['all', `Tümü (${counts.all})`],
                 ];
                 filterBar.className = 'flex flex-wrap items-center gap-1.5 pb-1';
                 filterBar.innerHTML = defs.map(([k, lbl]) => {
@@ -5953,8 +5953,37 @@
                   let urgBadge = '';
                   if (a.daysLeft === 0) urgBadge = `<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">SON GÜN</span>`;
                   else if (a.daysLeft !== null && a.daysLeft <= 3) urgBadge = `<span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold">Son ${a.daysLeft} gün</span>`;
+                  const safePdf = escapeHtml(guvenliUrl(a.url));
+                  const isSaglikSoz = /sağlık bakanlığı/i.test(a.title || '') && /sözleşmeli/i.test(a.title || '');
+                  let actionBtns = '';
+                  if (isSaglikSoz) {
+                    actionBtns = `
+                      <a href="./saglik-tercih-robotu.html" class="focus-ring px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold transition">Tercih Robotu</a>
+                      <a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition">ÖSYM AİS ↗</a>
+                      <a href="${safePdf}" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition">PDF ↗</a>
+                    `;
+                  } else if (a.cat === 'isci') {
+                    actionBtns = `
+                      <a href="https://esube.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-bold transition">İŞKUR e-Şube ↗</a>
+                      <a href="${safePdf}" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition">PDF ↗</a>
+                    `;
+                  } else if (a.cat === 'osym') {
+                    actionBtns = `
+                      <a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition">ÖSYM AİS ↗</a>
+                      <a href="${safePdf}" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition">Duyuru ↗</a>
+                    `;
+                  } else if (a.cat === 'akademik') {
+                    actionBtns = `
+                      <a href="${safePdf}" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold transition">Üniversite / PDF ↗</a>
+                    `;
+                  } else {
+                    actionBtns = `
+                      <a href="https://kariyerkapisi.gov.tr/isealim" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition">Kariyer Kapısı ↗</a>
+                      <a href="${safePdf}" target="_blank" rel="noopener noreferrer" class="focus-ring px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition">PDF ↗</a>
+                    `;
+                  }
                   return `
-                    <a href="${escapeHtml(guvenliUrl(a.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring flex items-center justify-between gap-3 p-2.5 rounded-xl border ${a.daysLeft === 0 ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200 bg-white'} hover:border-indigo-400 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 p-3 rounded-xl border ${a.daysLeft === 0 ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200 bg-white'} hover:border-indigo-400 transition">
                       <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-1.5">
                           <span class="px-2 py-0.5 rounded ${cm.cls} text-[10px] font-bold">${cm.lbl}</span>
@@ -5963,8 +5992,8 @@
                         </div>
                         <p class="text-xs font-bold text-slate-900 mt-1">${escapeHtml(a.title)}</p>
                       </div>
-                      <span class="shrink-0 text-xs font-bold text-indigo-700">Aç ↗</span>
-                    </a>
+                      <div class="flex flex-wrap items-center gap-1.5 shrink-0">${actionBtns}</div>
+                    </div>
                   `;
                 }).join('');
               }
