@@ -605,6 +605,14 @@
         </div>
       </div>
 
+      <!-- Kamu Kategori Hızlı Filtresi (Derli Toplu Görünüm) -->
+      <div id="kamuCatBar" class="flex flex-wrap items-center gap-2 pt-1 pb-1" role="group" aria-label="Kamu ilan kategorileri">
+        <button type="button" data-kamu-cat="memur" class="kamu-cat-btn focus-ring px-3.5 py-2 rounded-full text-xs font-extrabold border transition">Memur &amp; Sözleşmeli</button>
+        <button type="button" data-kamu-cat="iskur" class="kamu-cat-btn focus-ring px-3.5 py-2 rounded-full text-xs font-extrabold border transition">İŞKUR / İşçi</button>
+        <button type="button" data-kamu-cat="akademik" class="kamu-cat-btn focus-ring px-3.5 py-2 rounded-full text-xs font-extrabold border transition">Akademik (Üni.)</button>
+        <button type="button" data-kamu-cat="all" class="kamu-cat-btn focus-ring px-3.5 py-2 rounded-full text-xs font-extrabold border transition">Tümü</button>
+      </div>
+
       <!-- İlan Kartları -->
       <div id="jobsList" class="space-y-3"></div>
       <div id="jobsLoadMoreWrap" class="hidden text-center pt-2">
@@ -2314,6 +2322,91 @@
       try { if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
     }
 
+    window._kamuCat = 'memur';
+
+    function getKamuCategory(job) {
+      if (!job || !job.isLivePublic) return 'osym';
+      const blob = (
+        String(job.title || '') + ' ' +
+        String(job.institution || '') + ' ' +
+        String(job.sourceLabel || '') + ' ' +
+        (Array.isArray(job.specialConditions) ? job.specialConditions.join(' ') : '')
+      ).toLocaleLowerCase('tr-TR');
+      if (/öğretim üyesi|öğretim görevlisi|öğretim elemanı|araştırma görevlisi|akademik|görevlisi ve araştırma/.test(blob)) {
+        return 'akademik';
+      }
+      if (/işkur|iskur|esube|sürekli işçi|daimi işçi|kamu personel \/ işçi/.test(blob)) {
+        return 'iskur';
+      }
+      if (/sağlık bakanlığı/.test(blob) && /sözleşmeli/.test(blob)) {
+        return 'saglik';
+      }
+      return 'memur';
+    }
+
+    function getKamuApplyButtons(job) {
+      const cat = getKamuCategory(job);
+      const pdfUrl = escapeHtml(guvenliUrl(job.officialUrl));
+      if (cat === 'saglik') {
+        return `
+          <a href="./saglik-tercih-robotu.html" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold transition">Tercih Robotu</a>
+          <a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition">ÖSYM AİS ↗</a>
+          <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">Resmî PDF ↗</a>
+        `;
+      }
+      if (cat === 'iskur') {
+        return `
+          <a href="https://esube.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold transition">İŞKUR e-Şube ↗</a>
+          <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">Resmî PDF ↗</a>
+        `;
+      }
+      if (cat === 'akademik') {
+        return `
+          <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold transition">Üniversite / PDF ↗</a>
+        `;
+      }
+      if (cat === 'memur') {
+        return `
+          <a href="https://kariyerkapisi.gov.tr/isealim" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition">Kariyer Kapısı ↗</a>
+          <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">Resmî PDF ↗</a>
+        `;
+      }
+      return `
+        <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">Resmî İlanı Aç ↗</a>
+      `;
+    }
+
+    function updateKamuCatBar(pool) {
+      const bar = document.getElementById('kamuCatBar');
+      if (!bar) return;
+      const counts = { memur: 0, iskur: 0, akademik: 0, all: 0 };
+      for (const j of pool) {
+        if (!j.isLivePublic) continue;
+        counts.all++;
+        const c = getKamuCategory(j);
+        if (c === 'memur' || c === 'saglik') counts.memur++;
+        else if (c === 'iskur') counts.iskur++;
+        else if (c === 'akademik') counts.akademik++;
+      }
+      const labels = {
+        memur: `Memur & Sözleşmeli (${counts.memur})`,
+        iskur: `İŞKUR / İşçi (${counts.iskur})`,
+        akademik: `Akademik (${counts.akademik})`,
+        all: `Tümü (${counts.all})`,
+      };
+      bar.querySelectorAll('.kamu-cat-btn').forEach(btn => {
+        const key = btn.dataset.kamuCat;
+        btn.textContent = labels[key] || key;
+        const active = window._kamuCat === key;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        if (active) {
+          btn.className = 'kamu-cat-btn focus-ring px-3.5 py-2 rounded-full text-xs font-extrabold border border-emerald-700 bg-emerald-700 text-white shadow-sm transition';
+        } else {
+          btn.className = 'kamu-cat-btn focus-ring px-3.5 py-2 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-800 transition';
+        }
+      });
+    }
+
     function getFilteredJobs() {
       const f = state.filters;
       const q = trLower(f.search).trim();
@@ -2321,7 +2414,15 @@
       const allCities = prefCities.length === 0 || prefCities.includes('tümü') || prefCities.includes('tüm türkiye');
 
       const pool = getAllJobs();
+      updateKamuCatBar(pool);
+      const qActive = Boolean(q);
       let items = pool.filter(job => {
+        if (job.isLivePublic && !qActive && window._kamuCat !== 'all') {
+          const kc = getKamuCategory(job);
+          if (window._kamuCat === 'memur' && kc !== 'memur' && kc !== 'saglik') return false;
+          if (window._kamuCat === 'iskur' && kc !== 'iskur') return false;
+          if (window._kamuCat === 'akademik' && kc !== 'akademik') return false;
+        }
         if (state.mode === 'ekpss' && job.exam === 'KPSS') return false;
         if (state.mode === 'kpss' && (job.exam === 'EKPSS' || job.exam === 'ISKUR')) return false;
         if (f.source !== 'all') {
@@ -2445,9 +2546,7 @@
               <button type="button" data-speak-job="${escapeHtml(job.id)}" class="speak-job-btn focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition" aria-label="${escapeHtml(job.title)} ilanını sesli dinle">
                 🔊 Dinle
               </button>
-              <a href="${escapeHtml(guvenliUrl(job.officialUrl))}" target="_blank" rel="noopener noreferrer" class="focus-ring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold transition">
-                Resmî İlanı Aç ↗
-              </a>
+              ${getKamuApplyButtons(job)}
             </div>
           </div>
         </article>
@@ -5211,6 +5310,13 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.kamu-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          window._kamuCat = btn.dataset.kamuCat || 'memur';
+          state.jobsLimit = 20;
+          renderAll();
+        });
+      });
       loadState();
       if (!state.hasOnboarded && window.matchMedia) {
         if (window.matchMedia('(prefers-contrast: more)').matches) {
@@ -5543,8 +5649,14 @@
                 ${extraNote ? `<p class="text-xs opacity-90">${escapeHtml(extraNote)}</p>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                ${item.isIskur ? `<a href="https://esube.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">İŞKUR e-Şube ↗</a>` : ''}
-                ${item.url ? `<a href="${escapeHtml(guvenliUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl border bg-white ${btnSecondaryCls} text-xs font-bold transition">İlanı Aç ↗</a>` : ''}
+                ${item.isIskur
+                  ? `<a href="https://esube.iskur.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">İŞKUR e-Şube ↗</a>`
+                  : (/sağlık bakanlığı/i.test(item.title || '') && /sözleşmeli/i.test(item.title || '')
+                    ? `<a href="./saglik-tercih-robotu.html" class="focus-ring px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">Tercih Robotu</a><a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">ÖSYM AİS ↗</a>`
+                    : (!/öğretim üyesi|öğretim görevlisi|öğretim elemanı|araştırma görevlisi/i.test(item.title || '')
+                      ? `<a href="https://kariyerkapisi.gov.tr/isealim" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl ${btnPrimaryCls} text-xs font-bold transition">Kariyer Kapısı ↗</a>`
+                      : ''))}
+                ${item.url ? `<a href="${escapeHtml(guvenliUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="focus-ring px-3.5 py-2 rounded-xl border bg-white ${btnSecondaryCls} text-xs font-bold transition">Resmî PDF ↗</a>` : ''}
               </div>
             </article>
           `;
